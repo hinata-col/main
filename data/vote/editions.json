@@ -1,332 +1,702 @@
 {
- "current": 2026,
- "editions": {
-  "2026": {
-   "year": 2026,
-   "minCount": 10,
-   "sources": {
-    "songs": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSDkQ5cL_1VOmBlJrZaq-YZ0cWonJ4bKgefj_cMgBt6oTBP8zDgLDE2vI1nCGukh_NvlAov_caBCe/pub?single=true&output=csv&gid=899677463",
-    "mv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSDkQ5cL_1VOmBlJrZaq-YZ0cWonJ4bKgefj_cMgBt6oTBP8zDgLDE2vI1nCGukh_NvlAov_caBCe/pub?single=true&output=csv&gid=5001",
-    "releases": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSDkQ5cL_1VOmBlJrZaq-YZ0cWonJ4bKgefj_cMgBt6oTBP8zDgLDE2vI1nCGukh_NvlAov_caBCe/pub?single=true&output=csv&gid=5003",
-    "live": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSDkQ5cL_1VOmBlJrZaq-YZ0cWonJ4bKgefj_cMgBt6oTBP8zDgLDE2vI1nCGukh_NvlAov_caBCe/pub?gid=425159248&single=true&output=csv"
-   },
-   "groups": [
-    {
-     "id": "cw",
-     "name": {
-      "zh": "C/W曲賞",
-      "ja": "C/W曲賞"
-     }
+  "current": 2026,
+  "editions": {
+    "2026": {
+      "year": 2026,
+      "minCount": 10,
+      "sources": {
+        "songs": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSDkQ5cL_1VOmBlJrZaq-YZ0cWonJ4bKgefj_cMgBt6oTBP8zDgLDE2vI1nCGukh_NvlAov_caBCe/pub?single=true&output=csv&gid=899677463",
+        "mv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSDkQ5cL_1VOmBlJrZaq-YZ0cWonJ4bKgefj_cMgBt6oTBP8zDgLDE2vI1nCGukh_NvlAov_caBCe/pub?single=true&output=csv&gid=5001",
+        "releases": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSDkQ5cL_1VOmBlJrZaq-YZ0cWonJ4bKgefj_cMgBt6oTBP8zDgLDE2vI1nCGukh_NvlAov_caBCe/pub?single=true&output=csv&gid=5003",
+        "live": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSDkQ5cL_1VOmBlJrZaq-YZ0cWonJ4bKgefj_cMgBt6oTBP8zDgLDE2vI1nCGukh_NvlAov_caBCe/pub?gid=425159248&single=true&output=csv"
+      },
+      "groups": [
+        {
+          "id": "cw",
+          "name": {
+            "zh": "C/W曲賞",
+            "ja": "C/W曲賞"
+          }
+        },
+        {
+          "id": "gen",
+          "name": {
+            "zh": "期別曲賞",
+            "ja": "期別曲賞"
+          }
+        },
+        {
+          "id": "hira",
+          "name": {
+            "zh": "平假曲賞",
+            "ja": "ひらがな曲賞"
+          }
+        }
+      ],
+      "categories": [
+        {
+          "id": "title",
+          "name": {
+            "zh": "表題曲賞",
+            "ja": "表題曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "title"
+          }
+        },
+        {
+          "id": "cwc",
+          "group": "cw",
+          "short": {
+            "zh": "共通C/W",
+            "ja": "共通C/W"
+          },
+          "name": {
+            "zh": "共通C/W曲賞",
+            "ja": "共通C/W曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "cwc"
+          }
+        },
+        {
+          "id": "cwn",
+          "group": "cw",
+          "short": {
+            "zh": "通常盤C/W",
+            "ja": "通常盤C/W"
+          },
+          "name": {
+            "zh": "通常盤C/W曲賞",
+            "ja": "通常盤C/W曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "cwn"
+          }
+        },
+        {
+          "id": "composer",
+          "name": {
+            "zh": "作曲賞",
+            "ja": "作曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "all": true
+          },
+          "creator": "composer"
+        },
+        {
+          "id": "lyricist",
+          "name": {
+            "zh": "作詞賞",
+            "ja": "作詞賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "all": true
+          },
+          "creator": "lyricist"
+        },
+        {
+          "id": "mv",
+          "name": {
+            "zh": "MV賞",
+            "ja": "MV賞"
+          },
+          "unit": {
+            "zh": "支",
+            "ja": "本"
+          },
+          "filter": {
+            "kind": "mv"
+          },
+          "view": "mv"
+        },
+        {
+          "id": "cover",
+          "name": {
+            "zh": "封面賞",
+            "ja": "ジャケット賞"
+          },
+          "unit": {
+            "zh": "張",
+            "ja": "枚"
+          },
+          "filter": {
+            "kind": "release"
+          },
+          "view": "cover"
+        },
+        {
+          "id": "gen1",
+          "name": {
+            "zh": "一期曲賞",
+            "ja": "一期生曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "gen1"
+          },
+          "group": "gen",
+          "short": {
+            "zh": "一期",
+            "ja": "一期生"
+          }
+        },
+        {
+          "id": "gen2",
+          "name": {
+            "zh": "二期曲賞",
+            "ja": "二期生曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "gen2"
+          },
+          "group": "gen",
+          "short": {
+            "zh": "二期",
+            "ja": "二期生"
+          }
+        },
+        {
+          "id": "gen3",
+          "name": {
+            "zh": "三期曲賞",
+            "ja": "三期生曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "gen3"
+          },
+          "group": "gen",
+          "short": {
+            "zh": "三期",
+            "ja": "三期生"
+          }
+        },
+        {
+          "id": "gen4",
+          "name": {
+            "zh": "四期曲賞",
+            "ja": "四期生曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "gen4"
+          },
+          "group": "gen",
+          "short": {
+            "zh": "四期",
+            "ja": "四期生"
+          }
+        },
+        {
+          "id": "gen5",
+          "name": {
+            "zh": "五期曲賞",
+            "ja": "五期生曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "gen5"
+          },
+          "group": "gen",
+          "short": {
+            "zh": "五期",
+            "ja": "五期生"
+          }
+        },
+        {
+          "id": "hiragana",
+          "name": {
+            "zh": "平假欅曲賞",
+            "ja": "ひらがなけやき曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "era": "hiragana"
+          },
+          "group": "hira",
+          "short": {
+            "zh": "平假欅",
+            "ja": "ひらがなけやき"
+          }
+        },
+        {
+          "id": "unit",
+          "name": {
+            "zh": "Unit曲賞",
+            "ja": "ユニット曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "unit"
+          }
+        },
+        {
+          "id": "live",
+          "name": {
+            "zh": "LIVE定番曲賞",
+            "ja": "LIVE定番曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "live"
+          }
+        },
+        {
+          "id": "cwo",
+          "group": "cw",
+          "short": {
+            "zh": "其他C/W",
+            "ja": "その他C/W"
+          },
+          "name": {
+            "zh": "其他C/W曲賞",
+            "ja": "その他C/W曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "cwo"
+          }
+        },
+        {
+          "id": "hirn",
+          "group": "hira",
+          "short": {
+            "zh": "平假日向",
+            "ja": "ひなた"
+          },
+          "name": {
+            "zh": "平假日向曲賞",
+            "ja": "ひなた曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "hirn"
+          }
+        }
+      ]
     },
-    {
-     "id": "gen",
-     "name": {
-      "zh": "期別曲賞",
-      "ja": "期別曲賞"
-     }
-    },
-    {
-     "id": "hira",
-     "name": {
-      "zh": "平假曲賞",
-      "ja": "ひらがな曲賞"
-     }
+    "2027": {
+      "year": 2027,
+      "opens": "2027-01-01T00:00:00+08:00",
+      "minCount": 10,
+      "sources": {
+        "songs": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSDkQ5cL_1VOmBlJrZaq-YZ0cWonJ4bKgefj_cMgBt6oTBP8zDgLDE2vI1nCGukh_NvlAov_caBCe/pub?single=true&output=csv&gid=899677463",
+        "mv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSDkQ5cL_1VOmBlJrZaq-YZ0cWonJ4bKgefj_cMgBt6oTBP8zDgLDE2vI1nCGukh_NvlAov_caBCe/pub?single=true&output=csv&gid=5001",
+        "releases": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSDkQ5cL_1VOmBlJrZaq-YZ0cWonJ4bKgefj_cMgBt6oTBP8zDgLDE2vI1nCGukh_NvlAov_caBCe/pub?single=true&output=csv&gid=5003",
+        "live": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSDkQ5cL_1VOmBlJrZaq-YZ0cWonJ4bKgefj_cMgBt6oTBP8zDgLDE2vI1nCGukh_NvlAov_caBCe/pub?gid=425159248&single=true&output=csv"
+      },
+      "groups": [
+        {
+          "id": "gen",
+          "name": {
+            "zh": "期別曲賞",
+            "ja": "期別曲賞"
+          }
+        },
+        {
+          "id": "unit",
+          "name": {
+            "zh": "Unit曲賞",
+            "ja": "ユニット曲賞"
+          }
+        },
+        {
+          "id": "hira",
+          "name": {
+            "zh": "平假曲賞",
+            "ja": "ひらがな曲賞"
+          }
+        },
+        {
+          "id": "live",
+          "name": {
+            "zh": "LIVE賞",
+            "ja": "LIVE賞"
+          }
+        }
+      ],
+      "categories": [
+        {
+          "id": "title",
+          "name": {
+            "zh": "表題曲賞",
+            "ja": "表題曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "title"
+          }
+        },
+        {
+          "id": "gen1",
+          "name": {
+            "zh": "一期曲賞",
+            "ja": "一期生曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "gen1"
+          },
+          "group": "gen",
+          "short": {
+            "zh": "一期",
+            "ja": "一期生"
+          }
+        },
+        {
+          "id": "gen2",
+          "name": {
+            "zh": "二期曲賞",
+            "ja": "二期生曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "gen2"
+          },
+          "group": "gen",
+          "short": {
+            "zh": "二期",
+            "ja": "二期生"
+          }
+        },
+        {
+          "id": "gen3",
+          "name": {
+            "zh": "三期曲賞",
+            "ja": "三期生曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "gen3"
+          },
+          "group": "gen",
+          "short": {
+            "zh": "三期",
+            "ja": "三期生"
+          }
+        },
+        {
+          "id": "gen4",
+          "name": {
+            "zh": "四期曲賞",
+            "ja": "四期生曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "gen4"
+          },
+          "group": "gen",
+          "short": {
+            "zh": "四期",
+            "ja": "四期生"
+          }
+        },
+        {
+          "id": "gen5",
+          "name": {
+            "zh": "五期曲賞",
+            "ja": "五期生曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "gen5"
+          },
+          "group": "gen",
+          "short": {
+            "zh": "五期",
+            "ja": "五期生"
+          }
+        },
+        {
+          "id": "grad",
+          "name": {
+            "zh": "卒業曲賞",
+            "ja": "卒業曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "grad"
+          }
+        },
+        {
+          "id": "unith",
+          "group": "unit",
+          "short": {
+            "zh": "平假欅",
+            "ja": "ひらがなけやき"
+          },
+          "name": {
+            "zh": "Unit曲賞（平假欅）",
+            "ja": "ユニット曲賞（ひらがなけやき）"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "unit",
+            "era": "hiragana"
+          }
+        },
+        {
+          "id": "unitn",
+          "group": "unit",
+          "short": {
+            "zh": "日向坂",
+            "ja": "日向坂"
+          },
+          "name": {
+            "zh": "Unit曲賞（日向坂）",
+            "ja": "ユニット曲賞（日向坂）"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "unit",
+            "era": "hinata"
+          }
+        },
+        {
+          "id": "hiragana",
+          "name": {
+            "zh": "平假欅曲賞",
+            "ja": "ひらがなけやき曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "era": "hiragana"
+          },
+          "group": "hira",
+          "short": {
+            "zh": "平假欅",
+            "ja": "ひらがなけやき"
+          }
+        },
+        {
+          "id": "hirn",
+          "group": "hira",
+          "short": {
+            "zh": "平假日向",
+            "ja": "ひなた"
+          },
+          "name": {
+            "zh": "平假日向曲賞",
+            "ja": "ひなた曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "tag": "hirn"
+          }
+        },
+        {
+          "id": "cw",
+          "name": {
+            "zh": "C/W曲賞",
+            "ja": "C/W曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "rest": true,
+            "exclude": {
+              "tags": [
+                "title",
+                "grad",
+                "unit",
+                "hirn"
+              ],
+              "tagPrefix": [
+                "gen"
+              ],
+              "era": [
+                "hiragana"
+              ]
+            }
+          }
+        },
+        {
+          "id": "composer",
+          "name": {
+            "zh": "作曲賞",
+            "ja": "作曲賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "all": true
+          },
+          "creator": "composer"
+        },
+        {
+          "id": "lyricist",
+          "name": {
+            "zh": "作詞賞",
+            "ja": "作詞賞"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "all": true
+          },
+          "creator": "lyricist"
+        },
+        {
+          "id": "livedance",
+          "group": "live",
+          "short": {
+            "zh": "最佳舞蹈",
+            "ja": "ベストダンス"
+          },
+          "name": {
+            "zh": "LIVE賞（最佳舞蹈）",
+            "ja": "LIVE賞（ベストダンス）"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "all": true
+          }
+        },
+        {
+          "id": "livehype",
+          "group": "live",
+          "short": {
+            "zh": "最佳熱場",
+            "ja": "ベスト盛り上がり"
+          },
+          "name": {
+            "zh": "LIVE賞（最佳熱場）",
+            "ja": "LIVE賞（ベスト盛り上がり）"
+          },
+          "unit": {
+            "zh": "首",
+            "ja": "曲"
+          },
+          "filter": {
+            "all": true
+          }
+        },
+        {
+          "id": "mv",
+          "name": {
+            "zh": "MV賞",
+            "ja": "MV賞"
+          },
+          "unit": {
+            "zh": "支",
+            "ja": "本"
+          },
+          "filter": {
+            "kind": "mv"
+          },
+          "view": "mv"
+        },
+        {
+          "id": "cover",
+          "name": {
+            "zh": "封面賞",
+            "ja": "ジャケット賞"
+          },
+          "unit": {
+            "zh": "張",
+            "ja": "枚"
+          },
+          "filter": {
+            "kind": "release"
+          },
+          "view": "cover"
+        }
+      ]
     }
-   ],
-   "categories": [
-    {
-     "id": "title",
-     "name": {
-      "zh": "表題曲賞",
-      "ja": "表題曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "tag": "title"
-     }
-    },
-    {
-     "id": "cwc",
-     "group": "cw",
-     "short": {
-      "zh": "共通C/W",
-      "ja": "共通C/W"
-     },
-     "name": {
-      "zh": "共通C/W曲賞",
-      "ja": "共通C/W曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "tag": "cwc"
-     }
-    },
-    {
-     "id": "cwn",
-     "group": "cw",
-     "short": {
-      "zh": "通常盤C/W",
-      "ja": "通常盤C/W"
-     },
-     "name": {
-      "zh": "通常盤C/W曲賞",
-      "ja": "通常盤C/W曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "tag": "cwn"
-     }
-    },
-    {
-     "id": "composer",
-     "name": {
-      "zh": "作曲賞",
-      "ja": "作曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "all": true
-     },
-     "creator": "composer"
-    },
-    {
-     "id": "lyricist",
-     "name": {
-      "zh": "作詞賞",
-      "ja": "作詞賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "all": true
-     },
-     "creator": "lyricist"
-    },
-    {
-     "id": "mv",
-     "name": {
-      "zh": "MV賞",
-      "ja": "MV賞"
-     },
-     "unit": {
-      "zh": "支",
-      "ja": "本"
-     },
-     "filter": {
-      "kind": "mv"
-     },
-     "view": "mv"
-    },
-    {
-     "id": "cover",
-     "name": {
-      "zh": "封面賞",
-      "ja": "ジャケット賞"
-     },
-     "unit": {
-      "zh": "張",
-      "ja": "枚"
-     },
-     "filter": {
-      "kind": "release"
-     },
-     "view": "cover"
-    },
-    {
-     "id": "gen1",
-     "name": {
-      "zh": "一期曲賞",
-      "ja": "一期生曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "tag": "gen1"
-     },
-     "group": "gen",
-     "short": {
-      "zh": "一期",
-      "ja": "一期生"
-     }
-    },
-    {
-     "id": "gen2",
-     "name": {
-      "zh": "二期曲賞",
-      "ja": "二期生曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "tag": "gen2"
-     },
-     "group": "gen",
-     "short": {
-      "zh": "二期",
-      "ja": "二期生"
-     }
-    },
-    {
-     "id": "gen3",
-     "name": {
-      "zh": "三期曲賞",
-      "ja": "三期生曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "tag": "gen3"
-     },
-     "group": "gen",
-     "short": {
-      "zh": "三期",
-      "ja": "三期生"
-     }
-    },
-    {
-     "id": "gen4",
-     "name": {
-      "zh": "四期曲賞",
-      "ja": "四期生曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "tag": "gen4"
-     },
-     "group": "gen",
-     "short": {
-      "zh": "四期",
-      "ja": "四期生"
-     }
-    },
-    {
-     "id": "gen5",
-     "name": {
-      "zh": "五期曲賞",
-      "ja": "五期生曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "tag": "gen5"
-     },
-     "group": "gen",
-     "short": {
-      "zh": "五期",
-      "ja": "五期生"
-     }
-    },
-    {
-     "id": "hiragana",
-     "name": {
-      "zh": "平假欅曲賞",
-      "ja": "ひらがなけやき曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "era": "hiragana"
-     },
-     "group": "hira",
-     "short": {
-      "zh": "平假欅",
-      "ja": "ひらがなけやき"
-     }
-    },
-    {
-     "id": "unit",
-     "name": {
-      "zh": "Unit曲賞",
-      "ja": "ユニット曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "tag": "unit"
-     }
-    },
-    {
-     "id": "live",
-     "name": {
-      "zh": "LIVE定番曲賞",
-      "ja": "LIVE定番曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "tag": "live"
-     }
-    },
-    {
-     "id": "cwo",
-     "group": "cw",
-     "short": {
-      "zh": "其他C/W",
-      "ja": "その他C/W"
-     },
-     "name": {
-      "zh": "其他C/W曲賞",
-      "ja": "その他C/W曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "tag": "cwo"
-     }
-    },
-    {
-     "id": "hirn",
-     "group": "hira",
-     "short": {
-      "zh": "平假日向",
-      "ja": "ひなた"
-     },
-     "name": {
-      "zh": "平假日向曲賞",
-      "ja": "ひなた曲賞"
-     },
-     "unit": {
-      "zh": "首",
-      "ja": "曲"
-     },
-     "filter": {
-      "tag": "hirn"
-     }
-    }
-   ]
   }
- }
 }

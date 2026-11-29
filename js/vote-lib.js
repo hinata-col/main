@@ -88,6 +88,7 @@ export function normalizeSong(o, base) {
   if (truthy(o.is_live)) tags.push('live');
   if (truthy(o.is_hirn)) tags.push('hirn');
   if (truthy(o.is_unit)) tags.push('unit');
+  if (truthy(o.is_grad)) tags.push('grad'); // 2027 起：卒業曲
   tags.push(...genTags(o.gen));
   return { kind: 'song', id: o.id, title: o.title, single: o.single || '', era: (o.era || '').toLowerCase(), tags,
     composer: o.composer || '', lyricist: o.lyricist || '', previewUrl: o.previewUrl || '', note: o.note || '',
@@ -135,11 +136,16 @@ export function match(c, s) {
   if (s.hidden) return false;
   if (f.kind) return s.kind === f.kind;
   if (s.kind !== 'song') return false;
-  if (f.all) return true;
-  if (f.tag) return s.tags.includes(f.tag);
-  if (f.tagPrefix) return s.tags.some(x => x.startsWith(f.tagPrefix));
-  if (f.era) return s.era === f.era;
-  return false;
+  // 條件可以同時寫（全部都要符合），例：{ tag: 'unit', era: 'hinata' }＝日向坂時期的 Unit 曲
+  // exclude：排除帶有這些標籤或時期的歌（2027 的 C/W 曲賞＝不屬於其他獎項的歌）
+  const x = f.exclude;
+  if (x && ((x.tags || []).some(t => s.tags.includes(t)) || (x.tagPrefix || []).some(p => s.tags.some(t => t.startsWith(p))) || (x.era || []).includes(s.era))) return false;
+  if (f.all || f.rest) return true;
+  if (!f.tag && !f.tagPrefix && !f.era) return false;
+  if (f.tag && !s.tags.includes(f.tag)) return false;
+  if (f.tagPrefix && !s.tags.some(t => t.startsWith(f.tagPrefix))) return false;
+  if (f.era && s.era !== f.era) return false;
+  return true;
 }
 
 export function buildTabs(cats, groups = []) {

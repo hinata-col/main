@@ -56,6 +56,7 @@ async function panel(root, { songs, cats, year }) {
         Object.entries(sr).forEach(([sid, m]) => Object.keys(m || {}).forEach(c => { if (codes.has(c)) up[`songReasons/${year}/${sid}/${c}`] = null; }));
         if (Object.keys(up).length) await update(ref(db), up); alert(`已刪除 ${anon.length} 筆匿名投票`); panel(root, { songs, cats, year }); } catch { alert('失敗'); } }));
   root.append(row, cv, el('p', 'text-xs text-slate-500 mt-4', '結算流程：截止 → 結算並公開 → 匯出 JSON 放到 data/results/' + year + '.json（歷年結果頁會優先讀這份）→ 結果公布 3 個月後按「刪除匿名投票」。Google 登入的投票依隱私說明保留到本人刪除。'));
+  await deadlinePanel(root, { db, year });
   await analyticsPanel(root, { db, cats, songs, year, votes, all, goog });
   await livePanel(root, { db, cats, songs, year, all, refresh: () => panel(root, { songs, cats, year }) });
   draw();
@@ -122,7 +123,7 @@ async function livePanel(root, { db, cats, songs, year, all, refresh }) {
     lbs.forEach(([k, b]) => { paint(b, k === lg); lrow.append(b); });
     const have = cats.filter(c => (cur.cats[c.id] || []).length);
     let busy = false;
-    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261124b'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
+    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261128e'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
       if (save) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hinata-live-r${cur.round || 1}-${lg}-${only === '_all' ? 'overview' : only}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } return blob; };
     const run = async (only, label) => { if (busy) return; busy = true; msg.textContent = `製作中：${label}…`; try { await make(only); msg.textContent = `已下載：${label}`; } catch (e) { console.error(e); msg.textContent = '製作失敗，請再按一次'; } busy = false; };
     const render = () => { grid.replaceChildren();
@@ -214,4 +215,22 @@ async function analyticsPanel(root, { db, cats, songs, year, votes, all = {}, go
       return [g.length, Object.keys(g[0].ch).length, f(Math.min(...ts)), f(Math.max(...ts)), Object.entries(g[0].ch).map(([c, x]) => `${cats.find(k => k.id === c)?.name.zh || c}：${x.map(i => songs[i]?.title || i).join('、')}`).join('／')]; })], [6, 8, 16, 16, 80]);
     X.writeFile(wb, `hinata46-song-election-${year}_data_${stamp.replace(/[-:]/g, '').replace(' ', '-')}.xlsx`);
   }
+}
+
+// ---- 截止時間：寫入 config/年份/deadline（台灣時間）。投票規則靠這個值擋截止後的寫入，新年度開放前一定要先設好 ----
+async function deadlinePanel(root, { db, year }) {
+  const box = el('div', 'mt-8 bg-white rounded-xl p-4 shadow-sm'); root.append(box);
+  box.append(el('h3', 'text-lg font-black mb-2', '截止時間（台灣時間）'));
+  const ys = [year, year + 1], fmt = ms => ms ? new Date(ms).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false }) : '（未設定）';
+  const ysel = el('select', 'min-h-[44px] rounded-xl border border-slate-300 px-3'); ys.forEach(y => ysel.append(new Option(y + ' 年', y)));
+  const cur = el('p', 'text-sm text-slate-700 my-2'), inp = el('input', 'min-h-[44px] rounded-xl border border-slate-300 px-3'); inp.type = 'datetime-local'; inp.step = 1;
+  const load = async () => { let v = 0; try { v = (await get(ref(db, `config/${ysel.value}/deadline`))).val() || 0; } catch {} cur.textContent = `目前設定：${fmt(v)}`;
+    inp.value = `${ysel.value}-12-31T23:59:59`; };
+  const b = el('button', B + 'bg-sky-500 text-white', '儲存截止時間');
+  b.onclick = async () => { if (!inp.value) return; const ms = Date.parse(inp.value + (inp.value.length === 16 ? ':59' : '') + '.999+08:00'); if (!ms) return alert('時間格式不對');
+    if (!confirm(`${ysel.value} 年的截止時間設為 ${fmt(ms)}（台灣時間）？`)) return;
+    try { await set(ref(db, `config/${ysel.value}/deadline`), ms); await load(); alert('已儲存'); } catch { alert('寫入失敗（請確認是管理員帳號）'); } };
+  ysel.onchange = load; const row = el('div', 'flex flex-wrap gap-2'); row.append(ysel, inp, b);
+  box.append(cur, row, el('p', 'text-xs text-slate-500 mt-2', '投票開放到這個時間的最後一秒為止。新年度開放前，要先在這裡設定那一年的截止時間，否則大家投不了票。'));
+  await load();
 }

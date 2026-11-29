@@ -471,6 +471,20 @@ body:lang(ja) .asktt,html[lang=ja] .asktt{font-size:17px}
 
 .slpick a.soon,.sldays a.soon{opacity:.55}
 .slbd.slsoon{padding:44px 20px 48px;text-align:center;display:flex;flex-direction:column;gap:10px;color:#2A6B43}.slsoon b{font:italic 400 30px Georgia,serif;letter-spacing:.06em}.slsoon span{font-size:14px;color:#5C7566}
+
+/* ---- 結果發表 ---- */
+.rst{background:#F5C400;color:#fff}
+.rsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.rsbar .segs{margin:0}.rsy{width:auto;min-height:40px}
+.rsw{margin-top:14px;padding:14px 14px 16px}.rswh{font-size:18px;font-weight:900;margin-bottom:10px}
+.rswg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rswc{display:flex;gap:8px;align-items:center;text-decoration:none;color:inherit;background:#F6FAFD;border-radius:12px;padding:8px;min-width:0}
+.rswi{flex:none;width:48px;height:48px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#BFE3F5,#FAF5C8)}.rswi.mv{width:64px;height:36px}.rswi img{width:100%;height:100%;object-fit:cover;display:block}
+.rswt{min-width:0;display:flex;flex-direction:column;gap:2px}.rswt i{font-style:normal;font-size:11px;font-weight:800;color:#1A6FA8}.rswt b{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.rsv{display:flex;align-items:center;gap:8px;margin-top:2px}.rsv i{display:block;height:6px;border-radius:3px;background:#7EC2E8;flex:none;max-width:calc(100% - 64px)}.r1 .rsv i{background:#F5C400}
+.rsv em{font-style:normal;font-size:12px;font-weight:900;color:var(--mut);white-space:nowrap}
+.rsn .tag{align-self:flex-start}.rsn{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding:16px 18px;text-decoration:none;color:inherit;background:linear-gradient(100deg,#FFF8D6,#fff 70%)}.rsn b{font-size:20px;font-weight:900}.rsn em{font-style:normal;font-weight:900;color:#1A6FA8}
+.cry,.endb{display:flex;flex-direction:column;gap:8px;margin:14px 0 12px;padding:16px 18px}.cry{border:2px solid #F5C400;background:linear-gradient(100deg,#FFF8D6,#fff 70%)}.cry b,.endb b{font-size:19px;font-weight:900}.cry span,.endb span:not(.tag){font-size:14px;line-height:1.6;color:var(--mut)}.cryb{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.cryb .btn{min-height:44px;padding:0 16px}.endb .tag{align-self:flex-start}.endb .btn.go{align-self:flex-start;min-height:46px;padding:0 20px;text-decoration:none;display:inline-flex;align-items:center}
+.days.lvc.rsc{background:#F5C400;color:#1F3552}
 </style>
 <!-- GA4：把首頁那段 gtag 程式碼原封不動貼在這裡（同一個 G-XXXX） -->
 </head>
@@ -506,8 +520,8 @@ body:lang(ja) .asktt,html[lang=ja] .asktt{font-size:17px}
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInAnonymously, GoogleAuthProvider, signOut, linkWithPopup, signInWithCredential, deleteUser, reauthenticateWithPopup } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, get, update, increment, serverTimestamp, query, limitToFirst } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { OSHI_MEMBERS, OS_T, oshiHTML, makeOshiCard, cleanState, today, decoImgs, drawQR, preloadOshi, steadyBold } from './js/oshi.js?v=20261124b';
-import { MAX, parseSetlists, buildData, match, buildTabs, esc, linkify, encodeShare, decodeShare, daysLeft, fmtDeadline, ytUrl, reasonLang } from './js/vote-lib.js?v=20261124b';
+import { OSHI_MEMBERS, OS_T, oshiHTML, makeOshiCard, cleanState, today, decoImgs, drawQR, preloadOshi, steadyBold } from './js/oshi.js?v=20261128e';
+import { MAX, parseSetlists, buildData, match, buildTabs, esc, linkify, encodeShare, decodeShare, daysLeft, fmtDeadline, ytUrl, reasonLang } from './js/vote-lib.js?v=20261128e';
 
 // 投票專用 Firebase 專案（hinata-vote）
 const FB = { apiKey: "AIzaSyDhhCVZY7kby_i3Ktf2G2FsJce1uXbrU0o", authDomain: "hinata-vote.firebaseapp.com",
@@ -538,7 +552,7 @@ const I = {
     cTitle: '投票前請確認', cList: ['本次投票會記錄你選擇的項目、投票時間，以及一組識別碼（匿名或 Google 帳號）。', '若使用 Google 登入，管理員在後台可以看到你的 Google 帳號名稱與 Email；匿名投票則看不到。', '個別投票內容只有管理員能看，公開的只有彙整後的結果。資料僅用於統計票數與公布結果，不會用於其他用途或提供給第三方。', '資料儲存在 Google Firebase，傳輸皆採 HTTPS 加密。匿名投票（含分享頁與推薦理由）於結果公布後 3 個月刪除，分享連結也會失效；在那之前升級為 Google 帳號即可保留。Google 登入的投票會保留到你自行刪除，下一屆可以帶入。', '你可以隨時在右上角的帳號選單刪除自己的投票或帳號。', '本站使用 Google Analytics 進行匿名流量統計。', '你按下分享或寫下推薦理由後，你的暱稱、選擇與理由會公開，任何人都能看到；刪除我的投票時會一併刪除。請不要在理由裡寫入個人資料。'],
     cAgree: '我已閱讀並同意', cGoogle: 'Google 登入並投票', cLogin: 'Google 登入', cAnon: '匿名投票', cAnonNote: '匿名投票：換裝置或清除瀏覽器資料後，將無法找回或修改。', cPriv: '隱私說明', cCancel: '取消', cNeed: '請先勾選同意',
     delVote: '刪除我的投票', delAcct: '刪除我的帳號與投票', delVoteQ: '確定刪除這一屆你的投票？', delAcctQ: '確定刪除帳號與投票？此操作無法復原。', deleted: '已刪除', existing: '這個 Google 帳號已有投票紀錄，已為你載入，請確認後再提交。',
-    footer: 'おひさま自製的非官方調查・結果僅供參考', contact: '聯絡我（Instagram）', contactMsg: '資料若有誤請洽詢', copy: '歌曲資訊、封面與 MV 縮圖等著作權屬於各權利人（Seed & Flower LLC 等）；30 秒試聽來自 iTunes。本站與日向坂46官方及上述公司無關。', resT: '歷年結果', resNone: '結果尚未公布', resAll: '全部票', resG: '僅 Google 登入', ppl: n => `${n} 人參與`,
+    footer: 'おひさま自製的非官方調查・結果僅供參考', contact: '聯絡我（Instagram）', contactMsg: '資料若有誤請洽詢', copy: '歌曲資訊、封面與 MV 縮圖等著作權屬於各權利人（Seed & Flower LLC 等）；30 秒試聽來自 iTunes。本站與日向坂46官方及上述公司無關。', resT: '歷年結果', resT2: '最終結果', resTag: y => `${y} 結果發表`, resWin: '各獎項第 1 名', resVotes: n => `${n} 票`, resAt: d => `結算時間 ${d}`, resThx: '謝謝每一位投票的おひさま！', resHome: '回到首頁', votedEnd: '這是你送出的投票，謝謝參加！', endNote: '投票已經截止，下面可以瀏覽各獎項的候選。', closedS: '已截止', prevRes: y => `${y} 結果`, carryT: y => `你在 ${y} 年也投過票！`, carryB: n => `可以把 ${n} 個相同獎項的選擇和推薦理由帶進今年（新獎項需要重新選），帶入後記得按「確認投票」。`, carryNone: '去年的選擇跟今年的獎項或候選都對不上，請重新選擇。', carryGo: '帶入去年的選擇', carryNo: '不用了', carryDone: n => `已帶入 ${n} 個獎項，確認後請按「確認投票」`, endRes: y => `${y} 年的結果出爐了！`, endResB: '謝謝每一位參加的おひさま。', endWait: '結果整理中', endWaitB: '感謝大家的投票！結果整理好後會公布在這裡。', endGo: '看結果 →', resNext: y => `${y} 年的總選舉開始了！`, resNextGo: '前往投票', resNone: '結果尚未公布', resAll: '全部票', resG: '僅 Google 登入', ppl: n => `${n} 人參與`,
     fatalT: '資料載入失敗', fatalB: '請檢查網路連線後再試一次。', retry: '重新整理' },
   ja: { ttl: '日向坂46 楽曲総選挙', en: 'HINATAZAKA46 SONG ELECTION', badge: y => `${y} 投票受付中`, badgeEnd: '投票は締め切られました',
     tag1: 'みんなで選ぼう、心を動かす一曲を！',
@@ -562,7 +576,7 @@ const I = {
     cTitle: '投票前にご確認ください', cList: ['投票内容（選んだ項目）、投票日時、識別コード（匿名またはGoogleアカウント）を記録します。', 'Googleログインの場合、管理者は管理画面でGoogleアカウント名とメールアドレスを確認できます。匿名投票では確認できません。', '個別の投票内容は管理者のみが閲覧でき、公開されるのは集計結果のみです。集計と結果発表以外の目的には使用せず、第三者に提供しません。', 'データはGoogle Firebaseに保存され、通信はHTTPSで暗号化されます。匿名投票（共有ページ・おすすめ理由を含む）は結果発表の3か月後に削除され、共有リンクも無効になります。それまでにGoogleアカウントへアップグレードすれば保持されます。Googleログインの投票はご自身で削除するまで保存され、次回に引き継げます。', '右上のアカウントメニューからいつでも自分の投票やアカウントを削除できます。', '本サイトはGoogleアナリティクスで匿名のアクセス解析を行っています。', '共有ボタンを押すかおすすめ理由を書くと、ニックネーム・選んだ曲・理由が公開され、誰でも見られるようになります。投票を削除すると一緒に削除されます。理由に個人情報は書かないでください。'],
     cAgree: '内容を確認し、同意します', cGoogle: 'Googleでログインして投票', cLogin: 'Googleでログイン', cAnon: '匿名で投票', cAnonNote: '匿名投票は、端末の変更やブラウザデータの削除後に投票の確認・修正ができなくなります。', cPriv: 'プライバシーについて', cCancel: 'キャンセル', cNeed: '同意にチェックしてください',
     delVote: '自分の投票を削除', delAcct: 'アカウントと投票を削除', delVoteQ: '今回の投票を削除しますか？', delAcctQ: 'アカウントと投票を削除しますか？元に戻せません。', deleted: '削除しました', existing: 'このGoogleアカウントには投票履歴があります。読み込みました。内容を確認して再度送信してください。',
-    footer: 'おひさまによる非公式調査・結果は参考値です', contact: 'お問い合わせ（Instagram）', contactMsg: '情報に誤りがある場合は', copy: '楽曲情報・画像等の著作権は各権利者に帰属します。<span style="white-space:nowrap">30秒試聴はiTunes提供。</span>日向坂46公式とは無関係です。', resT: '過去の結果', resNone: '結果は未公開です', resAll: 'すべての票', resG: 'Googleログインのみ', ppl: n => `${n}人が参加`,
+    footer: 'おひさまによる非公式調査・結果は参考値です', contact: 'お問い合わせ（Instagram）', contactMsg: '情報に誤りがある場合は', copy: '楽曲情報・画像等の著作権は各権利者に帰属します。<span style="white-space:nowrap">30秒試聴はiTunes提供。</span>日向坂46公式とは無関係です。', resT: '過去の結果', resT2: '最終結果', resTag: y => `${y} 結果発表`, resWin: '各賞の第1位', resVotes: n => `${n}票`, resAt: d => `${d} 集計`, resThx: '投票してくれたおひさま、ありがとう！', resHome: 'トップへ戻る', votedEnd: 'あなたの投票です。参加ありがとうございました！', endNote: '投票は締め切られました。各賞の候補は引き続き見られます。', closedS: '締切済み', prevRes: y => `${y}結果`, carryT: y => `${y}年にも投票していますね！`, carryB: n => `同じ賞の選択${n}件とおすすめ理由を今年に引き継げます（新しい賞は選び直してください）。引き継いだあと「投票を確定」を押してください。`, carryNone: '去年の選択は今年の賞・候補と一致しませんでした。改めて選んでください。', carryGo: '去年の選択を引き継ぐ', carryNo: '引き継がない', carryDone: n => `${n}件の賞を引き継ぎました。確認して「投票を確定」を押してください`, endRes: y => `${y}年の結果が発表されました！`, endResB: '参加してくれたおひさま、ありがとう。', endWait: '集計中です', endWaitB: 'ご投票ありがとうございました！結果はこちらで発表します。', endGo: '結果を見る →', resNext: y => `${y}年の総選挙がスタート！`, resNextGo: '投票する', resNone: '結果は未公開です', resAll: 'すべての票', resG: 'Googleログインのみ', ppl: n => `${n}人が参加`,
     fatalT: 'データを読み込めませんでした', fatalB: 'ネットワークを確認して、もう一度お試しください。', retry: '再読み込み' }
 };
 
@@ -604,7 +618,13 @@ const curCat = () => { const tb = curTab(); return tb.cats.find(c => c.id === su
 const has = (c, id) => !!sel[c.id]?.includes(id);
 const nOf = c => sel[c.id]?.length || 0;
 // 顯示順序：同一個大獎項的小分類排在一起（資料順序不動，連結編碼才不會變）
-const dcats = () => { const o = [], seen = new Set(); cats.forEach(c => { if (seen.has(c.id)) return; (c.group ? cats.filter(x => x.group === c.group) : [c]).forEach(x => { seen.add(x.id); o.push(x); }); }); return o; };
+const dcatsOf = cs => { const o = [], seen = new Set(); cs.forEach(c => { if (seen.has(c.id)) return; (c.group ? cs.filter(x => x.group === c.group) : [c]).forEach(x => { seen.add(x.id); o.push(x); }); }); return o; };
+const dcats = () => dcatsOf(cats);
+// 其他年度（舊分享頁、歷年結果）用那一年自己的獎項；試算表來源不同時另外讀那一年的歌曲資料
+const catsOf = y => E?.editions?.[y]?.categories || cats;
+const itemsMemo = {};
+async function itemsOf(y) { const e = E?.editions?.[y]; if (!e || +y === +year || JSON.stringify(e.sources || {}) === JSON.stringify(ed.sources || {})) return items; if (itemsMemo[y]) return itemsMemo[y];
+  try { const tx = await Promise.all(SHEET_KEYS.map(k => e.sources?.[k] ? fetch(e.sources[k]).then(r => r.ok ? r.text() : '') : '')); return itemsMemo[y] = buildData({ songs: tx[0], mv: tx[1], releases: tx[2] }, location.href).items; } catch { return items; } }
 const picked = () => dcats().filter(c => nOf(c));
 const tabsDone = () => tabs.filter(tb => tb.cats.some(nOf)).length;
 const cand = c => all.filter(s => match(c, s));
@@ -643,12 +663,12 @@ function menuHTML() {
 function chipsHTML(cl, minC, dl, cnt) {
   const hasN = count != null && count >= minC, hasD = dl != null && !cl;
   const info = hasN && hasD ? (dl <= 1 ? t('cntLast')(count) : t('cntDays')(count, dl)) : hasN ? cnt : hasD ? (dl <= 1 ? t('dayLast') : t('days')(dl)) : '';
-  return (info ? `<span class="days">${SUN_SM}${esc(info)}</span>` : '') + (live?.cats && location.hash !== '#live' ? `<a class="days lvc" href="#live">${t('lvChip')} →</a>` : '');
+  return (info ? `<span class="days">${SUN_SM}${esc(info)}</span>` : '') + (prevRes && !location.hash.startsWith('#results') ? `<a class="days lvc rsc" href="#results/${prevRes}">${t('prevRes')(prevRes)} →</a>` : '') + (live?.cats && !cl && location.hash !== '#live' && !location.hash.startsWith('#results') ? `<a class="days lvc" href="#live">${t('lvChip')} →</a>` : '');
 }
 function head() {
   document.documentElement.lang = lang === 'ja' ? 'ja' : 'zh-Hant'; document.title = location.hash.startsWith('#setlist') ? (slTtl || t('slTitle')) : t('ttl');
   const cl = closed(), minC = ed?.minCount ?? 10, dl = deadline ? daysLeft(deadline) : null;
-  const cnt = count != null && count >= minC ? t('cntOn')(count) : t('cntLow');
+  const cnt = count != null && count >= minC ? (cl ? t('ppl')(count) : t('cntOn')(count)) : t('cntLow');
   $('#top').innerHTML = `<div class="hd"><div class="hd1">${!cl && location.hash.startsWith('#setlist') ? `<a class="slbadge" href="${esc(VP)}" aria-label="${esc(t('ttl'))} ${year ?? ''}"><i>${year ?? ''}</i><b>${t('slBd1')}</b><span>${t('slBd2')}</span></a>` : `<span class="stk">${cl ? t('badgeEnd') : t('badge')(year ?? '')}</span>`}<div class="hr"><button class="btn lang gq" data-act="guide" aria-label="${t('gT')}" title="${t('gT')}">?</button><button class="btn lang" data-act="lang" aria-label="${t('lang')}">${GLOBE}${lang === 'ja' ? '中文' : '日本語'}</button>${acctHTML()}</div></div>${menuHTML()}
     <div class="en">${t('en')} ${year ?? ''}</div>
     <h1 class="ttl"><span class="hl"><span class="bl">${esc(t('ttl').split(' ')[0])}</span> ${esc(t('ttl').split(' ').slice(1).join(' '))}</span></h1>
@@ -727,14 +747,15 @@ function barHTML() {
   const c = curCat(), tb = curTab(), n = tabsDone(), tot = tabs.length, cl = closed(), nn = picked().length;
   return `<div class="bl2"><div class="b1">${esc(tabs.length ? nm(tb.cats.length > 1 ? c : tb) : '')}　${nOf(c)} / ${MAX}</div><div class="b2" aria-hidden="true"><span>${t('done')(n, tot)}</span></div></div>
     <button class="btn up" data-act="top" aria-label="${t('top')}">${ic('<path d="M12 19V6M6 12l6-6 6 6"/>', { s: 22 })}</button>
-    <button id="sub" class="btn go" aria-disabled="${cl || !nn}">${cl ? t('closed') : hasVoted ? t('upd') : t('vote')}</button>`;
+    <button id="sub" class="btn go" aria-disabled="${cl || !nn}">${cl ? t('closedS') : hasVoted ? t('upd') : t('vote')}</button>`;
 }
 const bar = () => { $('#bar').innerHTML = barHTML(); };
 function render() {
   const keep = readCars(); head(); const tb = curTab(), c = curCat(), tbN = tb.cats.reduce((a, x) => a + nOf(x), 0), cs = cand(c), un = unitOf(c);
   const singles = [...new Set(cs.map(s => s.single).filter(Boolean))], crs = c.creator ? [...new Set(cs.map(s => s[c.creator]).filter(Boolean))].sort() : [];
   const dd = deadline ? t('foot')(fmtDeadline(deadline)) : t('footNoD');
-  $('#app').innerHTML = `<div class="note">${hasVoted ? `<b>${t('voted')}</b><br>` : ''}${t('hint')(un)}</div>
+  if (closed() && resReady === null) checkRes().then(() => { if (!location.hash || location.hash === '#') render(); });
+  $('#app').innerHTML = endHTML() + carryHTML() + `<div class="note">${closed() ? (hasVoted ? `<b>${t('votedEnd')}</b>` : t('endNote')) : `${hasVoted ? `<b>${t('voted')}</b><br>` : ''}${t('hint')(un)}`}</div>
     <nav class="tabs" aria-label="awards">${tabs.map((x, i) => { const k = x.cats.reduce((a, y) => a + nOf(y), 0); return `<button class="tab${i === cur ? ' act' : ''}" data-tab="${i}" aria-pressed="${i === cur}">${esc(nm(x))}${k ? `<i class="n">${k}</i>` : ''}</button>`; }).join('')}</nav>
     <div class="sec"><span class="num">${pad(cur + 1)}</span><h2><span class="hl">${esc(nm(tb))}</span></h2><span class="cl${fullCat === c.id ? ' spin' : ''}">${fullCat === c.id ? ic(SUNP, { s: 20, f: 'none', w: 2 }) : ''}${t('picked')} ${nOf(c)} / ${MAX}</span></div>
     ${tb.cats.length > 1 ? `<div class="subs" role="tablist">${tb.cats.map(x => `<button class="sub${x === c ? ' act' : ''}" data-sub="${esc(x.id)}" aria-pressed="${x === c}">${esc(shortOf(x))}<i>${nOf(x)}/${MAX}</i></button>`).join('')}</div>` : ''}
@@ -789,7 +810,7 @@ async function copyTags() {
 async function setlistShare(b) {
   const k = Math.min(Math.max(parseInt(location.hash.split('/')[1]) || 0, 0), (setl?.length || 1) - 1), sh = setl?.[k]; if (!sh || b.disabled) return;
   const old = b.textContent; b.disabled = true; b.textContent = t('slMk');
-  try { const m = await import('./js/setlist-card.js?v=20261124b'); const blob = await m.canvasBlob(await m.makeSetlistCard({ lang, year, show: sh, items }));
+  try { const m = await import('./js/setlist-card.js?v=20261128e'); const blob = await m.canvasBlob(await m.makeSetlistCard({ lang, year, show: sh, items }));
     const f = new File([blob], `hinata-setlist-${k + 1}.png`, { type: 'image/png' });
     if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], text: `${t('slTx')}\n${location.origin}${SLP}#setlist/${k}` }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -822,13 +843,13 @@ async function setlistView() {
 }
 // ---- 使用導覽：第一次進站自動顯示一次，之後可從頂部「?」再打開。圖片是實際畫面截圖（img/guide/語言/1~6.webp）
 const GUIDE = {
-  zh: [['選一個獎項', '上方有 10 個獎項，點一下就能切換。每個獎項最多選 3 個，不分名次，沒想法的可以直接跳過。'],
+  zh: [['選一個獎項', '上方有 {N} 個獎項，點一下就能切換。每個獎項最多選 3 個，不分名次，沒想法的可以直接跳過。'],
     ['選歌、試聽', '按 ♡ 選歌，按 ▶ 可以試聽 30 秒。也能用歌名、作曲者、作詞者搜尋，或依單曲篩選。'],
     ['看看大家怎麼說', '按歌名旁的「i」，可以看這首歌的備註，還有大家寫的推薦理由。'],
     ['送出投票', '選好後按下方的「確認投票」。不用每個獎項都投，隨時都能送出，截止前也能回來修改。'],
     ['匿名或 Google 登入', '匿名投票最快；用 Google 登入的話，換手機也能回來改票，還能在帳號選單設定自己的「本命」。'],
     ['寫理由、分享', '投完可以替選的歌寫一句推薦理由（會公開顯示），也能下載分享圖卡、複製連結傳給朋友。']],
-  ja: [['賞を選ぶ', '上の10の賞からタップで切り替え。各賞最大3つまで、順位はありません。思いつかない賞はスキップOK。'],
+  ja: [['賞を選ぶ', '上の{N}の賞からタップで切り替え。各賞最大3つまで、順位はありません。思いつかない賞はスキップOK。'],
     ['曲を選ぶ・試聴する', '♡で選択、▶で30秒試聴。曲名・作曲者・作詞者で検索したり、シングルで絞り込んだりもできます。'],
     ['みんなの声をチェック', '曲名の横の「i」をタップすると、備考やみんなのおすすめ理由が読めます。'],
     ['投票する', '選び終わったら下の「投票を確定」をタップ。全部の賞に投票しなくてもOK。締切前なら何度でも修正できます。'],
@@ -838,7 +859,7 @@ const GUIDE = {
 const GIMG = n => `img/guide/${lang}/${n}.webp?v=20261108`;
 function guideModal(i = 0) {
   try { localStorage.setItem('hv_guide', '1'); } catch {}
-  const G = GUIDE[lang], n = G.length, [tt, dd] = G[i], m = $('#modal'); m.className = 'ov'; m.hidden = false; m.dataset.gi = i;
+  const G = GUIDE[lang], n = G.length, tt = G[i][0], dd = G[i][1].replace('{N}', tabs.length), m = $('#modal'); m.className = 'ov'; m.hidden = false; m.dataset.gi = i;
   m.innerHTML = `<div class="mdl gd" role="dialog" aria-modal="true" aria-label="${t('gT')}" tabindex="-1">
     <div class="gdh"><span>${t('gT')}　${i + 1} / ${n}</span><button class="gdx" data-m="x" aria-label="${t('close')}">✕</button></div>
     <div class="gdi"><img src="${GIMG(i + 1)}" alt="${esc(tt)}" onload="this.parentNode.classList.add('im-ok')" onerror="this.parentNode.classList.add('im-ok');this.remove()"></div>
@@ -921,6 +942,40 @@ async function delData(acct) {
 }
 
 // ---------- 提交與分享 ----------
+// ---- 帶入去年的投票：今年還沒投、去年有投（同一個帳號），首頁顯示「帶入」卡片。同代號的獎項帶入、仍是候選的才帶；新獎項要重投。推薦理由與暱稱一起帶 ----
+let carry = null;
+const prevYear = () => Object.keys(E?.editions || {}).map(Number).filter(y => y < +year).sort((a, b) => b - a)[0];
+async function findCarry(u) {
+  const py = prevYear(); if (!py || closed()) return;
+  try { if (localStorage.getItem('hv_carry_' + year)) return; } catch {}
+  try { const pv = (await get(ref(db, `votes/${py}/${u.uid}`))).val(); if (!pv?.choices || hasVoted || user?.uid !== u.uid) return;
+    carry = { py, pv }; if (!location.hash || location.hash === '#') render(); } catch {}
+}
+const carryPlan = () => { if (!carry) return {}; const out = {};
+  cats.forEach(c => { const a = carry.pv.choices[c.id]; if (!a) return; const ids = Object.values(a).filter(i => items[i] && !items[i].hidden && match(c, items[i])).slice(0, MAX); if (ids.length) out[c.id] = ids; });
+  return out; };
+async function doCarry() {
+  if (!carry) return; const plan = carryPlan(), n = Object.keys(plan).length;
+  if (!n) { toast(t('carryNone')); carry = null; try { localStorage.setItem('hv_carry_' + year, 'none'); } catch {} return render(); }
+  sel = { ...plan, ...Object.fromEntries(Object.entries(sel).filter(([, a]) => a?.length)) }; // 已經在今年選好的不覆蓋
+  try { localStorage.setItem('hv_draft_' + year, JSON.stringify(sel)); } catch {}
+  if (carry.pv.share) { try { const sh = (await get(ref(db, `shares/${carry.py}/${carry.pv.share}`))).val();
+    if (sh?.reasons) Object.entries(plan).forEach(([cid, ids]) => ids.forEach(id => { const w = sh.reasons[cid]?.[id]; if (w && !why[cid]?.[id]) (why[cid] ||= {})[id] = w; }));
+    if (sh?.nick && !nick) { nick = String(sh.nick).slice(0, 20); try { localStorage.setItem('hv_nick', nick); } catch {} } saveWhy(); } catch {} }
+  carry = null; try { localStorage.setItem('hv_carry_' + year, 'done'); } catch {}
+  render(); toast(t('carryDone')(n));
+}
+const carryHTML = () => { if (!carry || hasVoted || closed()) return ''; const n = Object.keys(carryPlan()).length;
+  return `<div class="card cry"><b>${t('carryT')(carry.py)}</b><span>${n ? t('carryB')(n) : t('carryNone')}</span><div class="cryb">${n ? `<button class="btn go" data-act="carry">${t('carryGo')}</button>` : ''}<button class="btn sg" data-act="carryNo">${t('carryNo')}</button></div></div>`; };
+// ---- 截止後的首頁：顯示已截止；結算後換成「看結果」 ----
+let resReady = null, prevRes = false;
+async function hasRes(y) { try { const r = await fetch(`data/results/${y}.json`, { cache: 'no-store' }); if (r.ok) return true; } catch {}
+  try { await dbP; return !!(await get(ref(db, `results/${y}/total`))).exists(); } catch { return false; } }
+async function checkRes() { if (resReady === null) resReady = await hasRes(year); return resReady; }
+// 新年度開放後：上一屆有結果的話，標題下方多一顆「2026 結果 →」
+async function checkPrevRes() { const py = prevYear(); if (!py || !(await hasRes(py))) return; prevRes = py; if ($('#top .chips2')) head(); }
+const endHTML = () => !closed() ? '' : `<div class="card endb"><span class="tag rst" style="margin:0">${t('badgeEnd')}</span><b>${resReady ? t('endRes')(year) : t('endWait')}</b><span>${resReady ? t('endResB') : t('endWaitB')}</span>${resReady ? `<a class="btn go" href="#results/${year}">${t('endGo')}</a>` : ''}</div>`;
+
 async function submit() {
   if (!picked().length) return toast(t('none')); if (closed()) return toast(t('closed')); if (!user) return toast(t('conn'));
   if (localStorage.getItem('hv_consent') !== '1' || (user.isAnonymous && !hasVoted)) { const r = await consent(); if (!r) return; if (r === 'google' && !(await upgrade())) return; }
@@ -1074,15 +1129,15 @@ async function shareImg(dl) {
 }
 
 // ---------- 分享連結（唯讀）與歷年結果 ----------
-function renderShared(d) {
-  const ps = dcats().filter(c => d.picks[c.id]), no = c => tabs.findIndex(x => x.cats.includes(c)) + 1;
+function renderShared(d, its = items) {
+  const ce = catsOf(d.year), tbs = +d.year === +year ? tabs : buildTabs(ce, E?.editions?.[d.year]?.groups), ps = dcatsOf(ce).filter(c => d.picks[c.id]), no = c => tbs.findIndex(x => x.cats.includes(c)) + 1;
   head(); $('#bar').innerHTML = ''; document.title = t('shNick')(d.year, d.nick);
   $('#app').innerHTML = `<div class="card banner"><span class="tag" style="margin:0">${t('shared')}</span><div class="nm"><span class="hl">${esc(d.nick || t('guest'))}</span> <small>${t('nickSuf')}</small></div><div class="tg2" style="margin-top:6px">${esc(d.year || year)} ${t('ttl')}</div></div>`
-    + (ps.length ? ps.map(c => `<div class="sec" style="margin-top:22px"><span class="num">${pad(no(c))}</span><h2><span class="hl">${esc(nm(c))}</span></h2></div><div class="${gridCls(c)}">${d.picks[c.id].map(id => { const w = d.reasons?.[c.id]?.[id]; return `<div class="itw">${itemHTML(items[id], c, true)}${w ? `<div class="why"><b>${t('whyTag')}</b>${esc(w)}</div>` : ''}</div>`; }).join('')}</div>`).join('') : `<div class="card empty">${t('empty')}</div>`)
+    + (ps.length ? ps.map(c => `<div class="sec" style="margin-top:22px"><span class="num">${pad(no(c))}</span><h2><span class="hl">${esc(nm(c))}</span></h2></div><div class="${gridCls(c)}">${d.picks[c.id].map(id => { const w = d.reasons?.[c.id]?.[id]; return `<div class="itw">${itemHTML(its[id], c, true)}${w ? `<div class="why"><b>${t('whyTag')}</b>${esc(w)}</div>` : ''}</div>`; }).join('')}</div>`).join('') : `<div class="card empty">${t('empty')}</div>`)
     + `<div class="card cta"><div style="font-size:20px;font-weight:900"><span class="hl">${t('ask')}</span></div><div class="tg2">${esc(t('askSub')(deadline ? fmtDeadline(deadline) : ''))}</div><a class="btn go" href="${esc(VP)}">${t('me')}</a></div>`;
   bindCars();
 }
-const shared = h => renderShared(decodeShare(h, cats, items));
+const shared = async h => { const hy = String(h).slice(3).split('&n=')[0].split('~')[0], its = await itemsOf(hy); if (location.hash !== h) return; renderShared(decodeShare(h, catsOf(hy), its), its); };
 // 分享連結：#s=年份-代碼（例：#s=2026-AbCd1234），之後每屆開跑，舊連結仍會到對應年份找資料
 // 不帶年份的舊格式（#s=AbCd1234）都是 2026 年產生的
 async function sharedS(raw) {
@@ -1090,26 +1145,51 @@ async function sharedS(raw) {
   const m = /^(?:(\d{4})-)?([A-Za-z0-9]{8})$/.exec(raw || ''), sy = m ? (m[1] ? (E?.editions?.[m[1]] ? m[1] : null) : '2026') : null;
   let r = null; if (sy) { try { await dbP; r = (await get(ref(db, `shares/${sy}/${m[2]}`))).val(); } catch {} }
   if (location.hash !== '#s=' + raw) return;
+  const its = await itemsOf(sy || year); if (location.hash !== '#s=' + raw) return;
   if (!r) { renderShared({ year: sy || year, nick: '', picks: {}, reasons: {} }); $('#app').firstElementChild.insertAdjacentHTML('afterend', `<div class="card empty">${t('shareMiss')}</div>`); return; }
-  const picks = {}; cats.forEach(c => { const v = r.picks?.[c.id]; if (v) { const ids = Object.values(v).filter(i => items[i] && !items[i].hidden).slice(0, MAX); if (ids.length) picks[c.id] = ids; } });
-  renderShared({ year: sy, nick: String(r.nick || '').slice(0, 20), picks, reasons: r.reasons || {} });
+  const picks = {}; catsOf(sy).forEach(c => { const v = r.picks?.[c.id]; if (v) { const ids = Object.values(v).filter(i => its[i] && !its[i].hidden).slice(0, MAX); if (ids.length) picks[c.id] = ids; } });
+  renderShared({ year: sy, nick: String(r.nick || '').slice(0, 20), picks, reasons: r.reasons || {} }, its);
 }
 async function results(y) {
   head(); $('#bar').innerHTML = ''; y = y || year; let d = null;
-  try { const r = await fetch(`data/results/${y}.json`); if (r.ok) d = await r.json(); } catch {}
-  if (!d && db) { try { d = (await get(ref(db, `results/${y}`))).val(); } catch {} }
+  $('#app').innerHTML = `<div class="card pad">${t('whyLoad')}</div>`;
+  try { const r = await fetch(`data/results/${y}.json`, { cache: 'no-store' }); if (r.ok) d = await r.json(); } catch {}
+  if (!d) { try { await dbP; d = (await get(ref(db, `results/${y}`))).val(); } catch {} }
+  const items = await itemsOf(y); if (!location.hash.startsWith('#results')) return;
   let g = false;
-  const draw = () => { const tl = (g ? d?.tallyGoogle : d?.tally) || {}, n = g ? d?.totalGoogle : d?.total;
-    $('#app').innerHTML = `<div class="fl" style="flex-direction:row;flex-wrap:wrap;align-items:center"><h2 style="margin:0;font-size:22px;font-weight:900;margin-right:auto"><span class="hl">${t('resT')}</span></h2>
-      <select id="ry" class="field" style="width:auto">${Object.keys(E.editions).map(k => `<option ${k == y ? 'selected' : ''}>${k}</option>`).join('')}</select>
-      <button class="btn sg${g ? '' : ' on'}" style="background:#fff;padding:0 14px;border-radius:12px" data-g="0">${t('resAll')}</button><button class="btn sg${g ? ' on' : ''}" style="background:#fff;padding:0 14px;border-radius:12px" data-g="1">${t('resG')}</button></div>` +
-      (!d ? `<div class="card pad" style="margin-top:14px;font-weight:800">${t('resNone')}</div>` :
-        `<p class="tg2" style="margin:12px 0">${t('ppl')(n ?? 0)}</p>` + (d.catNames ? Object.keys(d.catNames) : dcats().map(c => c.id)).map(id => { const c = cats.find(x => x.id === id), cn = d.catNames?.[id]?.[lang] || (c ? nm(c) : id), e = Object.entries(tl[id] || {}).sort((a, b) => b[1] - a[1]).slice(0, 10), mx = e[0]?.[1] || 1;
-          return e.length ? `<h3 style="font-size:19px;font-weight:900;margin:22px 0 8px"><span class="hl">${esc(cn)}</span></h3>` + e.map(([i, v], k) => `<div class="rk"><div class="bar2" style="width:${v / mx * 100}%"></div><div class="rw"><b class="no">${k + 1}</b><span class="ti">${esc(d.titles?.[i] || ttlOf(i))}</span><b>${v}</b></div></div>`).join('') : ''; }).join(''));
-    $('#ry')?.addEventListener('change', e => { location.hash = '#results/' + e.target.value; });
-    $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { g = b.dataset.g === '1'; draw(); }); };
+  const ys = Object.keys(E.editions).sort().reverse();
+  const yearSel = ys.length > 1 ? `<select id="ry" class="field rsy" aria-label="year">${ys.map(k => `<option value="${k}" ${k == y ? 'selected' : ''}>${k}</option>`).join('')}</select>` : '';
+  // 同票同名次：1,2,2,4…
+  const rank = tl => { let prev = null, r = 0; return Object.entries(tl || {}).sort((a, b) => b[1] - a[1]).map(([id, v], k) => { if (v !== prev) { r = k + 1; prev = v; } return { id, v, r }; }); };
+  const ttl = id => items[id]?.title || d.titles?.[id] || id;
+  const draw = () => {
+    if (!d) { $('#app').innerHTML = `<div class="card banner rsb"><span class="tag" style="margin:0">${y}</span><div class="nm"><span class="hl">${t('resT2')}</span></div><div class="tg2" style="margin-top:6px">${t('resNone')}</div>${yearSel}</div>` + nextHTML(y) + resBack(y); bindY(); return; }
+    const tl = (g ? d.tallyGoogle : d.tally) || {}, n = (g ? d.totalGoogle : d.total) ?? 0;
+    const ids = (y == year ? dcats().map(c => c.id) : Object.keys(d.catNames || tl)).filter(id => Object.keys(tl[id] || {}).length);
+    const cn = id => d.catNames?.[id]?.[lang] || d.catNames?.[id]?.zh || nm(cats.find(x => x.id === id) || { name: { zh: id } });
+    const wins = ids.map(id => { const top = rank(tl[id]).filter(x => x.r === 1); return { id, top }; });
+    const winHTML = `<div class="card rsw"><div class="rswh"><span class="hl">${t('resWin')}</span></div><div class="rswg">${wins.map(({ id, top }) => { const s = items[top[0].id];
+      return `<a class="rswc" href="#rs-${esc(id)}"><span class="rswi${s?.kind === 'mv' ? ' mv' : ''}">${imgTag(s?.img)}</span><span class="rswt"><i>${esc(cn(id))}</i><b>${top.map(x => esc(ttl(x.id))).join('<br>')}</b></span></a>`; }).join('')}</div></div>`;
+    $('#app').innerHTML = `<div class="card banner rsb"><span class="tag rst" style="margin:0">${t('resTag')(y)}</span><div class="nm"><span class="hl">${t('resT2')}</span></div>
+      <div class="tg2" style="margin-top:6px">${t('ppl')(n)}${d.settledAt ? `<br>${esc(t('resAt')(fmtDeadline(d.settledAt)))}` : ''}</div>
+      <div class="rsbar"><div class="segs" role="group"><button class="btn sg${g ? '' : ' on'}" data-g="0" aria-pressed="${!g}">${t('resAll')}</button><button class="btn sg${g ? ' on' : ''}" data-g="1" aria-pressed="${g}">${t('resG')}</button></div>${yearSel}</div></div>`
+      + nextHTML(y) + winHTML
+      + ids.map((id, ci) => { const rows = rank(tl[id]).filter(x => x.r <= 10), mx = rows[0]?.v || 1;
+        return `<div class="sec" id="rs-${esc(id)}" style="margin-top:26px"><span class="num">${pad(ci + 1)}</span><h2><span class="hl">${esc(cn(id))}</span></h2></div><ol class="lvl rsl">${rows.map(x => { const s = items[x.id];
+          const act = !s ? '' : s.kind === 'mv' ? mvBtnY(s) : s.kind === 'song' ? mvBtn(s.id) + (s.previewUrl ? playBtn(s) : '') : '';
+          return `<li class="lvr r${Math.min(x.r, 4)}"><span class="lvn">${x.r}</span><span class="lvi${s?.kind === 'mv' ? ' mv' : ''}">${imgTag(s?.img)}</span><span class="lvx"><b>${esc(ttl(x.id))}${s ? noteBtn(s) : ''}</b>${s?.single && s.kind !== 'release' ? `<span class="tag">${esc(s.single)}</span>` : ''}<span class="rsv"><i style="width:${Math.max(4, x.v / mx * 100)}%"></i><em>${t('resVotes')(x.v)}</em></span></span>${act}</li>`; }).join('')}</ol>`; }).join('')
+      + resBack(y);
+    bindY();
+    $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { g = b.dataset.g === '1'; const sy = scrollY; draw(); scrollTo(0, sy); });
+    $('#app').querySelectorAll('.rswc').forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  };
+  const bindY = () => $('#ry')?.addEventListener('change', e => { location.hash = '#results/' + e.target.value; });
   draw();
 }
+// 看舊年度結果時，若新年度已開放投票：顯示新年度入口
+const nextOpen = y => +year > +y && !closed();
+const nextHTML = y => nextOpen(y) ? `<a class="card rsn" href="${esc(VP)}"><span class="tag rst" style="margin:0">${t('badge')(year)}</span><b>${t('resNext')(year)}</b><em>${t('resNextGo')} →</em></a>` : '';
+const resBack = (y) => `<div class="card cta"><div class="asktt"><span class="hl">${t('resThx')}</span></div><a class="btn go" href="${esc(VP)}">${nextOpen(y) ? t('resNextGo') : t('resHome')}</a></div>`;
 
 // ---------- 事件 ----------
 document.addEventListener('click', async e => {
@@ -1139,6 +1219,8 @@ document.addEventListener('click', async e => {
     const a = d.act;
     if (a === 'top') scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
     else if (a === 'guide') guideModal(0);
+    else if (a === 'carry') doCarry();
+    else if (a === 'carryNo') { carry = null; try { localStorage.setItem('hv_carry_' + year, 'no'); } catch {} render(); }
     else if (a === 'lang') { lang = lang === 'ja' ? 'zh' : 'ja'; localStorage.setItem('hv_lang', lang); route(); }
     else if (a === 'acct') { menuOpen = !menuOpen; head(); }
     else if (a === 'login' || a === 'upgrade') { menuOpen = false; try { if (await consent(true) && await upgrade()) { head(); if (hasVoted) bar(); } else head(); } catch { toast(t('fail')); } }
@@ -1235,7 +1317,7 @@ async function route() {
   if (h.startsWith('#s=')) sharedS(h.slice(3)); else if (h.startsWith('#r=') || h.startsWith('#v=') || h.startsWith('#w=')) shared(h); else if (h.startsWith('#results')) results(h.split('/')[1]); else if (h === '#live') liveView(); else if (h.startsWith('#setlist')) setlistView();
   else if (h === '#admin') { head(); $('#bar').innerHTML = '';
     try { if (!window.tailwind) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.tailwindcss.com'; s.onload = ok; s.onerror = no; document.head.append(s); });
-      const m = await import('./js/vote-admin.js?v=20261124b'); m.mountAdmin($('#app'), { songs: items, cats: dcats(), year }); } catch { toast(t('fail')); } }
+      const m = await import('./js/vote-admin.js?v=20261128e'); m.mountAdmin($('#app'), { songs: items, cats: dcats(), year }); } catch { toast(t('fail')); } }
   else { render(); guideAuto(); }
 }
 (async () => {
@@ -1243,7 +1325,10 @@ async function route() {
   try { E = await (await fetch(DATA + 'editions.json')).json(); } catch { E = null; }
   window.__ld?.(45, 60);
   if (!E) { head0(); return fatal(); }
-  year = E.current; ed = E.editions[year]; cats = ed.categories; tabs = buildTabs(cats, ed.groups);
+  // 年度自動切換：editions 裡有 opens（開放時間）的年度，時間到了就自動變成目前年度；?y=2027 可在開放前預覽
+  { const now = Date.now(), qy = new URLSearchParams(location.search).get('y'), ok = Object.keys(E.editions).filter(k => { const o = E.editions[k].opens; return !o || Date.parse(o) <= now; }).sort();
+    year = qy && E.editions[qy] ? +qy : ok.length ? +ok[ok.length - 1] : E.current; }
+  ed = E.editions[year]; cats = ed.categories; tabs = buildTabs(cats, ed.groups);
   try { ({ items, list: all } = await loadSheets(ed.sources, freshData)); } catch (e) { console.error(e); return fatal(); }
   window.__ld?.(92, 98);
   try { sel = JSON.parse(localStorage.getItem('hv_draft_' + year) || '{}'); } catch {}
@@ -1252,13 +1337,13 @@ async function route() {
   try { const app = initializeApp(FB); auth = getAuth(app); db = getDatabase(app); dbReady();
     try { deadline = (await get(ref(db, `config/${year}/deadline`))).val() || 0; } catch (e) { console.warn('讀取 config/' + year + '/deadline 失敗：請檢查 Rules 是否已「發布」，以及 databaseURL 是否正確', e); }
     try { const n = (await get(ref(db, `stats/${year}/count`))).val(); if (typeof n === 'number') count = n; } catch {}
-    try { live = (await get(ref(db, `live/${year}`))).val(); } catch {} liveR();
+    try { live = (await get(ref(db, `live/${year}`))).val(); } catch {} liveR(); checkPrevRes();
     if (live?.cats && $('#top .chips2')) $('#top .chips2').innerHTML = chipsHTML(closed(), ed?.minCount ?? 10, deadline ? daysLeft(deadline) : null, t('cntOn')(count));
     onAuthStateChanged(auth, async u => { if (!u) { try { await signInAnonymously(auth); } catch { toast(t('conn')); } return; } user = u;
       const v = (await get(ref(db, `votes/${year}/${u.uid}`))).val();
       shareCode = v?.share || ''; pubOk = false; pubIds = [];
       if (shareCode) { try { const sh = (await get(ref(db, `shares/${year}/${shareCode}`))).val(); if (sh) { pubOk = true; if (sh.reasons) { why = Object.fromEntries(Object.entries(sh.reasons).map(([cc, o]) => [cc, { ...o }])); pubIds = [...new Set(Object.values(sh.reasons).flatMap(o => Object.keys(o)))]; } } } catch {} }
-      if (v) { hasVoted = true; sel = Object.fromEntries(Object.entries(v.choices || {}).map(([k, a]) => [k, Object.values(a).filter(i => items[i])])); } else hasVoted = false;
+      if (v) { hasVoted = true; carry = null; sel = Object.fromEntries(Object.entries(v.choices || {}).map(([k, a]) => [k, Object.values(a).filter(i => items[i])])); } else { hasVoted = false; findCarry(u); }
       if (!location.hash || location.hash === '#') render(); else head(); });
     if (!location.hash || location.hash === '#') render(); else head();
   } catch (e) { console.error(e); dbReady(); liveR(); toast(t('conn')); }
