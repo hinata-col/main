@@ -114,6 +114,14 @@ async function livePanel(root, { db, cats, songs, year, all, refresh }) {
   const b3 = el('button', B + 'bg-white text-slate-700 border border-slate-300', '修正回數');
   b3.onclick = async () => { if (!st) return alert('還沒有速報紀錄'); const n = parseInt(prompt('把目前這一回改成第幾回？（只改數字，名次不變）', st.round || 1), 10); if (!(n >= 1)) return; try { await set(ref(db, `live/${year}/round`), n); alert('已改成第 ' + n + ' 回'); refresh(); } catch { alert('失敗'); } };
   row.append(b1, b2, b3); box.append(pv, row);
+  // 備份還原：data/live/restore-年份.json（回數＋時間＋各獎項名次）存在時，可把它寫回成「上一回」，目前這回順延一號
+  try { const bk = await (await fetch(`data/live/restore-${year}.json`, { cache: 'no-store' })).json();
+    if (bk?.cats && bk.round && (!st?.prev || st.prev.round !== bk.round)) {
+      const b4 = el('button', B + 'bg-white text-slate-700 border border-slate-300', `還原備份的第 ${bk.round} 回為上一回`);
+      b4.onclick = async () => { if (!st?.cats) return alert('先發布一次速報，再還原'); if (!confirm(`把備份的第 ${bk.round} 回（${new Date(bk.t).toLocaleString('zh-TW', { hour12: false })}）設為「上一回」，目前這回改成第 ${bk.round + 1} 回？`)) return;
+        try { await set(ref(db, `live/${year}`), { ...st, off: null, round: bk.round + 1, prev: { round: bk.round, t: bk.t, cats: bk.cats } }); alert('已還原'); refresh(); } catch { alert('失敗'); } };
+      row.append(b4); }
+  } catch {}
   // 宣傳圖：用「已發布」的速報畫（只有名次，和前台一致）。圖是在你的瀏覽器裡畫的，不會多讀資料庫
   const dl = el('div', 'mt-4 pt-3 border-t border-amber-200');
   dl.append(el('h4', 'font-black text-sm', '下載宣傳圖（社群用，1080×1350）'));
@@ -125,7 +133,7 @@ async function livePanel(root, { db, cats, songs, year, all, refresh }) {
     lbs.forEach(([k, b]) => { paint(b, k === lg); lrow.append(b); });
     const have = cats.filter(c => (cur.cats[c.id] || []).length);
     let busy = false;
-    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261201a'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
+    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261201b'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
       if (save) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hinata-live-r${cur.round || 1}-${lg}-${only === '_all' ? 'overview' : only}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } return blob; };
     const run = async (only, label) => { if (busy) return; busy = true; msg.textContent = `製作中：${label}…`; try { await make(only); msg.textContent = `已下載：${label}`; } catch (e) { console.error(e); msg.textContent = '製作失敗，請再按一次'; } busy = false; };
     const render = () => { grid.replaceChildren();
