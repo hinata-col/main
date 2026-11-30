@@ -99,19 +99,21 @@ async function reasonsPanel(root, { db, songs, cats, year }) {
 async function livePanel(root, { db, cats, songs, year, all, refresh }) {
   const rankOf = t => { const out = []; let prev = null, r = 0; Object.entries(t || {}).sort((a, b) => b[1] - a[1]).forEach(([id, n], k) => { if (n !== prev) { r = k + 1; prev = n; } if (r <= 5 && out.length < 8) out.push({ i: id, r, n }); }); return out; };
   const top = cats.map(c => [c, rankOf(all[c.id])]).filter(([, v]) => v.length);
-  let cur = null; try { cur = (await get(ref(db, `live/${year}`))).val(); } catch {}
+  let cur = null, st = null; try { st = (await get(ref(db, `live/${year}`))).val(); } catch {} cur = st && !st.off ? st : null; // st=資料庫裡的紀錄（撤下後仍保留回數與上一回名次，只標 off）；cur=目前公開中的
   const box = el('div', 'mt-8 p-4 rounded-2xl bg-amber-50 border border-amber-200');
   box.append(el('h3', 'text-lg font-black', '速報（前台只顯示名次）'),
     el('p', 'text-sm text-slate-600 my-1', cur ? `目前公開：第 ${cur.round} 回（${new Date(cur.t).toLocaleString('zh-TW', { hour12: false })}）` : '目前沒有公開的速報'));
   const pv = el('details', 'my-2'); pv.append(el('summary', 'cursor-pointer font-bold text-sm', '預覽這次要發布的內容（括號是票數，只有你看得到）'));
   top.forEach(([c, v]) => { const d = el('div', 'text-sm mt-2'); d.append(el('b', '', c.name.zh + '：')); d.append(document.createTextNode(v.map(x => `${x.r}. ${songs[x.i]?.title || x.i}（${x.n}）`).join('　'))); pv.append(d); });
   const row = el('div', 'flex flex-wrap gap-2');
-  const b1 = el('button', B + 'bg-amber-400 text-slate-900', `發布第 ${(cur?.round || 0) + 1} 回速報`);
+  const b1 = el('button', B + 'bg-amber-400 text-slate-900', `發布第 ${(st?.round || 0) + 1} 回速報`);
   b1.onclick = async () => { if (!top.length) return alert('還沒有票'); if (!confirm('以目前票數發布速報？前台會顯示各獎項前 5 名（只有名次）。')) return;
-    try { await set(ref(db, `live/${year}`), { round: (cur?.round || 0) + 1, t: Date.now(), ...(cur?.cats ? { prev: { round: cur.round || 1, t: cur.t || 0, cats: cur.cats } } : {}), cats: Object.fromEntries(top.map(([c, v]) => [c.id, v.map(({ i, r }) => ({ i, r }))])) }); alert('已發布'); refresh(); } catch { alert('發布失敗：請確認資料庫規則已加入 live'); } };
+    try { await set(ref(db, `live/${year}`), { round: (st?.round || 0) + 1, t: Date.now(), ...(st?.cats ? { prev: { round: st.round || 1, t: st.t || 0, cats: st.cats } } : {}), cats: Object.fromEntries(top.map(([c, v]) => [c.id, v.map(({ i, r }) => ({ i, r }))])) }); alert('已發布'); refresh(); } catch { alert('發布失敗：請確認資料庫規則已加入 live'); } };
   const b2 = el('button', B + 'bg-white text-rose-700 border border-rose-200', '撤下速報');
-  b2.onclick = async () => { if (!cur || !confirm('撤下後前台不再顯示速報。確定？')) return; try { await set(ref(db, `live/${year}`), null); alert('已撤下'); refresh(); } catch { alert('失敗'); } };
-  row.append(b1, b2); box.append(pv, row);
+  b2.onclick = async () => { if (!cur || !confirm('撤下後前台不再顯示速報（回數會保留，下次發布接續）。確定？')) return; try { await set(ref(db, `live/${year}`), { ...cur, off: true }); alert('已撤下（回數與名次紀錄保留，下次發布會接續）'); refresh(); } catch { alert('失敗'); } };
+  const b3 = el('button', B + 'bg-white text-slate-700 border border-slate-300', '修正回數');
+  b3.onclick = async () => { if (!st) return alert('還沒有速報紀錄'); const n = parseInt(prompt('把目前這一回改成第幾回？（只改數字，名次不變）', st.round || 1), 10); if (!(n >= 1)) return; try { await set(ref(db, `live/${year}/round`), n); alert('已改成第 ' + n + ' 回'); refresh(); } catch { alert('失敗'); } };
+  row.append(b1, b2, b3); box.append(pv, row);
   // 宣傳圖：用「已發布」的速報畫（只有名次，和前台一致）。圖是在你的瀏覽器裡畫的，不會多讀資料庫
   const dl = el('div', 'mt-4 pt-3 border-t border-amber-200');
   dl.append(el('h4', 'font-black text-sm', '下載宣傳圖（社群用，1080×1350）'));
@@ -123,7 +125,7 @@ async function livePanel(root, { db, cats, songs, year, all, refresh }) {
     lbs.forEach(([k, b]) => { paint(b, k === lg); lrow.append(b); });
     const have = cats.filter(c => (cur.cats[c.id] || []).length);
     let busy = false;
-    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261128e'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
+    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261201a'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
       if (save) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hinata-live-r${cur.round || 1}-${lg}-${only === '_all' ? 'overview' : only}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } return blob; };
     const run = async (only, label) => { if (busy) return; busy = true; msg.textContent = `製作中：${label}…`; try { await make(only); msg.textContent = `已下載：${label}`; } catch (e) { console.error(e); msg.textContent = '製作失敗，請再按一次'; } busy = false; };
     const render = () => { grid.replaceChildren();
