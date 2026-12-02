@@ -18,20 +18,50 @@ export async function mountAdmin(root, ctx) {
   b.onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); panel(root, ctx); } catch { alert('登入失敗'); } };
   root.append(b);
 }
-async function panel(root, { songs, cats, year }) {
+// 把某一年的票統計成結果（結算用）。候選名稱存快照：之後改試算表，歷年結果頁也不會跟著變
+function tallyOf(votes, cats, songs, year) {
+  const mk = () => Object.fromEntries(cats.map(c => [c.id, {}]));
+  const all = mk(), goog = mk(); let total = 0, totalG = 0;
+  Object.values(votes).forEach(v => { total++; const g = v.via === 'google'; if (g) totalG++;
+    Object.entries(v.choices || {}).forEach(([c, a]) => Object.values(a).forEach(id => { if (!all[c]) return; all[c][id] = (all[c][id] || 0) + 1; if (g) goog[c][id] = (goog[c][id] || 0) + 1; })); });
+  const titles = {}; cats.forEach(c => Object.keys(all[c.id] || {}).forEach(id => { titles[id] = songs[id]?.title || id; }));
+  const catNames = Object.fromEntries(cats.map(c => [c.id, c.name]));
+  return { all, goog, total, totalG, result: { year, total, totalGoogle: totalG, tally: all, tallyGoogle: goog, titles, catNames, settledAt: Date.now() } };
+}
+const saveJson = (obj, name) => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+const endOfYear = y => Date.parse(`${y}-12-31T23:59:59.999+08:00`);
+// 每次進後台：還沒設截止時間的年度（今年以後、editions 裡有的），自動補成那年 12/31 23:59:59（台灣時間）
+async function fillDeadlines(db, year, eds) {
+  const done = [];
+  for (const y of Object.keys(eds).map(Number).filter(y => y >= year).sort()) {
+    try { const v = (await get(ref(db, `config/${y}/deadline`))).val(); if (!v) { await set(ref(db, `config/${y}/deadline`), endOfYear(y)); done.push(y); } } catch {}
+  }
+  return done;
+}
+// 上一年截止了但還沒結算 → 後台最上面直接給「結算」按鈕
+async function settleBanner(root, { db, songs, year, eds }) {
+  const py = Object.keys(eds).map(Number).filter(y => y < year).sort((a, b) => b - a)[0]; if (!py) return;
+  let dl = 0, has = false; try { dl = (await get(ref(db, `config/${py}/deadline`))).val() || 0; has = (await get(ref(db, `results/${py}`))).exists(); } catch { return; }
+  if (has || !dl || Date.now() < dl) return;
+  const box = el('div', 'mb-4 p-4 rounded-2xl bg-sky-50 border-2 border-sky-300');
+  const b = el('button', B + 'bg-sky-500 text-white', `結算 ${py} 並公開結果`);
+  b.onclick = async () => { if (!confirm(`結算 ${py} 年？結果頁會立刻公開，並下載一份備份（${py}.json）。`)) return;
+    b.disabled = true; b.textContent = '結算中…';
+    try { const votes = (await get(ref(db, `votes/${py}`))).val() || {}, cs = eds[py]?.categories || [];
+      const { result } = tallyOf(votes, cs, songs, py); await set(ref(db, `results/${py}`), result); saveJson(result, `${py}.json`);
+      box.replaceChildren(el('p', 'font-bold text-sky-800', `✓ ${py} 已結算並公開（共 ${result.total} 人）。備份檔 ${py}.json 已下載，請收好。`)); }
+    catch { b.disabled = false; b.textContent = `結算 ${py} 並公開結果`; alert('結算失敗，請稍後再試'); } };
+  box.append(el('p', 'font-black text-sky-900', `${py} 年投票已截止，還沒結算`), el('p', 'text-sm text-slate-600 my-1', '按下去會公開結果頁，並自動下載一份備份檔。'), b);
+  root.prepend(box);
+}
+async function panel(root, { songs, cats, year, eds = {} }) {
   const auth = getAuth(getApp()), db = getDatabase(getApp());
   root.replaceChildren(el('p', '', '載入中…'));
   let votes;
   try { votes = (await get(ref(db, `votes/${year}`))).val() || {}; }
   catch { root.replaceChildren(el('p', '', '沒有權限。請把 database.rules.json 裡的 ADMIN_UID 換成這個 uid 並重新發布：' + auth.currentUser?.uid)); return; }
-  const mk = () => Object.fromEntries(cats.map(c => [c.id, {}]));
-  const all = mk(), goog = mk(); let total = 0, totalG = 0;
-  Object.values(votes).forEach(v => { total++; const g = v.via === 'google'; if (g) totalG++;
-    Object.entries(v.choices || {}).forEach(([c, a]) => Object.values(a).forEach(id => { if (!all[c]) return; all[c][id] = (all[c][id] || 0) + 1; if (g) goog[c][id] = (goog[c][id] || 0) + 1; })); });
-  // 候選名稱快照：之後改試算表，歷年結果頁也不會跟著變
-  const titles = {}; cats.forEach(c => Object.keys(all[c.id] || {}).forEach(id => { titles[id] = songs[id]?.title || id; }));
-  const catNames = Object.fromEntries(cats.map(c => [c.id, c.name]));
-  const result = { year, total, totalGoogle: totalG, tally: all, tallyGoogle: goog, titles, catNames, settledAt: Date.now() };
+  const filled = await fillDeadlines(db, year, eds);
+  const { all, goog, total, totalG, result } = tallyOf(votes, cats, songs, year);
   await chartJs().catch(() => {});
   root.replaceChildren(el('h2', 'text-xl font-black', `管理後台｜${year}｜共 ${total} 人（Google ${totalG}／匿名 ${total - totalG}）`), el('p', 'text-xs text-slate-500', `資料時間：${new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false })}（按「更新數據」重新讀取，不用重新整理頁面）`));
   const sel = el('select', 'min-h-[44px] rounded-xl border border-slate-300 px-3'); cats.forEach(c => sel.append(new Option(c.name.zh, c.id)));
@@ -43,10 +73,10 @@ async function panel(root, { songs, cats, year }) {
   sel.onchange = mode.onchange = draw;
   const btn = (txt, cls, fn) => { const b = el('button', B + cls, txt); b.onclick = fn; return b; };
   row.append(sel, mode,
-    btn('🔄 更新數據', 'bg-sky-500 text-white', async () => { const y = scrollY; await panel(root, { songs, cats, year }); scrollTo(0, y); }),
+    btn('🔄 更新數據', 'bg-sky-500 text-white', async () => { const y = scrollY; await panel(root, { songs, cats, year, eds }); scrollTo(0, y); }),
     btn('結算並公開', 'bg-sky-500 text-white', async () => { if (!confirm('把統計寫入 results/（截止後所有人可讀）？')) return;
       try { await set(ref(db, `results/${year}`), result); alert('已結算'); } catch { alert('寫入失敗'); } }),
-    btn('匯出 JSON', 'bg-sky-100 text-sky-700', () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' })); a.download = `${year}.json`; a.click(); }),
+    btn('匯出 JSON', 'bg-sky-100 text-sky-700', () => saveJson(result, `${year}.json`)),
     // 依隱私說明：匿名投票（含分享頁與推薦理由）在結果公布 3 個月後刪除；Google 登入的投票保留
     btn('刪除匿名投票（含分享頁與理由）', 'bg-rose-50 text-rose-700', async () => {
       const anon = Object.entries(votes).filter(([, v]) => v.via !== 'google'), codes = new Set(anon.map(([, v]) => v.share).filter(Boolean));
@@ -54,11 +84,12 @@ async function panel(root, { songs, cats, year }) {
       try { let sr = {}; try { sr = (await get(ref(db, `songReasons/${year}`))).val() || {}; } catch {}
         const up = {}; anon.forEach(([u]) => { up[`votes/${year}/${u}`] = null; }); codes.forEach(c => { up[`shares/${year}/${c}`] = null; });
         Object.entries(sr).forEach(([sid, m]) => Object.keys(m || {}).forEach(c => { if (codes.has(c)) up[`songReasons/${year}/${sid}/${c}`] = null; }));
-        if (Object.keys(up).length) await update(ref(db), up); alert(`已刪除 ${anon.length} 筆匿名投票`); panel(root, { songs, cats, year }); } catch { alert('失敗'); } }));
+        if (Object.keys(up).length) await update(ref(db), up); alert(`已刪除 ${anon.length} 筆匿名投票`); panel(root, { songs, cats, year, eds }); } catch { alert('失敗'); } }));
   root.append(row, cv, el('p', 'text-xs text-slate-500 mt-4', '結算流程：截止 → 結算並公開 → 匯出 JSON 放到 data/results/' + year + '.json（歷年結果頁會優先讀這份）→ 結果公布 3 個月後按「刪除匿名投票」。Google 登入的投票依隱私說明保留到本人刪除。'));
-  await deadlinePanel(root, { db, year });
+  await deadlinePanel(root, { db, year, eds, filled });
+  await settleBanner(root, { db, songs, year, eds });
   await analyticsPanel(root, { db, cats, songs, year, votes, all, goog });
-  await livePanel(root, { db, cats, songs, year, all, refresh: () => panel(root, { songs, cats, year }) });
+  await livePanel(root, { db, cats, songs, year, all, refresh: () => panel(root, { songs, cats, year, eds }) });
   draw();
   await reasonsPanel(root, { db, songs, cats, year });
 }
@@ -133,7 +164,7 @@ async function livePanel(root, { db, cats, songs, year, all, refresh }) {
     lbs.forEach(([k, b]) => { paint(b, k === lg); lrow.append(b); });
     const have = cats.filter(c => (cur.cats[c.id] || []).length);
     let busy = false;
-    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261201c'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
+    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261202a'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
       if (save) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hinata-live-r${cur.round || 1}-${lg}-${only === '_all' ? 'overview' : only}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } return blob; };
     const run = async (only, label) => { if (busy) return; busy = true; msg.textContent = `製作中：${label}…`; try { await make(only); msg.textContent = `已下載：${label}`; } catch (e) { console.error(e); msg.textContent = '製作失敗，請再按一次'; } busy = false; };
     const render = () => { grid.replaceChildren();
@@ -228,10 +259,11 @@ async function analyticsPanel(root, { db, cats, songs, year, votes, all = {}, go
 }
 
 // ---- 截止時間：寫入 config/年份/deadline（台灣時間）。投票規則靠這個值擋截止後的寫入，新年度開放前一定要先設好 ----
-async function deadlinePanel(root, { db, year }) {
+async function deadlinePanel(root, { db, year, eds = {}, filled = [] }) {
   const box = el('div', 'mt-8 bg-white rounded-xl p-4 shadow-sm'); root.append(box);
   box.append(el('h3', 'text-lg font-black mb-2', '截止時間（台灣時間）'));
-  const ys = [year, year + 1], fmt = ms => ms ? new Date(ms).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false }) : '（未設定）';
+  if (filled.length) box.append(el('p', 'text-sm text-emerald-700 font-bold mb-2', `已自動補上 ${filled.join('、')} 年的截止時間（各年 12/31 23:59:59）。`));
+  const ys = [...new Set([year, ...Object.keys(eds).map(Number).filter(y => y >= year)])].sort(), fmt = ms => ms ? new Date(ms).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false }) : '（未設定）';
   const ysel = el('select', 'min-h-[44px] rounded-xl border border-slate-300 px-3'); ys.forEach(y => ysel.append(new Option(y + ' 年', y)));
   const cur = el('p', 'text-sm text-slate-700 my-2'), inp = el('input', 'min-h-[44px] rounded-xl border border-slate-300 px-3'); inp.type = 'datetime-local'; inp.step = 1;
   const load = async () => { let v = 0; try { v = (await get(ref(db, `config/${ysel.value}/deadline`))).val() || 0; } catch {} cur.textContent = `目前設定：${fmt(v)}`;
@@ -241,6 +273,6 @@ async function deadlinePanel(root, { db, year }) {
     if (!confirm(`${ysel.value} 年的截止時間設為 ${fmt(ms)}（台灣時間）？`)) return;
     try { await set(ref(db, `config/${ysel.value}/deadline`), ms); await load(); alert('已儲存'); } catch { alert('寫入失敗（請確認是管理員帳號）'); } };
   ysel.onchange = load; const row = el('div', 'flex flex-wrap gap-2'); row.append(ysel, inp, b);
-  box.append(cur, row, el('p', 'text-xs text-slate-500 mt-2', '投票開放到這個時間的最後一秒為止。新年度開放前，要先在這裡設定那一年的截止時間，否則大家投不了票。'));
+  box.append(cur, row, el('p', 'text-xs text-slate-500 mt-2', '投票開放到這個時間的最後一秒為止。沒設定的年度，進後台時會自動補成那年 12/31 23:59:59；想改時間才需要在這裡改。'));
   await load();
 }
