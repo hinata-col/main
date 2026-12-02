@@ -36,6 +36,22 @@ export function rowsToObjects(rows) {
 }
 
 // ---------- LIVE歌單：第1欄＝編號、第2欄＝歌名、第3欄起每欄一個場次（標題＝場次名，儲存格＝演出順序數字）----------
+// LIVE清單（活動總表）：第 1 列是標題列；之後一列一個活動。欄位：代號、名稱、簡稱、hashtag、官方網址、歌單分頁網址、主色、深色、點綴色
+// 歌單分頁網址可以貼「發布到網路」的 CSV 網址，或直接貼瀏覽器網址列（含 #gid=數字），會換成同一份試算表的 CSV 網址
+const HEX = v => /^#?[0-9a-f]{6}$/i.test(String(v || '').trim()) ? '#' + String(v).trim().replace('#', '').toUpperCase() : '';
+export function parseLiveIndex(csv, pubBase = '') {
+  const rows = parseCSV(csv); const out = [];
+  for (const r of rows.slice(1)) {
+    const c = i => String(r[i] ?? '').trim(), code = c(0).toLowerCase();
+    if (!/^[a-z0-9][a-z0-9_-]{1,39}$/.test(code)) continue;
+    let src = c(5); const g = src.match(/[#&?]gid=(\d+)/);
+    if (src && !/output=csv/.test(src) && g && pubBase) src = pubBase.replace(/gid=\d+/, 'gid=' + g[1]);
+    if (!src) continue;
+    out.push({ code, name: c(1) || c(2) || code, short: c(2) || c(1) || code, tag: c(3), url: /^https?:\/\//.test(c(4)) ? c(4) : '', src,
+      theme: { a: HEX(c(6)), d: HEX(c(7)), g: HEX(c(8)) } });
+  }
+  return out.reverse(); // 試算表越下面越新 → 網站上排越前面
+}
 export function parseSetlists(csv) {
   const rows = parseCSV(csv); if (rows.length < 2) return [];
   const meta = k => rows.find(r => String(r[0] ?? '').trim().toLowerCase() === '@' + k) || [];
