@@ -878,7 +878,7 @@ function quizModal() {
   const m = $('#modal'); m.className = 'ov'; m.hidden = false;
   m.innerHTML = `<div class="mdl qz" role="dialog" aria-modal="true" aria-label="${esc(t('qzT'))}" tabindex="-1">
     <button class="gdx qzx" data-m="x" aria-label="${t('close')}">✕</button>
-    <img class="qzi" src="img/og-quiz.png" alt="${esc(t('qzT'))}" width="1200" height="630">
+    <img class="qzi" src="img/og-quiz${lang === 'ja' ? '-ja' : ''}.png" alt="${esc(t('qzT'))}" width="1200" height="630">
     <div class="gdt"><span class="hl">${esc(t('qzT'))}</span></div><p class="gdd">${esc(t('qzD'))}</p>
     <div class="gdb qzb2"><a class="btn go" href="quiz">${esc(t('qzGo'))}</a></div></div>`;
   m.firstElementChild.focus();
