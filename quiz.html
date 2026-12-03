@@ -264,6 +264,13 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
 .opt.hot{border-color:#f5a623cc;background:linear-gradient(135deg,#3a2a0e,#16295f 70%)}
 .opt.hot .ic{border-color:#f5a62399;background:#2a1c06}
 
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px;width:100%}
+.stats .sc{background:rgba(8,16,48,.82);border:1px solid #8fdcff33;border-radius:14px;padding:11px 6px 12px;text-align:center;box-shadow:0 4px 14px #0005}
+.stats .sc>span{display:block;font-size:11.5px;color:#aebce6;letter-spacing:.06em}
+.stats .sc b{display:block;font-size:20px;margin-top:5px;font-weight:800}
+.stats .sc:last-child b{color:#ffd27a}
+#rLine:empty{display:none}
+
 .cover{overflow:hidden;width:96px}
 </style>
 </head>
@@ -333,7 +340,7 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
   <!-- RESULT -->
   <section class="view" id="v-result">
     <div class="top"><button class="ib" onclick="goHome()">✕</button><span class="ttl">本次成績</span><span class="pill" id="rMode"></span></div>
-    <div class="score"><div class="t" id="rBig"></div><div class="r" id="rLine"></div><div class="r" id="rLine2" style="margin-top:8px"></div>
+    <div class="score"><div class="t" id="rBig"></div><div class="r" id="rLine"></div><div class="stats" id="rStats"></div><div class="r" id="rLine2" style="margin-top:8px"></div>
       <div class="r" style="margin-top:10px"><a href="#" onclick="openLb(gBoard());return false" style="color:#8fdcff;text-decoration:none;font-size:13px;border-bottom:1px solid #8fdcff66;padding-bottom:1px">看這個類別的全站排行榜 →</a></div>
       <div class="badges" id="rBadges"></div></div>
     <div class="panel" id="rUp" style="display:none"><h4>上傳到全站排行榜</h4>
@@ -650,13 +657,28 @@ function finish(){
   $('rMode').textContent=G.label;
   const allMode=G.kind==='all'||G.kind==='sudden';
   $('rBig').innerHTML=allMode?`${G.correct}<small> / ${G.Q} 首</small>`:`${fmt(G.timeSum)}<small> 秒</small>`;
-  $('rLine').innerHTML=allMode?`累計 <b>${fmt(G.timeSum)}</b> 秒`:`答對 <b>${G.correct}</b> / ${G.kind==='mix'?G.Q:G.Q}${G.kind==='mix'?' 題':'　（含 10 秒罰時）'}`;
+  $('rLine').innerHTML=allMode?'':'含答錯／超時的罰時 +10 秒';
+  {const oks=G.log.filter(l=>l.ok),avg=oks.length?oks.reduce((a,l)=>a+l.e,0)/oks.length:null;
+   const c1=allMode?['總時間',fmt(G.timeSum)+' 秒']:['答對題數',G.correct+' / '+G.Q];
+   $('rStats').innerHTML=[c1,['平均時間',avg==null?'—':fmt(avg)+' 秒'],['超越玩家','<span id="rPct">…</span>']].map(x=>`<div class="sc"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+   pctCheck()}
   $('rLine2').innerHTML=title();
   const fast=Math.min(...G.log.filter(l=>l.ok).map(l=>l.e),1e9);
   $('rBadges').innerHTML=newB.map(b=>`<span class="badge" style="background:#7dffb022;border-color:#7dffb099;color:#bfffd8">🎉 新徽章：${b.ic} ${b.n}</span>`).join('')+(fast<1e9?`<span class="badge">⚡ 單題最快 ${fmt(fast,1)} 秒</span>`:'')+(G.kind==='all'&&G.correct>=G.Q?'<span class="badge">👑 全制霸</span>':'')+(G.correct===G.Q&&G.kind!=='all'?'<span class="badge">🏅 全對</span>':'')+(G.daily&&dStreak().n>1?`<span class="badge">🔥 連續挑戰 ${dStreak().n} 天</span>`:'');
   const wrong=G.log.filter(l=>!l.ok),fav=favs();
   $('rReview').innerHTML='<h4>錯題回顧</h4>'+(wrong.length?wrong.map((l,i)=>`<div class="li"><div class="mini" style="background:${grad(i)};overflow:hidden">${l.song.art?`<img src="${esc(l.song.art)}" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:''}</div><div class="tx"><b>${esc(l.song.t)}</b><span>${l.pick?'你選了「'+esc(l.pick)+'」':'超時／選錯'}</span></div><button class="rm" onclick="toggleFav('${l.song.id}',this)" style="${fav.includes(l.song.id)?'background:#ff6f9d;color:#fff':''}">♥</button></div>`).join(''):'<p>沒有答錯的題目，太強了！</p>');
   prepUpload();go('result')}
+
+/* ---------- 「超越 N% 玩家」: per-board score histogram ---------- */
+async function pctCheck(){
+  const id=gBoard(),myG=G,set=t=>{if(G===myG&&$('rPct'))$('rPct').textContent=t};
+  if(!id||G.correct<1){set('—');return}
+  const cnt=isCount(id),b=Math.min(300,cnt?G.correct:Math.floor(G.timeSum/1000));let h=null;
+  try{const r=await fetch(`${DB}/quiz/bhist/${id}.json`);if(r.ok)h=await r.json()}catch(x){}
+  fetch(`${DB}/quiz/bhist/${id}/${b}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({'.sv':{increment:1}})}).catch(()=>{});
+  if(!h){set('—');return}
+  let total=0,worse=0;Object.keys(h).forEach(k=>{const n=+h[k]||0;total+=n;if(cnt?+k<b:+k>b)worse+=n;else if(+k===b)worse+=n/2});
+  set(total<20?'—':Math.round(worse/total*100)+'%')}
 
 /* ---------- local leaderboard & favorites ---------- */
 function boardKey(){return 'hq_b2_'+gBoard()}
