@@ -250,6 +250,9 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
 .inp::placeholder{color:#7f90c8}
 .sheet .warn[hidden]{display:none}
 
+.votelink{display:block;margin:0 14px 12px;padding:13px 14px;border-radius:14px;text-decoration:none;text-align:center;border:1px solid #8fdcff55;background:linear-gradient(180deg,#10235f,#0a1745);box-shadow:0 0 14px #3d7bff33}
+.votelink b{display:block;color:#ffd27a;font-size:13px;letter-spacing:.08em;margin-bottom:3px}.votelink span{color:#cfe6ff;font-size:13px}
+
 .cover{overflow:hidden;width:96px}
 </style>
 </head>
@@ -320,11 +323,13 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
   <section class="view" id="v-result">
     <div class="top"><button class="ib" onclick="goHome()">✕</button><span class="ttl">本次成績</span><span class="pill" id="rMode"></span></div>
     <div class="score"><div class="t" id="rBig"></div><div class="r" id="rLine"></div><div class="r" id="rLine2" style="margin-top:8px"></div>
+      <div class="r" style="margin-top:10px"><a href="#" onclick="openLb(gBoard());return false" style="color:#8fdcff;text-decoration:none;font-size:13px;border-bottom:1px solid #8fdcff66;padding-bottom:1px">看這個類別的全站排行榜 →</a></div>
       <div class="badges" id="rBadges"></div></div>
     <div class="panel" id="rUp" style="display:none"><h4>上傳到全站排行榜</h4>
       <div style="display:flex;gap:8px"><input class="inp" id="upNick" maxlength="12" placeholder="暱稱（最多 12 字）"><button class="find" id="upBtn" style="white-space:nowrap;font-size:13px;padding:0 14px" onclick="uploadScore()">上傳</button></div>
       <div id="upMsg" style="font-size:12px;color:#aebce6;margin-top:8px;line-height:1.6"></div></div>
     <div class="rowb"><button class="gbtn" onclick="again()">再玩一次</button><button class="gbtn sec" onclick="goHome()">回首頁</button></div>
+    <a class="votelink" href="https://hinata-col.github.io/main/vote" target="_blank" rel="noopener"><b>有喜歡的歌嗎？</b><span>到日向坂歌曲總選舉，投它一票 →</span></a>
     <div class="panel" id="rReview"></div>
   </section>
 
@@ -619,7 +624,7 @@ function finish(){
   const allMode=G.kind==='all'||G.kind==='sudden';
   $('rBig').innerHTML=allMode?`${G.correct}<small> / ${G.Q} 首</small>`:`${fmt(G.timeSum)}<small> 秒</small>`;
   $('rLine').innerHTML=allMode?`累計 <b>${fmt(G.timeSum)}</b> 秒`:`答對 <b>${G.correct}</b> / ${G.kind==='mix'?G.Q:G.Q}${G.kind==='mix'?' 題':'　（含 10 秒罰時）'}`;
-  $('rLine2').innerHTML=`本機第 <b>${best.rank}</b> 名　・　${title()}`;
+  $('rLine2').innerHTML=title();
   const fast=Math.min(...G.log.filter(l=>l.ok).map(l=>l.e),1e9);
   $('rBadges').innerHTML=newB.map(b=>`<span class="badge" style="background:#7dffb022;border-color:#7dffb099;color:#bfffd8">🎉 新徽章：${b.ic} ${b.n}</span>`).join('')+(fast<1e9?`<span class="badge">⚡ 單題最快 ${fmt(fast,1)} 秒</span>`:'')+(G.kind==='all'&&G.correct>=G.Q?'<span class="badge">👑 全制霸</span>':'')+(G.correct===G.Q&&G.kind!=='all'?'<span class="badge">🏅 全對</span>':'');
   const wrong=G.log.filter(l=>!l.ok),fav=favs();
