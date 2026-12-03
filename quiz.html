@@ -713,9 +713,9 @@ const BADGES=[
  {id:'shiho_all',ic:'💙',n:'かとし軍団',d:'店員私心全制霸'},
  {id:'hunter',ic:'🎯',n:'超難問獵人',d:'答對一首全站答對率低於 30% 的歌'},
  {id:'collector',ic:'💗',n:'收藏家',d:'我的最愛累積 10 首'},
- {id:'daily7',ic:'📅',n:'連續 7 天',d:'每日挑戰連續玩 7 天'}];
+ {id:'daily7',ic:'🗓️',n:'連續 7 天',d:'每日挑戰連續玩 7 天'}];
 function badgeStore(){let s={};try{s=JSON.parse(store.get('hq_badges')||'{}')}catch(e){}let ch=false;Object.keys(s).forEach(k=>{if(typeof s[k]!=='number'){s[k]=Date.now();ch=true}});if(ch)store.set('hq_badges',JSON.stringify(s));return s}
-const fmtD=n=>{const d=new Date(+n);return (d.getMonth()+1)+'/'+(d.getDate())};
+const fmtD=n=>{const d=new Date(+n),p=x=>String(x).padStart(2,'0');return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())};
 function award(id,got){const s=badgeStore();if(s[id])return;const ts=Date.now();s[id]=ts;store.set('hq_badges',JSON.stringify(s));cloudSet('badges/'+id,ts);got.push(BADGES.find(b=>b.id===id))}
 function checkBadges(){const got=[];award('first',got);const full=G.correct>=G.Q&&!G.over;
   if(G.kind!=='mix'&&G.log.some(l=>l.ok&&l.e<=1000))award('flash',got);
@@ -730,7 +730,7 @@ function checkBadges(){const got=[];award('first',got);const full=G.correct>=G.Q
   return got}
 function openBadges(){const s=badgeStore();go('badges');
   $('bCount').textContent=Object.keys(s).length+' / '+BADGES.length;
-  $('bGrid').innerHTML=BADGES.map(b=>`<div class="bd${s[b.id]?' on':''}"><div class="bi">${b.ic}</div><b>${b.n}</b><span>${b.d}</span><em>${s[b.id]?'已獲得 '+fmtD(s[b.id]):'未解鎖'}</em></div>`).join('')}
+  $('bGrid').innerHTML=BADGES.map(b=>`<div class="bd${s[b.id]?' on':''}"><div class="bi">${b.ic}</div><b>${b.n}</b><span>${b.d}</span><em>${s[b.id]?fmtD(s[b.id]):'未解鎖'}</em></div>`).join('')}
 
 /* ---------- home jukebox: whole-single playback ---------- */
 let covers=[],idx=0,jbPlaying=false,jbQueue=[],jbTrack=0,jbCover=-1,jbTok=0;
