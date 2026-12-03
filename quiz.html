@@ -321,11 +321,11 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
   <section class="view" id="v-mix">
     <div class="top"><button class="ib" onclick="quit()">✕</button><span class="pill">日會玩法・三首混搭</span><span class="pill" id="mTime">0.0 s</span></div>
     <div class="top" style="padding-top:0"><span class="ttl" id="mQ"></span></div>
-    <div class="panel"><h4>聽到 3 首歌疊在一起</h4><p>從下面 6 首裡，選出正在播放的 3 首，三首都對才算答對。</p></div>
-    <div class="ringwrap" id="ring2" style="width:150px;height:150px"><svg viewBox="0 0 196 196"><circle class="bg" cx="98" cy="98" r="88"/><circle class="fg" id="ringFg2" cx="98" cy="98" r="88"/></svg><div class="rec" id="rec2" style="animation-play-state:paused"><img data-c="vn" alt=""></div></div>
+    <div class="panel" style="padding:10px 14px;margin-bottom:8px"><p style="font-size:13px;line-height:1.5">3 首歌疊在一起，從下面 6 首選出正在播放的 3 首，全對才算答對。限時 45 秒，可重聽。</p></div>
+    <div class="ringwrap" id="ring2" style="width:104px;height:104px;margin:2px auto"><svg viewBox="0 0 196 196"><circle class="bg" cx="98" cy="98" r="88"/><circle class="fg" id="ringFg2" cx="98" cy="98" r="88"/></svg><div class="rec" id="rec2" style="animation-play-state:paused"><img data-c="vn" alt=""></div></div>
     <div class="sec-left" id="mLeft">載入中…</div>
+    <button class="gbtn sec" id="mixRe" style="margin:0 14px 10px;width:calc(100% - 28px);padding:11px 0;font-size:14px" onclick="mixReplay()">🔁 重聽一次（時間照算）</button>
     <div class="mix" id="mixg"></div>
-    <button class="gbtn sec" style="margin-bottom:10px" onclick="mixReplay()">🔁 重聽一次（時間照算）</button>
     <button class="gbtn" id="mixOk" onclick="mixSubmit()">確定（已選 <span id="mixn">0</span> / 3）</button>
   </section>
 
@@ -420,7 +420,7 @@ const SONGS_SNAPSHOT=[{"id":"s001","t":"猫の名前","s":"欅坂46 1st Album","
 const SHEET_ID="1cUvvgrClpJ0xaaTUGbEKG6zvdCv9LJYmo9_dgAdb_KU";
 const WORK_ID="1ddNysFqPnaaOQqSPUU-jDwf33m8k3OSW2Z_F0fagABE";
 const DB="https://hinata-quiz-default-rtdb.asia-southeast1.firebasedatabase.app";
-const Q_MS=10000,MIX_MS=30000,PEN=10000,QN=10,QS=20,MIXN=5;
+const Q_MS=10000,MIX_MS=45000,PEN=10000,QN=10,QS=20,MIXN=5;
 let SONGS=SONGS_SNAPSHOT.slice(),SHIHO=new Set(["s025", "s070", "s125", "s003", "s020", "s021", "s036", "s043", "s050", "s068", "s074", "s011", "s001", "s002", "s010", "s006", "s016", "s022", "s027", "s028", "s030", "s033", "s007", "s009", "s008", "s012", "s013", "s014", "s004", "s005", "s034", "s035", "s037", "s039", "s040", "s041", "s045", "s046", "s047", "s051", "s052", "s053", "s054", "s055", "s058", "s060", "s061", "s062", "s063", "s064", "s065", "s067", "s069", "s072", "s075", "s076", "s077", "s081", "s082", "s083", "s086", "s088", "s089", "s090", "s095", "s096", "s097", "s098", "s102", "s103", "s105", "s106", "s109", "s110", "s111", "s115", "s121"]),MV={"s003": "eQBtQTPCyV4", "s004": "vaJ3HtL7Cgk", "s007": "TEZa21jPDeY", "s008": "oXNJIkjPhd8", "s009": "s8j9hva3luI", "s012": "svldLXix7pw", "s014": "anW-wtEM6Eo", "s016": "UX3ty8Xioxo", "s034": "-Krg5UejBV8", "s035": "mbXtz9zGB_E", "s037": "VSQD18hsYz8", "s039": "bgCR9HlsSPY", "s040": "Df4lUamA1Zo", "s041": "13yytDs4TeQ", "s042": "Fqq-vb-4R10", "s043": "88l4oRQGwB0", "s046": "0hwCSU4b-2g", "s047": "7iCf1O3tSb4", "s049": "kAK9dQtzBno", "s050": "bnw3rDmcuYU", "s052": "XkmXiIl41Fo", "s053": "hZQzmzXjJB0", "s055": "LjQWrrctzV0", "s056": "H59N5gIuI34", "s058": "m-FRFhvM1EA", "s068": "Z59HsgPVbWY", "s069": "YClzk5GpaHM", "s071": "pyMOOyEWrMg", "s072": "Q1E7duxclv8", "s073": "Tl51xNHeP4g", "s075": "pZDqElqNW34", "s076": "iKa0B66oQAQ", "s078": "_YiekxdpaQE", "s079": "KcpvHDt0bPc", "s080": "eDupOQ6Dc9g", "s082": "15Hsw9QSeoc", "s083": "E6EItQRTmAI", "s085": "hfnS1AUCf5I", "s086": "CuiLVLTyI3c", "s087": "26ORLsPJYHo", "s089": "vgEVzGcr89w", "s092": "eroQm8ELA9o", "s093": "FSPzjFUQEj8", "s094": "lV_Boxqp-ak", "s096": "0b1UKU8wPvw", "s097": "HRXrKjvkUE8", "s101": "YBvX0ZGEaO8", "s102": "uV_Caa5Z_Bs", "s103": "vYKRIwJGRKk", "s104": "PBQwERX7FvQ", "s109": "wS5GxB_JGag", "s110": "i0ujTBnZw4M", "s115": "wRzPuptA6yw", "s116": "MYMyC927h0o", "s120": "Pa-wsZ5wryo", "s121": "-Uz4KJb2ies", "s122": "qUZagu-NL_s", "s123": "w236wAYPYTM", "s128": "ibI6-kvD1nc", "s129": "I1qSilZNvFs", "s130": "MUDsWh8qlBQ", "s135": "66jIrGmHb8w", "s136": "52cSFrjnImQ", "s137": "F-16wnHQLLw", "s142": "eWig5VFUW50", "s143": "XYTjRxWe9Jc", "s144": "YyGPXrzvfYk", "s147": "6jXgxpBBImA", "s150": "1QDWU8leVQw", "s151": "2WEOnuwvoXE", "s152": "MlNNxI0MNDI", "s157": "W5AGk8Cc7zg", "s158": "SileUBDdAqU", "s159": "5lBX4kt4eUI", "s164": "mgFUz_c4ToM", "s165": "QzNd53mcPLU", "s166": "uVgPrRdq4QU"},STATS={};
 const $=id=>document.getElementById(id),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -658,7 +658,7 @@ function finish(){
   $('rMode').textContent=G.label;
   const allMode=G.kind==='all'||G.kind==='sudden';
   $('rBig').innerHTML=allMode?`${G.correct}<small> / ${G.Q} 首</small>`:`${fmt(G.timeSum)}<small> 秒</small>`;
-  $('rLine').innerHTML=allMode?'':'含答錯／超時的罰時 +10 秒';
+  {const w=G.Q-G.correct;$('rLine').innerHTML=allMode||w<=0?'':`含答錯／超時 ${w} 題，罰時 +${w*10} 秒`}
   {const oks=G.log.filter(l=>l.ok),avg=oks.length?oks.reduce((a,l)=>a+l.e,0)/oks.length:null;
    const c1=allMode?['總時間',fmt(G.timeSum)+' 秒']:['答對題數',G.correct+' / '+G.Q];
    $('rStats').innerHTML=[c1,['平均時間',avg==null?'—':fmt(avg)+' 秒'],['超越玩家','<span id="rPct">…</span>']].map(x=>`<div class="sc"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
