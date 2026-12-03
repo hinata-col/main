@@ -408,7 +408,7 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
     <button class="opt" onclick="startMix()"><div class="ic">🎚</div><div><b>三首混搭</b><span>三首歌疊在一起，從 6 首中選出 3 首</span></div></button></div></div>
 
   <div class="sheetbg" id="sheet-shiho" onclick="if(event.target===this)closeSheet()"><div class="sheet">
-    <h3>店員私心 🧸</h3><div class="sub">題庫全是加藤史帆參與的歌曲 💙💙</div>
+    <h3>🧸店員私心</h3><div class="sub">題庫全是加藤史帆參與的歌曲 💙💙</div>
     <div class="seg" id="shSeg"><button class="on" data-l="easy" onclick="seg(this)">初級</button><button data-l="mid" onclick="seg(this)">中級</button><button data-l="hard" onclick="seg(this)">高級</button></div>
     <button class="gbtn" style="margin:0 0 10px;width:100%" onclick="startShiho()">開始（10 題）</button>
     <button class="gbtn sec" style="margin:0;width:100%" onclick="startAll(true)">★ 全制霸挑戰 ★</button></div></div>
@@ -527,7 +527,7 @@ function startAll(shiho){
   const scope=shiho?'shiho':$('allSeg').querySelector('.on').dataset.s;
   let p=livePool();if(shiho)p=p.filter(s=>SHIHO.has(s.id));else if(scope==='hinata')p=p.filter(s=>s.era==='hinata');
   const seen=new Set();p=p.filter(s=>{if(seen.has(s.t))return false;seen.add(s.t);return true});
-  begin({kind:'all',level:'mid',shiho,scope,scopePool:p,label:shiho?`店員私心・全制霸 ${p.length}`:`全制霸・${scope==='hinata'?'日向坂':'含平假欅'} ${p.length}`})}
+  begin({kind:'all',level:'mid',shiho,scope,scopePool:p,label:shiho?'加藤史帆曲庫・全制霸':`全制霸・${scope==='hinata'?'日向坂':'含平假欅'} ${p.length}`})}
 function begin(cfg){
   audio.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";audio.play().catch(()=>{});
   const all=livePool().sort(byId);
@@ -709,8 +709,8 @@ const BADGES=[
  {id:'hi2s',ic:'⏱',n:'2 秒耳',d:'2 秒猜歌 10 題全對'},
  {id:'hi3x',ic:'⏩',n:'三倍速耳',d:'3 倍速 10 題全對'},
  {id:'himix',ic:'🎚',n:'混搭達人',d:'三首混搭 5 題全對'},
- {id:'shiho',ic:'🧸',n:'店員激賞',d:'店員私心高級 10 題全對'},
- {id:'shiho_all',ic:'💙',n:'かとし軍団',d:'店員私心全制霸'},
+ {id:'shiho',ic:'🧸',n:'店員激賞',d:'加藤史帆曲庫高級 10 題全對'},
+ {id:'shiho_all',ic:'💙',n:'かとし軍団',d:'加藤史帆曲庫全制霸'},
  {id:'hunter',ic:'🎯',n:'超難問獵人',d:'答對一首全站答對率低於 30% 的歌'},
  {id:'collector',ic:'💗',n:'收藏家',d:'我的最愛累積 10 首'},
  {id:'daily7',ic:'🗓️',n:'連續 7 天',d:'每日挑戰連續玩 7 天'}];
