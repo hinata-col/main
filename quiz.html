@@ -893,7 +893,8 @@ function gKey(id,c,t){if(id==='hi_mix2')return (5-c)*1e6+t;if(/_s$/.test(id))ret
 async function fetchBoard(id){
   const r=await fetch(`${DB}/quiz/scores/${id}.json?orderBy=%22k%22&limitToFirst=100`);if(!r.ok)throw 0;
   const o=await r.json()||{},seen=new Set();
-  return Object.values(o).filter(e=>!badNick(e.n)).sort((a,b)=>a.k-b.k).filter(e=>{const k=String(e.n).toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
+  let old={};if(id==='hi_mix2'){try{const r2=await fetch(`${DB}/quiz/scores/hi_mix.json?orderBy=%22k%22&limitToFirst=100`);if(r2.ok){old=await r2.json()||{};Object.values(old).forEach(e=>{e.k=gKey('hi_mix2',e.c,e.t)})}}catch(e){old={}}}
+  return Object.values(o).concat(Object.values(old)).filter(e=>!badNick(e.n)).sort((a,b)=>a.k-b.k).filter(e=>{const k=String(e.n).toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
 /* ---------- nickname filter: blocks any name holding both a 金魚 / member-name word (金村美玖, 小坂菜緒) and a 結婚 word (any order, any spacing/width/symbols) ---------- */
 const NICK_A=['金魚','金鱼','きんぎょ','kingyo','goldfish','ごーるどふぃっしゅ','금붕어',
   '金村','かねむら','kanemura','美玖','みく','miku','카네무라','미쿠',
