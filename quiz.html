@@ -298,6 +298,7 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
 .sn{display:flex;gap:8px;margin:6px 0 12px}.sn div{flex:1;text-align:center;background:#0a1646cc;border:1px solid #8fdcff44;border-radius:12px;padding:10px 4px}.sn b{display:block;font-size:22px;font-weight:800;color:#ffd35c}.sn span{font-size:11px;opacity:.8}
 .sh{font-weight:800;font-size:13px;margin:12px 0 6px}.sh.g{color:#8fdcff;margin-top:4px}.sh.wk{color:#ff9db0}
 .sr{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.sr span{flex:0 0 118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr i{flex:1;height:8px;border-radius:5px;background:#ffffff1f;overflow:hidden}.sr b{display:block;height:100%;background:linear-gradient(90deg,#4fb6ff,#8fdcff)}.sr b.w{background:linear-gradient(90deg,#ff7a95,#ffb0c0)}.sr em{flex:0 0 34px;font-style:normal;font-weight:700;text-align:right}
+.badge svg{width:16px;height:16px;vertical-align:-3px}.bi svg{display:block;margin:0 auto}
 
 .cover{overflow:hidden;width:96px}
 </style>
@@ -420,7 +421,7 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
 
   <div class="sheetbg" id="sheet-level" onclick="if(event.target===this)closeSheet()"><div class="sheet">
     <h3 id="lvTitle">選擇難度</h3><div class="sub" id="lvSub">每題聽一段試聽，選出歌名，共 10 題。答錯或超時會加 10 秒，總時間越短越好。</div>
-    <button class="opt hot" onclick="startDaily()"><div class="ic">📅</div><div><b>每日挑戰</b><span id="dlSub"></span></div></button>
+    <button class="opt hot" onclick="startDaily()"><div class="ic">🗓️</div><div><b>每日挑戰</b><span id="dlSub"></span></div></button>
     <button class="opt" onclick="startLevel('easy')"><div class="ic">🌱</div><div><b>初級</b><span>只出歷代表題曲，選項差很多，適合暖身</span></div></button>
     <button class="opt" onclick="startLevel('mid')"><div class="ic">🎧</div><div><b>中級</b><span>題庫是日向坂的歌，選項開始變得相近</span></div></button>
     <button class="opt" onclick="startLevel('hard')"><div class="ic">🔥</div><div><b>高級</b><span>含平假欅的全部歌曲</span></div></button>
@@ -596,7 +597,7 @@ function setRing(fgId,r){$(fgId).style.strokeDashoffset=553*(1-Math.max(0,Math.m
 function hud(extra){const t=G.timeSum+(extra||0);$('pTime').textContent=G.kind==='practice'?'練習':fmt(t)+' s';
   $('pQ').textContent=G.kind==='all'?`連續答對 ${G.correct} / ${G.Q}`:`第 ${G.i+1} / ${G.Q} 題${G.kind==='sudden'?'　連對 '+G.correct:''}`}
 function nextQuestion(){
-  const song=G.order[G.i];G.q=makeQuestion(song,G.all,G.level,G.rng);G.answered=false;G.locked=true;G.t0=0;G.pw=[];
+  const song=G.order[G.i];G.q=makeQuestion(song,G.all,G.level,G.rng);if(G.daily)G.q.opts=shuffle(G.q.opts.slice());G.answered=false;G.locked=true;G.t0=0;G.pw=[];
   $('pMode').textContent=G.label;const b=$('pBadge');b.style.display=G.kind==='2s'||G.kind==='fast'?'':'none';b.textContent=G.kind==='fast'?'3×':'2 秒';
   $('dots').innerHTML=(G.kind==='normal'||G.kind==='practice')?G.log.map(l=>`<u class="${l.ok?'ok':'ng'}"></u>`).concat([...Array(Math.max(0,G.Q-G.log.length))].map((_,i)=>`<u class="${i===0?'cur':''}"></u>`)).join(''):'';
   $('pNote').textContent=G.kind==='all'?'全制霸：錯一題就重來':G.kind==='practice'?'練習不計時、不計成績，慢慢聽、慢慢選':'答錯或超時 +10 秒　・　越快越好';$('pracRe').style.display=G.kind==='practice'?'':'none';
