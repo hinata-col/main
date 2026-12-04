@@ -1,14 +1,18 @@
-// LIVE試聽歌單的分享圖卡（歌單頁的「下載圖卡」按鈕用）：深綠×米金，與歌單頁同一套風格。
+// LIVE試聽歌單的分享圖卡（歌單頁的「下載圖卡」按鈕用）：配色跟著活動（試算表「LIVE清單」的主色／深色／點綴色），沒填就是深綠×米金。
 // 只畫「場次、日期、場地、曲順」，另外附投票網址的 QR code，方便在社群轉發。
-import { steadyBold, drawQR } from './oshi.js?v=20261202a';
+import { steadyBold, drawQR } from './oshi.js?v=20261204d';
+import { slFontCss, slFontLoad } from './vote-lib.js?v=20261204d';
 
-const W = 1080, H = 1350, GREEN = '#2A6B43', DARK = '#1F3D2B', BEIGE = '#CDBB93', CREAM = '#EFE6CB';
-const F = '"VoteRound","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+const W = 1080, H = 1350, CREAM = '#EFE6CB';
+const DEF = { a: '#2A6B43', d: '#1F3D2B', g: '#CDBB93', name: '日向坂46 ARENA TOUR「ひなくり2026」', tag: '#ひなくり2026' };
+// 兩個顏色混合（t=0 → a，t=1 → b），用來做背景漸層
+const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const F0 = '"VoteRound","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
 const TX = {
-  zh: { sub: 'LIVE 試聽歌單', tour: '日向坂46 ARENA TOUR「ひなくり2026」', ask: '你最喜歡的日向坂歌曲是哪一首？', go: '左：聽歌單　右：投票', note: '粉絲自製・非官方', qa: '聽歌單', qb: '投票', more: n => `…還有 ${n} 首`,
-    tag: y => `#日向坂46　#日向坂46歌曲總選舉${y}　#ひなくり2026`, t1: '#日向坂46　#ひなくり2026', t2: y => `#日向坂46歌曲總選舉${y}` },
-  ja: { sub: 'LIVE 試聴セトリ', tour: '日向坂46 ARENA TOUR「ひなくり2026」', ask: 'あなたの一番好きな日向坂の曲は？', go: '左：セトリ　右：投票', note: 'ファン有志による非公式企画', qa: 'セトリ', qb: '投票', more: n => `…ほか${n}曲`,
-    tag: y => `#日向坂46　#日向坂46楽曲総選挙${y}　#ひなくり2026`, t1: '#日向坂46　#ひなくり2026', t2: y => `#日向坂46楽曲総選挙${y}` }
+  zh: { sub: 'LIVE 試聽歌單', ask: '你最喜歡的日向坂歌曲是哪一首？', go: '左：聽歌單　右：投票', note: '粉絲自製・非官方', qa: '聽歌單', qb: '投票', more: n => `…還有 ${n} 首`,
+    tag: (y, g) => `#日向坂46　#日向坂46歌曲總選舉${y}　${g}`, t1: g => `#日向坂46　${g}`, t2: y => `#日向坂46歌曲總選舉${y}` },
+  ja: { sub: 'LIVE 試聴セトリ', ask: 'あなたの一番好きな日向坂の曲は？', go: '左：セトリ　右：投票', note: 'ファン有志による非公式企画', qa: 'セトリ', qb: '投票', more: n => `…ほか${n}曲`,
+    tag: (y, g) => `#日向坂46　#日向坂46楽曲総選挙${y}　${g}`, t1: g => `#日向坂46　${g}`, t2: y => `#日向坂46楽曲総選挙${y}` }
 };
 const QR_SL = '1fce9ba7f,1043f9141,17579cc5d,17555345d,1757a4e5d,105b71841,1fd55557f,001f64d00,17cfe827c,129d07a6d,1f5835c14,1b00539dd,19df049bb,000b792eb,1364c6dca,1b3b17ccc,1fe18a7b9,171cdb26d,1e7238536,02a6ef2fe,0dce53fb9,1b34e4a4d,12cdb1162,16bd20c0d,1577a85f3,001e16915,1fc4e4b56,105e51f1e,1756469f8,1757b1799,17590e468,104f17e9c,1fdd8e7aa'.split(','), QR_SL_N = 33; // 歌單頁網址（…/vote#setlist）的 QR code
 const drawMatrix = (g, x, y, size, rows, n, col) => { const c = size / n; g.save(); g.fillStyle = '#fff'; g.fillRect(x, y, size, size); g.fillStyle = col; rows.forEach((h, r) => { const bits = parseInt(h, 16).toString(2).padStart(n, '0'); for (let i = 0; i < n; i++) if (bits[i] === '1') g.fillRect(x + i * c, y + r * c, Math.ceil(c), Math.ceil(c)); }); g.restore(); };
@@ -18,22 +22,32 @@ const spaced = (g, s, cx, y, gap) => { const cs = [...s], ws = cs.map(c => g.mea
 
 /** o = { lang, year, show:{name,date,venue,list:[{n,id,title}]}, items:{id:歌曲} }，回傳 1080×1350 的 canvas */
 export async function makeSetlistCard(o) {
-  const { lang, year, show, items } = o, T = TX[lang] || TX.zh;
+  const { lang, year, show, items } = o, T = TX[lang] || TX.zh, ev = o.ev || {}, th = ev.theme || {};
+  const GREEN = th.a || DEF.a, DARK = th.d || DEF.d, BEIGE = th.g || DEF.g, TOUR = ev.name || DEF.name, TAG = ev.tag ?? DEF.tag;
+  // 字型：試算表「字型」欄有選才換；沒選維持原本的圓體
+  const F = th.font ? slFontCss(th.font) : F0; if (th.font) await slFontLoad(th.font);
+  const TITLE = ev.title || 'Setlist', SUB = ev.sub || T.sub;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = steadyBold(cv.getContext('2d'));
   const title = x => uni(items[x.id]?.title || x.title || x.id);
   const MAXN = 36, list = show.list.slice(0, MAXN), extra = show.list.length - list.length;
   const venue = String(show.venue || '').replace(/\s*[（(][^）)]+[）)]\s*$/, '');
   const m = show.name.match(/^(.*?)\s*(?:Day|DAY|day|日目)\s*(\d+)\s*$/), place = m ? m[1].trim() : show.name, day = m ? 'Day' + m[2] : '';
   const head = venue || place;
-  try { await document.fonts.load('40px VoteRound', T.sub + T.tour + T.ask + T.go + T.note + T.tag(year) + head + show.date + list.map(title).join('') + '0123456789/:#…'); } catch {}
+  try { await document.fonts.load('40px VoteRound', SUB + TOUR + T.ask + T.go + T.note + T.tag(year, TAG) + head + show.date + list.map(title).join('') + '0123456789/:#…'); } catch {}
   // 背景
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#33724C'); bg.addColorStop(1, '#234F37'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.save(); g.globalAlpha = .05; g.strokeStyle = '#fff'; g.lineWidth = 2; for (let r = 60; r < 1700; r += 34) { g.beginPath(); g.arc(300, 520, r, 0, 7); g.stroke(); } g.restore();
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, mix(GREEN, '#ffffff', .05)); bg.addColorStop(1, mix(GREEN, DARK, .6)); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // 背景圖案（跟歌單頁同一個設定）
+  g.save(); g.strokeStyle = g.fillStyle = '#fff'; const pat = th.pat || 'none';
+  if (pat === 'ring') { g.globalAlpha = .05; g.lineWidth = 2; for (let r = 60; r < 1700; r += 34) { g.beginPath(); g.arc(300, 520, r, 0, 7); g.stroke(); } }
+  else if (pat === 'ray') { g.globalAlpha = .06; for (let a = 0; a < 360; a += 10) { const r1 = a * Math.PI / 180, r2 = (a + 3) * Math.PI / 180; g.beginPath(); g.moveTo(W / 2, -110); g.lineTo(W / 2 + 2400 * Math.cos(r1), -110 + 2400 * Math.sin(r1)); g.lineTo(W / 2 + 2400 * Math.cos(r2), -110 + 2400 * Math.sin(r2)); g.closePath(); g.fill(); } }
+  else if (pat === 'dot') { g.globalAlpha = .10; for (let y = 12; y < H; y += 26) for (let x = 12; x < W; x += 26) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); } }
+  else if (pat === 'stripe') { g.globalAlpha = .045; g.lineWidth = 3; for (let d = -H; d < W + H; d += 22) { g.beginPath(); g.moveTo(d, 0); g.lineTo(d + H, H); g.stroke(); } }
+  g.restore();
   g.strokeStyle = BEIGE; g.lineWidth = 3; g.strokeRect(24, 24, W - 48, H - 48);
   // 標題
-  g.textAlign = 'center'; g.fillStyle = BEIGE; g.font = 'italic 400 128px Georgia, "Times New Roman", serif'; g.fillText('Setlist', W / 2, 168);
-  g.fillStyle = CREAM; g.font = `400 34px ${F}`; spaced(g, T.sub, W / 2, 232, 10);
-  g.font = `400 32px ${F}`; g.textAlign = 'center'; g.fillText(T.tour, W / 2, 284);
+  g.textAlign = 'center'; g.fillStyle = BEIGE; { const lat = !/[^\x00-\x7f]/.test(TITLE); let z = lat ? 128 : 84; const ff = s => lat ? `italic 400 ${s}px Georgia, "Times New Roman", serif` : `900 ${s}px ${F}`; g.font = ff(z); while (z > 40 && g.measureText(TITLE).width > W - 160) { z -= 4; g.font = ff(z); } g.fillText(TITLE, W / 2, 168); }
+  g.fillStyle = CREAM; g.font = `400 34px ${F}`; spaced(g, SUB, W / 2, 232, SUB.length > 14 ? 4 : 10);
+  g.font = `400 32px ${F}`; g.textAlign = 'center'; g.fillText(TOUR, W / 2, 284);
   // 場次卡片
   const X = 60, CW = W - 120, CY = 320, BH = 170;
   g.fillStyle = '#fff'; g.fillRect(X, CY, CW, 760); g.strokeStyle = DARK; g.lineWidth = 2; g.strokeRect(X, CY, CW, 760);
@@ -79,7 +93,7 @@ export async function makeSetlistCard(o) {
     g.textAlign = 'center'; g.fillStyle = CREAM; g.font = `800 24px ${F}`; g.fillText(lb, x + qs / 2, qy + qs + 38); });
   const fx = q2 + qs + 36, fw = W - fx - 44; g.textAlign = 'left';
   const line = (s, y, size, col, wt = 800) => { let z = size; g.font = `${wt} ${z}px ${F}`; while (z > 16 && g.measureText(s).width > fw) { z -= 2; g.font = `${wt} ${z}px ${F}`; } g.fillStyle = col; g.fillText(s, fx, y); };
-  line(T.ask, qy + 40, 40, '#F0D98A', 900); line(T.t1, qy + 92, 30, BEIGE, 700); line(T.t2(year), qy + 130, 30, BEIGE, 700);
+  line(T.ask, qy + 40, 40, '#F0D98A', 900); line(T.t1(TAG).trim(), qy + 92, 30, BEIGE, 700); line(T.t2(year), qy + 130, 30, BEIGE, 700);
   g.textAlign = 'center'; g.fillStyle = 'rgba(239,230,203,.8)'; g.font = `700 22px ${F}`; g.fillText(T.note, W / 2, H - 34);
   return cv;
 }

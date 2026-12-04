@@ -36,7 +36,32 @@ export function rowsToObjects(rows) {
 }
 
 // ---------- LIVE歌單：第1欄＝編號、第2欄＝歌名、第3欄起每欄一個場次（標題＝場次名，儲存格＝演出順序數字）----------
-// LIVE清單（活動總表）：第 1 列是標題列；之後一列一個活動。欄位：代號、名稱、簡稱、hashtag、官方網址、歌單分頁網址、主色、深色、點綴色
+// 歌單頁可選的字型（試算表「LIVE清單」字型欄的下拉選項＝這裡的名稱）。gf＝Google Fonts 的載入參數；沒有 gf 的用手機內建字或網站自帶字
+// 日文字型缺部分繁體字（例：聽、單），缺的字會自動用下一個字型補；Bebas Neue／Poppins 只有英文字母
+const SANS = '"Hiragino Sans","Noto Sans TC","Noto Sans JP","PingFang TC","Microsoft JhengHei",sans-serif', SERIF = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif TC","Noto Serif JP",serif';
+export const SL_FONTS = {
+  明朝: { css: SERIF, og: 'serif' }, 圓體: { css: '"VoteRound","Noto Sans TC","PingFang TC",sans-serif', og: 'sans' }, 黑體: { css: SANS, og: 'sans' },
+  思源黑體: { fam: 'Noto Sans TC', gf: 'Noto+Sans+TC:wght@400;700;900', css: SANS },
+  思源宋體: { fam: 'Noto Serif TC', gf: 'Noto+Serif+TC:wght@400;700;900', css: SERIF },
+  霞鶩文楷TC: { fam: 'LXGW WenKai TC', gf: 'LXGW+WenKai+TC:wght@400;700', css: SERIF },
+  'jf open粉圓': { fam: 'Huninn', gf: 'Huninn', css: SANS },
+  Zen角ゴシックNew: { fam: 'Zen Kaku Gothic New', gf: 'Zen+Kaku+Gothic+New:wght@400;700;900', css: SANS },
+  Zen丸ゴシック: { fam: 'Zen Maru Gothic', gf: 'Zen+Maru+Gothic:wght@400;700;900', css: SANS },
+  'M PLUS Rounded 1c': { fam: 'M PLUS Rounded 1c', gf: 'M+PLUS+Rounded+1c:wght@400;700;800', css: SANS },
+  しっぽり明朝: { fam: 'Shippori Mincho', gf: 'Shippori+Mincho:wght@400;700;800', css: SERIF },
+  解星デコール: { fam: 'Kaisei Decol', gf: 'Kaisei+Decol:wght@400;700', css: SERIF },
+  'クレー One': { fam: 'Klee One', gf: 'Klee+One:wght@400;600', css: SANS },
+  'デラゴシック One': { fam: 'Dela Gothic One', gf: 'Dela+Gothic+One', css: SANS },
+  ドットゴシック16: { fam: 'DotGothic16', gf: 'DotGothic16', css: SANS },
+  'Bebas Neue': { fam: 'Bebas Neue', gf: 'Bebas+Neue', css: SANS },
+  Poppins: { fam: 'Poppins', gf: 'Poppins:wght@400;700;900', css: SANS },
+};
+export const slFontCss = k => { const f = SL_FONTS[k]; return f ? (f.fam ? `"${f.fam}",` : '') + f.css : ''; };
+// 用到才載入（只有選了這個字型的活動頁會下載）
+export function slFontLoad(k) { const f = SL_FONTS[k]; if (!f?.gf || typeof document === 'undefined') return Promise.resolve();
+  const id = 'gf-' + f.gf.replace(/[^a-z0-9]/gi, ''); if (!document.getElementById(id)) { const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${f.gf}&display=swap`; document.head.append(l); }
+  return Promise.race([Promise.all(['400', '700'].map(w => document.fonts?.load(`${w} 40px "${f.fam}"`, '日向坂ひなたセトリ試聽歌單Setlist'))), new Promise(r => setTimeout(r, 4000))]).catch(() => {}); }
+// LIVE清單（活動總表）：第 1 列是標題列；之後一列一個活動。欄位：代號、名稱、簡稱、hashtag、官方網址、歌單分頁網址、主色、深色、點綴色、字型（見上面 SL_FONTS）、大標題（預設 Setlist）、副標題（預設 LIVE 試聽歌單）、背景圖案（同心圓／放射光／圓點／斜紋／無；空白＝無）
 // 歌單分頁網址可以貼「發布到網路」的 CSV 網址，或直接貼瀏覽器網址列（含 #gid=數字），會換成同一份試算表的 CSV 網址
 const HEX = v => /^#?[0-9a-f]{6}$/i.test(String(v || '').trim()) ? '#' + String(v).trim().replace('#', '').toUpperCase() : '';
 export function parseLiveIndex(csv, pubBase = '') {
@@ -47,8 +72,9 @@ export function parseLiveIndex(csv, pubBase = '') {
     let src = c(5); const g = src.match(/[#&?]gid=(\d+)/);
     if (src && !/output=csv/.test(src) && g && pubBase) src = pubBase.replace(/gid=\d+/, 'gid=' + g[1]);
     if (!src) continue;
+    const font = SL_FONTS[c(9)] ? c(9) : '';
     out.push({ code, name: c(1) || c(2) || code, short: c(2) || c(1) || code, tag: c(3), url: /^https?:\/\//.test(c(4)) ? c(4) : '', src,
-      theme: { a: HEX(c(6)), d: HEX(c(7)), g: HEX(c(8)) } });
+      theme: { a: HEX(c(6)), d: HEX(c(7)), g: HEX(c(8)), font, pat: ({ 同心圓: 'ring', 放射光: 'ray', 圓點: 'dot', 斜紋: 'stripe', 無: 'none' })[c(12)] || 'none' }, title: c(10).slice(0, 24), sub: c(11).slice(0, 30) });
   }
   return out.reverse(); // 試算表越下面越新 → 網站上排越前面
 }
