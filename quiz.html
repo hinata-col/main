@@ -880,16 +880,16 @@ const BOARDS=[
  {id:'easy_n',g:'一般',n:'初級'},{id:'mid_n',g:'一般',n:'中級'},{id:'hard_n',g:'一般',n:'高級'},
  {id:'easy_s',g:'零失誤',n:'初級'},{id:'mid_s',g:'零失誤',n:'中級'},{id:'hard_s',g:'零失誤',n:'高級'},
  {id:'all_h',g:'全制霸',n:'日向坂'},{id:'all_a',g:'全制霸',n:'含平假欅'},
- {id:'hi_2s',g:'日會玩法',n:'2 秒猜歌'},{id:'hi_3x',g:'日會玩法',n:'3 倍速'},{id:'hi_mix',g:'日會玩法',n:'三首混搭'},
+ {id:'hi_2s',g:'日會玩法',n:'2 秒猜歌'},{id:'hi_3x',g:'日會玩法',n:'3 倍速'},{id:'hi_mix2',g:'日會玩法',n:'三首混搭'},
  {id:'sh_easy_n',g:'店員私心',n:'初級'},{id:'sh_mid_n',g:'店員私心',n:'中級'},{id:'sh_hard_n',g:'店員私心',n:'高級'},{id:'sh_all',g:'店員私心',n:'全制霸'}];
-const isCount=id=>/_s$/.test(id)||/^all_|^sh_all$/.test(id);
+const isCount=id=>/_s$/.test(id)||/^all_|^sh_all$/.test(id)||id==='hi_mix2';
 function gBoard(){if(!G)return null;const k=G.kind;
   if(G.daily)return 'd'+G.daily;
   if(k==='normal')return (G.shiho?'sh_':'')+G.level+'_n';
   if(k==='sudden')return G.level+'_s';
   if(k==='all')return G.shiho?'sh_all':(G.scope==='hinata'?'all_h':'all_a');
-  if(k==='2s')return 'hi_2s';if(k==='fast')return 'hi_3x';if(k==='mix')return 'hi_mix';return null}
-function gKey(id,c,t){if(/_s$/.test(id))return (20-c)*1e6+t;if(/^all_|^sh_all$/.test(id))return (1000-c)*1e7+t;return t}
+  if(k==='2s')return 'hi_2s';if(k==='fast')return 'hi_3x';if(k==='mix')return 'hi_mix2';return null}
+function gKey(id,c,t){if(id==='hi_mix2')return (5-c)*1e6+t;if(/_s$/.test(id))return (20-c)*1e6+t;if(/^all_|^sh_all$/.test(id))return (1000-c)*1e7+t;return t}
 async function fetchBoard(id){
   const r=await fetch(`${DB}/quiz/scores/${id}.json?orderBy=%22k%22&limitToFirst=100`);if(!r.ok)throw 0;
   const o=await r.json()||{},seen=new Set();
@@ -928,7 +928,7 @@ function lbRender(){
   $('lbNote').textContent='同一個暱稱只列最佳成績';
   lbGlobal()}
 function lbRow(i,e,mine){const cnt=isCount(LBID);
-  return `<div class="li${mine?' me':''}"><div class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</div><div class="tx"><b>${esc(e.n||'你')}</b><span>${cnt?(e.t/1000).toFixed(1)+' 秒':'答對 '+e.c}</span></div><div class="tm">${cnt?e.c+' 首':(e.t/1000).toFixed(1)+'s'}</div></div>`}
+  return `<div class="li${mine?' me':''}"><div class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</div><div class="tx"><b>${esc(e.n||'你')}</b><span>${cnt?(e.t/1000).toFixed(1)+' 秒':'答對 '+e.c}</span></div><div class="tm">${cnt?(LBID==='hi_mix2'?e.c+' / 5 題':e.c+' 首'):(e.t/1000).toFixed(1)+'s'}</div></div>`}
 async function lbGlobal(){
   const id=LBID;$('lbList').innerHTML='<p>讀取中…</p>';
   try{const l=await fetchBoard(id);if(id!==LBID||LBMODE!=='all')return;const me=(store.get('hq_nick')||'').toLowerCase();
