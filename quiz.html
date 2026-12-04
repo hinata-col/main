@@ -282,6 +282,8 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
 
 .opt.prac{border-style:dashed;border-color:#7ee0a8aa}.opt.prac .ic{border-color:#7ee0a888}.opt .pc{margin:0;font-size:13px;color:#7ee0a8;white-space:nowrap;flex:none}
 
+.nbg{position:fixed;top:0;bottom:0;left:50%;width:min(100vw,480px);margin-left:calc(min(100vw,480px)/-2);z-index:60;display:none;align-items:center;justify-content:center;background:rgba(2,6,24,.45);padding:24px}.nbg.on{display:flex;animation:nfade .25s ease-out}.nbox{width:100%;max-width:300px;background:#16295f;border:1px solid #8fdcff33;border-radius:20px;padding:24px 20px 16px;text-align:center;box-shadow:0 8px 28px #0006}.nbox p{font-size:16px;font-weight:500;line-height:1.9;margin:0 0 16px;color:#e4ecff;letter-spacing:.03em}.nbox .gbtn{width:100%;margin:0;padding:10px 0;font-size:14px;background:#ffffff1a;color:#dfe8ff;box-shadow:none;border:1px solid #8fdcff44}@keyframes nfade{from{opacity:0}to{opacity:1}}
+
 .cover{overflow:hidden;width:96px}
 </style>
 </head>
@@ -430,6 +432,7 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
     <button class="gbtn" style="margin:0 0 10px;width:100%" onclick="startShiho()">開始（10 題）</button>
     <button class="gbtn sec" style="margin:0;width:100%" onclick="startAll(true)">★ 全制霸挑戰 ★</button></div></div>
 </div>
+<div class="nbg" id="nickBlock"><div class="nbox"><p>店員是鐵血金丹推<br>請容我婉拒🙏</p><button class="gbtn" onclick="$('nickBlock').classList.remove('on')">關閉</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
 document.querySelectorAll('img[data-c]').forEach(i=>{i.src=document.querySelector('img[data-o="'+i.dataset.c+'"]').src});
@@ -514,7 +517,7 @@ function poolFor(level,shiho){
 function makeQuestion(song,all,level,rng){
   const cand=shuffle(all.filter(s=>s.t!==song.t),rng);let order=cand;
   if(level==='mid'){order=cand.filter(s=>s.era===song.era&&s.s!==song.s).concat(cand)}
-  else if(level==='practice'){order=cand.filter(s=>s.s===song.s).concat(cand)}
+  else if(level==='practice'){order=cand.filter(s=>(G&&G.albums||[song.s]).includes(s.s)).concat(cand)}
   else if(level==='hard'){const near=cand.filter(s=>s.era===song.era&&s.s!==song.s);order=near.filter(s=>s.ti===song.ti).concat(near,cand)}
   const used=new Set([song.t]),pick=[];
   for(const s of order){if(pick.length>=3)break;if(used.has(s.t))continue;used.add(s.t);pick.push(s)}
@@ -528,14 +531,15 @@ function startShiho(){const level=$('shSeg').querySelector('.on').dataset.l;begi
 function startKind(kind){begin({kind,level:'mid',shiho:false,label:kind==='2s'?'日會玩法・2 秒猜歌':'日會玩法・3 倍速'})}
 /* ---------- practice: pick one album, only its songs; untimed, unscored ---------- */
 let PR=[];
-function buildPractice(){const m=new Map();livePool().sort(byId).forEach(s=>{if(!m.has(s.s))m.set(s.s,{s:s.s,art:s.art||'',era:s.era,ts:new Set()});const c=m.get(s.s);if(!c.art&&s.art)c.art=s.art;c.ts.add(s.t);if(s.ti==='Y'&&!c.lead)c.lead=s.t;if(s.at&&!c.at)c.at=s.at});
-  PR=[...m.values()].filter(c=>c.ts.size>=3).map((c,i)=>[c,i]).sort((x,y)=>(x[0].era==='hinata'?0:1)-(y[0].era==='hinata'?0:1)||x[1]-y[1]).map(x=>x[0]);
+function buildPractice(){const m=new Map();livePool().sort(byId).forEach(s=>{const key=/^欅坂46 /.test(s.s)?'欅坂46 收錄曲':s.s;if(!m.has(key))m.set(key,{s:key,art:s.art||'',era:s.era,ts:new Set(),keys:new Set()});const c=m.get(key);c.keys.add(s.s);if(!c.art&&s.art)c.art=s.art;c.ts.add(s.t);if(s.ti==='Y'&&!c.lead)c.lead=s.t;if(s.at&&!c.at)c.at=s.at});
+  const rk=c=>c.era==='hinata'?0:c.s==='欅坂46 收錄曲'?2:1;
+  PR=[...m.values()].filter(c=>c.ts.size>=3).map((c,i)=>[c,i]).sort((x,y)=>rk(x[0])-rk(y[0])||x[1]-y[1]).map(x=>x[0]);
   const ALB={'1st Album':'ひなたざか','2nd Album':'脈打つ感情','けやき坂46 1st Album':'走り出す瞬間'};
-  const sub=c=>{const sg=/Single$/.test(c.s),n=c.at||(sg?c.lead:ALB[c.s]);return n?(sg?'「'+n+'」':'『'+n+'』'):''};
+  const sub=c=>{if(c.s==='欅坂46 收錄曲')return '欅坂46 名義的歌曲';const sg=/Single$/.test(c.s),n=c.at||(sg?c.lead:ALB[c.s]);return n?(sg?'「'+n+'」':'『'+n+'』'):''};
   let last=null;
   $('prList').innerHTML=PR.map((c,i)=>{const g=c.era==='hinata'?'日向坂46':'けやき坂46・欅坂46',h=g!==last?`<div class="sub" style="text-align:left;margin:${last?'12px':'4px'} 2px 8px;color:#8fdcff">${g}</div>`:'';last=g;
     return h+`<button class="opt" onclick="startPractice(${i})"><div class="ic" style="overflow:hidden;padding:0">${c.art?`<img src="${esc(c.art)}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:'🎵'}</div><div style="flex:1;min-width:0"><b>${esc(c.s)}</b>${sub(c)?`<span>${esc(sub(c))}</span>`:''}</div><span class="pc">${c.ts.size} 首</span></button>`}).join('')}
-function startPractice(i){const c=PR[i];if(!c)return;begin({kind:'practice',level:'practice',shiho:false,album:c.s,label:'練習・'+c.s})}
+function startPractice(i){const c=PR[i];if(!c)return;begin({kind:'practice',level:'practice',shiho:false,album:c.s,albums:[...c.keys],label:'練習・'+c.s})}
 function pracReplay(){if(!G||G.kind!=='practice'||G.answered)return;try{audio.currentTime=0}catch(e){}audio.play().catch(()=>{});$('rec').style.animationPlayState='running';$('pLeft').textContent='這是哪一首？　♪'}
 /* ---------- daily challenge: same 10 questions for everyone each (Taiwan) day ---------- */
 function dayNum(off){const d=new Date(Date.now()+8*36e5-(off||0)*864e5);return d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()}
@@ -562,7 +566,7 @@ function begin(cfg){
   const all=livePool().sort(byId);
   let order,Q;
   if(cfg.kind==='all'){order=shuffle(cfg.scopePool.slice());Q=order.length}
-  else if(cfg.kind==='practice'){const seen=new Set();order=shuffle(livePool().filter(s=>s.s===cfg.album&&!seen.has(s.t)&&seen.add(s.t)).sort(byId));Q=order.length}
+  else if(cfg.kind==='practice'){const seen=new Set();order=shuffle(livePool().filter(s=>cfg.albums.includes(s.s)&&!seen.has(s.t)&&seen.add(s.t)).sort(byId));Q=order.length}
   else{const pool=poolFor(cfg.level,cfg.shiho);Q=Math.min(cfg.kind==='sudden'?QS:QN,pool.length);order=shuffle(pool.slice(),cfg.daily?mulberry32(cfg.daily):undefined)}
   if(Q<(cfg.kind==='practice'?3:5)){say('這個範圍的歌曲不夠');return}
   G=Object.assign({},cfg,{all,order,Q,i:0,timeSum:0,correct:0,log:[],q:null,t0:0,locked:true,answered:false,over:false,spare:order.slice(Q)});
@@ -867,7 +871,7 @@ function prepUpload(){
   $('upNick').value=getNick();$('upMsg').textContent='';$('upBtn').textContent='上傳';$('upBtn').disabled=false;$('upBtn').onclick=uploadScore}
 async function uploadScore(){
   const L=LAST;if(!L||L.done)return;const n=$('upNick').value.trim().slice(0,12);if(!n){say('請先填暱稱');return}
-  if(badNick(n)){say('店員是鐵血金丹推，請容我婉拒🙏');return}
+  if(badNick(n)){$('nickBlock').classList.add('on');return}
   store.set('hq_nick',n);$('upBtn').disabled=true;$('upMsg').textContent='上傳中…';
   try{const r=await fetch(`${DB}/quiz/scores/${L.board}.json`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n,c:L.c,t:L.t,k:L.k,ts:{'.sv':'timestamp'}})});if(!r.ok)throw 0;
     L.done=true;cloudSet('nick',n);
