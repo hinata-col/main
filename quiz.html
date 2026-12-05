@@ -592,7 +592,7 @@ function begin(cfg){
   else if(cfg.kind==='custom'){const seen=new Set();order=shuffle(livePool().filter(s=>cfg.ids.includes(s.id)&&!seen.has(s.t)&&seen.add(s.t)).sort(byId));Q=Math.min(QN,order.length)}
   else if(cfg.kind==='practice'){const seen=new Set();order=shuffle(livePool().filter(s=>cfg.albums.includes(s.s)&&!seen.has(s.t)&&seen.add(s.t)).sort(byId));Q=order.length}
   else{const pool=poolFor(cfg.level,cfg.shiho);Q=Math.min(cfg.kind==='sudden'?QS:QN,pool.length);order=shuffle(pool.slice(),cfg.daily?mulberry32(cfg.daily):undefined)}
-  if(Q<(cfg.kind==='practice'?3:cfg.kind==='custom'?4:5)){say('這個範圍的歌曲不夠');return}
+  if(Q<(cfg.kind==='practice'?3:5)){say('這個範圍的歌曲不夠');return}
   G=Object.assign({},cfg,{all,order,Q,i:0,timeSum:0,correct:0,log:[],q:null,t0:0,locked:true,answered:false,over:false,spare:order.slice(Q)});
   if(cfg.daily)G.rng=mulberry32(cfg.daily^0x5bd1e995);
   G.last=cfg;go('play');nextQuestion()}
@@ -741,13 +741,13 @@ function ids2hash(ids){return '#c='+ids.map(i=>/^s\d+$/.test(i)?i.slice(1):'x'+i
 function hash2ids(h){const m=/^#c=([\w.\-]+)$/.exec(h||'');if(!m)return[];const ok=new Set(livePool().map(s=>s.id));return [...new Set(m[1].split('.').map(x=>x[0]==='x'?x.slice(1):'s'+x))].filter(id=>ok.has(id)).slice(0,CUST_MAX)}
 function inviteUrl(ids){return location.origin+location.pathname+ids2hash(ids)}
 function startCustom(ids,label){begin({kind:'custom',level:'custom',shiho:false,ids,label})}
-function startFavChallenge(){const ids=favIds();if(ids.length<4){popup('至少要收藏 4 首歌<br>才能開挑戰 🎯');return}startCustom(ids,`我的最愛・${ids.length} 首`)}
+function startFavChallenge(){const ids=favIds();if(ids.length<5){popup('至少要收藏 5 首歌<br>才能開挑戰 🎯');return}startCustom(ids,`我的最愛・${ids.length} 首`)}
 function copyText(t,msg){const fb=()=>{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();try{document.execCommand('copy');say(msg)}catch(e){say('複製失敗，請手動複製')}x.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>say(msg),fb);else fb()}
-function copyInvite(){const ids=favIds();if(ids.length<4){popup('至少要收藏 4 首歌<br>才能邀請朋友 🔗');return}copyText(`我挑了 ${ids.length} 首日向坂的歌，來猜猜看吧！\n${inviteUrl(ids)}`,'已複製邀請連結')}
+function copyInvite(){const ids=favIds();if(ids.length<5){popup('至少要收藏 5 首歌<br>才能邀請朋友 🔗');return}copyText(`我挑了 ${ids.length} 首日向坂的歌，來猜猜看吧！\n${inviteUrl(ids)}`,'已複製邀請連結')}
 function copyResult(){if(!G||!G.ids)return;copyText(`我在日向坂歌曲QUIZ的自訂歌單答對 ${G.correct} / ${G.Q} 題，用時 ${fmt(G.timeSum)} 秒！你也來挑戰：\n${inviteUrl(G.ids)}`,'已複製成績與邀請連結')}
 let INV=[];
-function checkInvite(){if(!/^#c=/.test(location.hash))return;INV=hash2ids(location.hash);if(INV.length<4){popup('這個邀請連結的歌曲不夠<br>或歌曲已失效');return}
+function checkInvite(){if(!/^#c=/.test(location.hash))return;INV=hash2ids(location.hash);if(INV.length<5){popup('這個邀請連結的歌曲不夠<br>或歌曲已失效');return}
   $('invTx').textContent=`有人邀你挑戰一份自訂歌單，共 ${INV.length} 首、${Math.min(10,INV.length)} 題。答錯或超時 +10 秒，越快越好。不計入排行榜。`;openSheet('sheet-invite')}
 function startInvite(){closeSheet();startCustom(INV,`朋友的歌單・${INV.length} 首`)}
 function finishCustom(){finishPractice();const w=G.Q-G.correct;$('rBig').innerHTML=`${G.correct}<small> / ${G.Q} 題</small>`;
