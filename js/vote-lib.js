@@ -22,7 +22,9 @@ export function parseCSV(text) {
 }
 
 // 表頭寫成「中文名稱 (key)」，取最後一組半形括號裡的英文當欄位名；沒有括號就用整個表頭。
-export const headerKey = h => { h = String(h || '').trim(); const m = h.match(/\(([^()]+)\)\s*$/); return m ? m[1].trim() : (/^[A-Za-z_][\w]*$/.test(h) ? h : ''); };
+// 大小寫打錯也認得（例：is_Unit → is_unit），免得整欄標記失效
+const KEYS = Object.fromEntries('id title single era is_title is_cw is_mv is_live is_costume is_unit is_hirn is_grad gen composer lyricist artworkUrl previewUrl image_url note artworkOverride itunesId itunesStatus hidden songId ytId rtype'.split(' ').map(k => [k.toLowerCase(), k]));
+export const headerKey = h => { h = String(h || '').trim(); const m = h.match(/\(([^()]+)\)\s*$/), k = m ? m[1].trim() : (/^[A-Za-z_][\w]*$/.test(h) ? h : ''); return KEYS[k.toLowerCase()] || k; };
 
 export function rowsToObjects(rows) {
   if (!rows.length) return [];
