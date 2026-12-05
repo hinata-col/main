@@ -525,8 +525,8 @@ body:lang(ja) .asktt,html[lang=ja] .asktt{font-size:17px}
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInAnonymously, GoogleAuthProvider, signOut, linkWithPopup, signInWithCredential, deleteUser, reauthenticateWithPopup } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, get, update, increment, serverTimestamp, query, limitToFirst } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { OSHI_MEMBERS, OS_T, oshiHTML, makeOshiCard, cleanState, today, decoImgs, drawQR, preloadOshi, steadyBold } from './js/oshi.js?v=20261205a';
-import { MAX, parseSetlists, parseLiveIndex, slFontCss, slFontLoad, buildData, match, buildTabs, esc, linkify, encodeShare, decodeShare, daysLeft, fmtDeadline, ytUrl, reasonLang } from './js/vote-lib.js?v=20261205a';
+import { OSHI_MEMBERS, OS_T, oshiHTML, makeOshiCard, cleanState, today, decoImgs, drawQR, preloadOshi, steadyBold } from './js/oshi.js?v=20261205b';
+import { MAX, parseSetlists, parseLiveIndex, slFontCss, slFontLoad, buildData, match, buildTabs, esc, linkify, encodeShare, decodeShare, daysLeft, fmtDeadline, ytUrl, reasonLang } from './js/vote-lib.js?v=20261205b';
 
 // 投票專用 Firebase 專案（hinata-vote）
 const FB = { apiKey: "AIzaSyDhhCVZY7kby_i3Ktf2G2FsJce1uXbrU0o", authDomain: "hinata-vote.firebaseapp.com",
@@ -836,7 +836,7 @@ async function copyTags() {
 async function setlistShare(b) {
   const k = Math.min(Math.max(slRoute().k, 0), (setl?.length || 1) - 1), sh = setl?.[k]; if (!sh || b.disabled) return;
   const old = b.textContent; b.disabled = true; b.textContent = t('slMk');
-  try { const m = await import('./js/setlist-card.js?v=20261205a'); const blob = await m.canvasBlob(await m.makeSetlistCard({ lang, year, show: sh, items, ev: slEv }));
+  try { const m = await import('./js/setlist-card.js?v=20261205b'); const blob = await m.canvasBlob(await m.makeSetlistCard({ lang, year, show: sh, items, ev: slEv }));
     const f = new File([blob], `hinata-setlist-${slEv.code}-${k + 1}.png`, { type: 'image/png' });
     if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], text: `${t('slTx')(slEv.name)}\n${location.origin}${await slPath(slEv.code)}${slHref(slEv.code, k)}` }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -1345,7 +1345,7 @@ async function route() {
   if (h.startsWith('#s=')) sharedS(h.slice(3)); else if (h.startsWith('#r=') || h.startsWith('#v=') || h.startsWith('#w=')) shared(h); else if (h.startsWith('#results')) results(h.split('/')[1]); else if (h === '#live') liveView(); else if (h.startsWith('#setlist')) setlistView();
   else if (h === '#admin') { head(); $('#bar').innerHTML = '';
     try { if (!window.tailwind) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.tailwindcss.com'; s.onload = ok; s.onerror = no; document.head.append(s); });
-      const m = await import('./js/vote-admin.js?v=20261205a'); m.mountAdmin($('#app'), { songs: items, cats: dcats(), year, eds: E?.editions || {} }); } catch { toast(t('fail')); } }
+      const m = await import('./js/vote-admin.js?v=20261205b'); m.mountAdmin($('#app'), { songs: items, cats: dcats(), year, eds: E?.editions || {} }); } catch { toast(t('fail')); } }
   else { render(); guideAuto(); }
 }
 (async () => {
@@ -1372,7 +1372,7 @@ async function route() {
       shareCode = v?.share || ''; pubOk = false; pubIds = [];
       if (shareCode) { try { const sh = (await get(ref(db, `shares/${year}/${shareCode}`))).val(); if (sh) { pubOk = true; if (sh.reasons) { why = Object.fromEntries(Object.entries(sh.reasons).map(([cc, o]) => [cc, { ...o }])); pubIds = [...new Set(Object.values(sh.reasons).flatMap(o => Object.keys(o)))]; } } } catch {} }
       if (v) { hasVoted = true; carry = null; let drop = 0; // 已不是該獎項候選的歌（試算表分類更正）不帶進畫面，並提醒本人補選
-        sel = Object.fromEntries(Object.entries(v.choices || {}).map(([k, a]) => { const c = cats.find(x => x.id === k), all = Object.values(a), keep = all.filter(i => items[i] && (!c || match(c, items[i]))); drop += all.length - keep.length; return [k, keep]; }));
+        sel = Object.fromEntries(Object.entries(v.choices || {}).map(([k, a]) => { const c = cats.find(x => x.id === k), all = Object.values(a), none = c && !Object.values(items).some(x => match(c, x)), keep = none ? all : all.filter(i => items[i] && (!c || match(c, items[i]))); /* 這個獎項一首候選都沒有＝試算表出問題（例：欄位標題打錯），不動任何人的選擇 */ drop += all.length - keep.length; return [k, keep]; }));
         if (drop) setTimeout(() => toast(t('selFixed')(drop), 7000), 800); } else { hasVoted = false; findCarry(u); }
       if (!location.hash || location.hash === '#') render(); else head(); });
     if (!location.hash || location.hash === '#') render(); else head();

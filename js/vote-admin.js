@@ -2,7 +2,7 @@
 import { getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, get, set, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { match } from './vote-lib.js?v=20261205a';
+import { match } from './vote-lib.js?v=20261205b';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const B = 'min-h-[44px] rounded-xl px-4 font-bold text-sm ';
 let chart;
@@ -24,7 +24,9 @@ function tallyOf(votes, cats, songs, year) {
   const mk = () => Object.fromEntries(cats.map(c => [c.id, {}]));
   const all = mk(), goog = mk(), dropped = {}; let total = 0, totalG = 0;
   // 只算「現在仍是該獎項候選」的票：試算表改過分類（例：某首歌原本誤標成 Unit 曲）後，投在錯誤獎項的票不列入
-  const cm = Object.fromEntries(cats.map(c => [c.id, c])), ok = (c, id) => { const s = songs[id]; if (!s) return false; try { return match(cm[c], s); } catch { return true; } };
+  const cm = Object.fromEntries(cats.map(c => [c.id, c])), empty = new Set(cats.filter(c => { try { return !Object.values(songs).some(s => match(c, s)); } catch { return false; } }).map(c => c.id));
+  // 獎項一首候選都沒有＝試算表出問題，這個獎項的票全部照算，不排除
+  const ok = (c, id) => { if (empty.has(c)) return true; const s = songs[id]; if (!s) return false; try { return match(cm[c], s); } catch { return true; } };
   Object.values(votes).forEach(v => { total++; const g = v.via === 'google'; if (g) totalG++;
     Object.entries(v.choices || {}).forEach(([c, a]) => Object.values(a).forEach(id => { if (!all[c]) return; if (!ok(c, id)) { const k = c + '|' + id; dropped[k] = (dropped[k] || 0) + 1; return; } all[c][id] = (all[c][id] || 0) + 1; if (g) goog[c][id] = (goog[c][id] || 0) + 1; })); });
   const titles = {}; cats.forEach(c => Object.keys(all[c.id] || {}).forEach(id => { titles[id] = songs[id]?.title || id; }));
@@ -168,7 +170,7 @@ async function livePanel(root, { db, cats, songs, year, all, refresh }) {
     lbs.forEach(([k, b]) => { paint(b, k === lg); lrow.append(b); });
     const have = cats.filter(c => (cur.cats[c.id] || []).length);
     let busy = false;
-    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261205a'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
+    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261205b'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
       if (save) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hinata-live-r${cur.round || 1}-${lg}-${only === '_all' ? 'overview' : only}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } return blob; };
     const run = async (only, label) => { if (busy) return; busy = true; msg.textContent = `製作中：${label}…`; try { await make(only); msg.textContent = `已下載：${label}`; } catch (e) { console.error(e); msg.textContent = '製作失敗，請再按一次'; } busy = false; };
     const render = () => { grid.replaceChildren();
