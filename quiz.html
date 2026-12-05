@@ -454,7 +454,7 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
     <button class="gbtn" style="margin:0 0 10px;width:100%" onclick="startShiho()">開始（10 題）</button>
     <button class="gbtn sec" style="margin:0;width:100%" onclick="startAll(true)">★ 全制霸挑戰 ★</button></div></div>
 </div>
-<div class="nbg" id="nickBlock"><div class="nbox"><p>店員是鐵血金丹推<br>請容我婉拒🙏</p><button class="gbtn" onclick="$('nickBlock').classList.remove('on')">關閉</button></div></div>
+<div class="nbg" id="nickBlock"><div class="nbox"><p id="nbTx">店員是鐵血金丹推<br>請容我婉拒🙏</p><button class="gbtn" onclick="$('nickBlock').classList.remove('on')">關閉</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
 document.querySelectorAll('img[data-c]').forEach(i=>{i.src=document.querySelector('img[data-o="'+i.dataset.c+'"]').src});
@@ -735,18 +735,19 @@ function title(){const t=G.timeSum,c=G.correct;
   if(t<=20000)return '神級おひさま　日向坂博士';if(t<=35000)return '資深おひさま';if(t<=60000)return '認真應援中';return '再聽幾遍就會了！'}
 /* ---------- custom challenge: play favourites, invite friends by link (no server, no scores) ---------- */
 const CUST_MAX=30;
+function popup(t){$('nbTx').innerHTML=t;$('nickBlock').classList.add('on')}
 function favIds(){const ok=new Set(livePool().map(s=>s.id));return favs().filter(id=>ok.has(id)).slice(-CUST_MAX)}
 function ids2hash(ids){return '#c='+ids.map(i=>/^s\d+$/.test(i)?i.slice(1):'x'+i).join('.')}
 function hash2ids(h){const m=/^#c=([\w.\-]+)$/.exec(h||'');if(!m)return[];const ok=new Set(livePool().map(s=>s.id));return [...new Set(m[1].split('.').map(x=>x[0]==='x'?x.slice(1):'s'+x))].filter(id=>ok.has(id)).slice(0,CUST_MAX)}
 function inviteUrl(ids){return location.origin+location.pathname+ids2hash(ids)}
 function startCustom(ids,label){begin({kind:'custom',level:'custom',shiho:false,ids,label})}
-function startFavChallenge(){const ids=favIds();if(ids.length<4){say('至少收藏 4 首才能開挑戰');return}startCustom(ids,`我的最愛・${ids.length} 首`)}
+function startFavChallenge(){const ids=favIds();if(ids.length<4){popup('至少要收藏 4 首歌<br>才能開挑戰 🎯');return}startCustom(ids,`我的最愛・${ids.length} 首`)}
 function copyText(t,msg){const fb=()=>{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();try{document.execCommand('copy');say(msg)}catch(e){say('複製失敗，請手動複製')}x.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>say(msg),fb);else fb()}
-function copyInvite(){const ids=favIds();if(ids.length<4){say('至少收藏 4 首才能邀請朋友');return}copyText(`我挑了 ${ids.length} 首日向坂的歌，來猜猜看吧！\n${inviteUrl(ids)}`,'已複製邀請連結')}
+function copyInvite(){const ids=favIds();if(ids.length<4){popup('至少要收藏 4 首歌<br>才能邀請朋友 🔗');return}copyText(`我挑了 ${ids.length} 首日向坂的歌，來猜猜看吧！\n${inviteUrl(ids)}`,'已複製邀請連結')}
 function copyResult(){if(!G||!G.ids)return;copyText(`我在日向坂歌曲QUIZ的自訂歌單答對 ${G.correct} / ${G.Q} 題，用時 ${fmt(G.timeSum)} 秒！你也來挑戰：\n${inviteUrl(G.ids)}`,'已複製成績與邀請連結')}
 let INV=[];
-function checkInvite(){if(!/^#c=/.test(location.hash))return;INV=hash2ids(location.hash);if(INV.length<4){say('這個邀請連結的歌曲不夠，或歌曲已失效');return}
+function checkInvite(){if(!/^#c=/.test(location.hash))return;INV=hash2ids(location.hash);if(INV.length<4){popup('這個邀請連結的歌曲不夠<br>或歌曲已失效');return}
   $('invTx').textContent=`有人邀你挑戰一份自訂歌單，共 ${INV.length} 首、${Math.min(10,INV.length)} 題。答錯或超時 +10 秒，越快越好。不計入排行榜。`;openSheet('sheet-invite')}
 function startInvite(){closeSheet();startCustom(INV,`朋友的歌單・${INV.length} 首`)}
 function finishCustom(){finishPractice();const w=G.Q-G.correct;$('rBig').innerHTML=`${G.correct}<small> / ${G.Q} 題</small>`;
@@ -942,7 +943,7 @@ function prepUpload(){
   $('upNick').value=getNick();$('upMsg').textContent='';$('upBtn').textContent='上傳';$('upBtn').disabled=false;$('upBtn').onclick=uploadScore}
 async function uploadScore(){
   const L=LAST;if(!L||L.done)return;const n=$('upNick').value.trim().slice(0,12);if(!n){say('請先填暱稱');return}
-  if(badNick(n)){$('nickBlock').classList.add('on');return}
+  if(badNick(n)){popup('店員是鐵血金丹推<br>請容我婉拒🙏');return}
   store.set('hq_nick',n);$('upBtn').disabled=true;$('upMsg').textContent='上傳中…';
   try{const r=await fetch(`${DB}/quiz/scores/${L.board}.json`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n,c:L.c,t:L.t,k:L.k,ts:{'.sv':'timestamp'}})});if(!r.ok)throw 0;
     L.done=true;cloudSet('nick',n);
