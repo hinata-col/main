@@ -440,7 +440,7 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
   <div class="sheetbg" id="sheet-all" onclick="if(event.target===this)closeSheet()"><div class="sheet">
     <h3>全制霸</h3><div class="sub">一題一題答，看你能連續答對幾首</div>
     <div class="seg" id="allSeg"><button class="on" data-s="hinata" onclick="seg(this)">日向坂</button><button data-s="all" onclick="seg(this)">含平假欅</button></div>
-    <div class="seg" id="allRv"><button class="on" data-v="0" onclick="seg(this);rvTx()">嚴格</button><button data-v="1" onclick="seg(this);rvTx()">復活賽</button></div>
+    <div class="seg" id="allRv"><button class="on" data-v="0" onclick="seg(this);rvTx()">經典</button><button data-v="1" onclick="seg(this);rvTx()">復活賽</button></div>
     <div class="warn" id="rvTx" style="background:#12285a;border-color:#8fdcff44;color:#cfe0ff;line-height:1.7"></div>
     <div class="warn">⚠ 每首試聽音檔約 1 MB，全部聽完約 140–170 MB，使用行動網路請留意流量，建議連上 Wi-Fi。</div>
     <button class="gbtn" style="margin:0 0 4px;width:100%" onclick="startAll(false)">開始挑戰</button></div></div>
@@ -527,7 +527,7 @@ function openSheet(id,kind){closeSheet();if(id==='sheet-all')rvTx();if(kind)$('s
     $('allSeg').children[0].textContent=`日向坂 ${n} 首`;$('allSeg').children[1].textContent=`含平假欅 ${p.length} 首`}
   $(id).classList.add('on')}
 function closeSheet(){$$('.sheetbg').forEach(x=>x.classList.remove('on'))}
-function rvTx(){const rv=$('allRv').querySelector('.on').dataset.v==='1';$('rvTx').innerHTML=rv?'<b>復活賽</b>：每連續答對 30 首，得到 1 次復活（最多存 2 次）。答錯時自動用掉 1 次復活，那首不算分，繼續下一首；沒有復活就結束。成績進「復活」專用排行榜，不計入徽章。':'<b>嚴格</b>：錯一題就結束，沒有任何補救。成績進原本的全制霸排行榜，全部答對可拿徽章。'}
+function rvTx(){const rv=$('allRv').querySelector('.on').dataset.v==='1';$('rvTx').innerHTML=rv?'<b>復活賽</b>：每連續答對 30 首，得到 1 次復活（最多存 2 次）。答錯時自動用掉 1 次復活，那首不算分，繼續下一首；沒有復活就結束。':'<b>經典</b>：錯一題就結束，沒有任何補救。'}
 function seg(b){[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b))}
 function goHome(){stopAll();G=null;go('home')}
 let qPause=null;
@@ -646,11 +646,13 @@ function playClip(song){
 function tick(){cancelAnimationFrame(rafId);if(G&&G.kind==='practice')return;
   const loop=()=>{if(!G||G.answered||!G.t0)return;const e=performance.now()-G.t0;setRing('ringFg',1-e/Q_MS);hud(e);
     if(e>=Q_MS){answer(-1);return}rafId=requestAnimationFrame(loop)};rafId=requestAnimationFrame(loop)}
+const HARD_N=15;
+function isHard(id){const l=Object.keys(STATS).filter(k=>STATS[k]&&STATS[k].n>=10).sort((x,y)=>STATS[x].c/STATS[x].n-STATS[y].c/STATS[y].n).slice(0,HARD_N);return l.includes(id)}
 function notable(song,ok,e,kind){
   if(kind!=='normal'&&kind!=='sudden'&&kind!=='all')return '';
   const s=STATS[song.id];if(!s||!(s.n>=5))return '';
   const rate=s.c/s.n;
-  if(rate<0.3)return ok?`🎯 超難問！全站只有 ${Math.round(rate*100)}% 的人答對這首，你答對了`:`🎯 超難問：全站答對率只有 ${Math.round(rate*100)}%，答錯很正常`;
+  if(ok&&isHard(song.id))return `🎯 超難問！這是全站答對率最低的 ${HARD_N} 首之一，你答對了`;
   return ''}
 /* ---------- personal stats (local; cloud copy when logged in) ---------- */
 function statGet(){let s={};try{s=JSON.parse(store.get('hq_stats')||'{}')}catch(e){}if(!s||typeof s!=='object')s={};s.g=+s.g||0;s.r=s.r&&typeof s.r==='object'?s.r:{};return s}
@@ -677,7 +679,7 @@ function answer(k){
   if(ok){G.correct++;G.timeSum+=e}else if(G.kind==='practice'){}else if(G.kind==='normal'||G.kind==='2s'||G.kind==='fast'||G.kind==='custom'){G.timeSum+=PEN}else if(G.kind==='all'&&G.revive&&G.tok>0){G.tok--;G.rv++;revived=true}else{G.over=true}
   let bonus=false;if(ok&&G.kind==='all'&&G.revive&&G.correct%30===0&&G.tok<2){G.tok++;bonus=true}
   const note=notable(q.song,ok,e,G.kind);
-  G.log.push({song:q.song,ok,e,pick:pw.length?pw[0]:(k>=0?q.opts[k].t:null),rate:(STATS[q.song.id]&&STATS[q.song.id].n>=5)?STATS[q.song.id].c/STATS[q.song.id].n:null});
+  G.log.push({song:q.song,ok,e,pick:pw.length?pw[0]:(k>=0?q.opts[k].t:null),hard:isHard(q.song.id)});
   if(!G.daily&&(G.kind==='normal'||G.kind==='sudden'||G.kind==='all')){postStat(q.song.id,ok,e);if(ok)histCheck(q.song.id,e)}
   if(G.kind!=='practice'&&G.kind!=='custom')statQ(q.song,ok);
   if(G.over&&G.kind==='all')saveScore();
@@ -832,12 +834,14 @@ const BADGES=[
  {id:'sudden',ic:'💥',n:'零失誤通關',d:'零失誤挑戰 20 題全對'},
  {id:'all_h',ic:'👑',n:'日向坂全制霸',d:'全制霸（日向坂）全部答對'},
  {id:'all_a',ic:'🏆',n:'全曲制霸',d:'全制霸（含平假欅）全部答對'},
+ {id:'rv_h',ic:'🌅',n:'復活賽・日向坂通關',d:'復活賽（日向坂）通關'},
+ {id:'rv_a',ic:'🌠',n:'復活賽・全曲通關',d:'復活賽（含平假欅）通關'},
  {id:'hi2s',ic:'⏱',n:'2 秒耳',d:'2 秒猜歌 10 題全對'},
  {id:'hi3x',ic:'⏩',n:'三倍速耳',d:'3 倍速 10 題全對'},
  {id:'himix',ic:'🎚',n:'混搭達人',d:'三首混搭 5 題全對'},
  {id:'shiho',ic:'🧸',n:'店員激賞',d:'加藤史帆曲庫高級 10 題全對'},
  {id:'shiho_all',ic:'💙',n:'かとし軍団',d:'加藤史帆曲庫全制霸'},
- {id:'hunter',ic:'🎯',n:'超難問獵人',d:'答對一首全站答對率低於 30% 的歌'},
+ {id:'hunter',ic:'🎯',n:'超難問獵人',d:'答對全站答對率最低的 15 首歌之一'},
  {id:'collector',ic:'💗',n:'收藏家',d:'我的最愛累積 10 首'},
  {id:'daily7',ic:'🗓️',n:'連續 7 天',d:'每日挑戰連續玩 7 天'}];
 function badgeStore(){let s={};try{s=JSON.parse(store.get('hq_badges')||'{}')}catch(e){}let ch=false;Object.keys(s).forEach(k=>{if(typeof s[k]!=='number'){s[k]=Date.now();ch=true}});if(ch)store.set('hq_badges',JSON.stringify(s));return s}
@@ -850,7 +854,8 @@ function checkBadges(){const got=[];award('first',got);const full=G.correct>=G.Q
     if(G.kind==='sudden')award('sudden',got);
     if(G.kind==='all'&&!G.revive){if(G.shiho)award('shiho_all',got);else award(G.scope==='hinata'?'all_h':'all_a',got)}
     if(G.kind==='2s')award('hi2s',got);if(G.kind==='fast')award('hi3x',got);if(G.kind==='mix')award('himix',got)}
-  if(G.log.some(l=>l.ok&&l.rate!=null&&l.rate<.3))award('hunter',got);
+  if(G.kind==='all'&&G.revive&&!G.over)award(G.scope==='hinata'?'rv_h':'rv_a',got);
+  if(G.log.some(l=>l.ok&&l.hard))award('hunter',got);
   if(G.daily&&dStreak().n>=7)award('daily7',got);
   if(favs().length>=10)award('collector',got);
   return got}
