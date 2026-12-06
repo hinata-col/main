@@ -671,9 +671,9 @@ function openStats(){const s=statGet(),ks=Object.keys(s.r),q=ks.reduce((t,k)=>t+
   const top=rows.filter(r=>r.p>=ST_GOOD).sort((x,y)=>y.p-x.p||y.n-x.n).slice(0,3),weak=rows.filter(r=>r.p<ST_OK).sort((x,y)=>x.p-y.p).slice(0,3);
   const row=(r,w)=>`<div class="sr2">${r.c.art?`<img src="${esc(r.c.art)}" alt="" onerror="this.remove()">`:'<i>🎵</i>'}<div><b>${esc(r.c.s)}</b>${r.c.sub?`<span>${esc(r.c.sub)}</span>`:''}</div>${w?`<button onclick="closeSheet();startPractice(${r.i})">練習 ›</button>`:''}</div>`;
   $('stBody').innerHTML=`<div class="sn"><div><b>${s.g}</b><span>玩過幾局</span></div><div><b>${q?Math.round(ok/q*100)+'%':'—'}</b><span>答對率</span></div><div><b>${q}</b><span>答過幾題</span></div></div>`+
-   (!rows.length?`<div class="sub" style="margin:14px 0">再多玩幾局，就能看到你拿手和可以多練的專輯（每張要答過 ${ST_MIN} 題以上）。</div>`:
+   (!rows.length?`<div class="sub" style="margin:14px 0">再多玩幾局，就能看到你拿手和可以多練的專輯。</div>`:
     (top.length?`<div class="sh g">💪 拿手的</div>${top.map(r=>row(r)).join('')}`:'')+`<div class="sh wk">🔰 可以多練的</div>`+(weak.length?weak.map(r=>row(r,1)).join(''):`<div class="sub" style="margin:4px 0 8px;text-align:left">目前沒有需要多練的 🎉</div>`))+
-   `<div class="sub" style="font-size:11px;margin:10px 0 0;line-height:1.7">每張看最近 ${ST_W} 題，答對率低於 6 成就會出現在「可以多練的」<br>答過 ${ST_MIN} 題以上才列入　·　練習模式、自訂挑戰不計入${ME?'':'<br>沒登入時只存在這支手機上'}</div>`;
+   (ME?'':`<div class="sub" style="font-size:11px;margin:10px 0 0">沒登入時，戰績只存在這支手機上</div>`);
   openSheet('sheet-stats')}
 function answer(k){
   if(G&&G.kind==='practice'&&!G.answered&&!G.locked&&k>=0&&G.q.opts[k]!==G.q.song){(G.pw=G.pw||[]).push(G.q.opts[k].t);const bt=$$('#choices .q')[k];if(bt){bt.disabled=true;bt.style.cssText='background:#4a1f33;border-color:#ff6f9d88;opacity:.55'}say('不是這首，再選一次');return}
