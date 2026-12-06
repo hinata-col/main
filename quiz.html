@@ -300,6 +300,8 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
 .sr{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.sr span{flex:0 0 118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr i{flex:1;height:8px;border-radius:5px;background:#ffffff1f;overflow:hidden}.sr b{display:block;height:100%;background:linear-gradient(90deg,#4fb6ff,#8fdcff)}.sr b.w{background:linear-gradient(90deg,#ff7a95,#ffb0c0)}.sr em{flex:0 0 34px;font-style:normal;font-weight:700;text-align:right}
 .badge svg{width:16px;height:16px;vertical-align:-3px}.bi svg{display:block;margin:0 auto}
 .nbox .gbtn.hot{background:linear-gradient(180deg,#ffd35c,#f2a81d);color:#2b1500;border:0;box-shadow:0 3px 0 #9a5f00}
+.sr i{position:relative}.sr i u{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#fff;border-radius:1px;box-shadow:0 0 3px #000a}.srs{font-size:10.5px;color:#9fb0e6;margin:-3px 0 7px 126px}
+.sr2{display:flex;align-items:center;gap:10px;margin:6px 0;padding:6px;border-radius:12px;background:#ffffff0d}.sr2 img,.sr2>i{flex:0 0 40px;width:40px;height:40px;border-radius:7px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-style:normal;background:#ffffff14}.sr2>div{flex:1;min-width:0}.sr2 b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr2 span{display:block;font-size:11px;color:#9fb0e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr2 button{flex:0 0 auto;border:1px solid #ffb0c066;background:#ff7a9522;color:#ffd0da;border-radius:10px;padding:7px 10px;font:700 12px inherit;font-family:inherit}
 
 .cover{overflow:hidden;width:96px}
 </style>
@@ -571,6 +573,7 @@ function buildPractice(){const m=new Map();livePool().sort(byId).forEach(s=>{con
   PR=[...m.values()].filter(c=>c.ts.size>=3).map((c,i)=>[c,i]).sort((x,y)=>rk(x[0])-rk(y[0])||x[1]-y[1]).map(x=>x[0]);
   const ALB={'1st Album':'ひなたざか','2nd Album':'脈打つ感情','けやき坂46 1st Album':'走り出す瞬間'};
   const sub=c=>{if(c.s==='欅坂46 收錄曲')return '欅坂46 名義的歌曲';const sg=/Single$/.test(c.s),n=c.at||(sg?c.lead:ALB[c.s]);return n?(sg?'「'+n+'」':'『'+n+'』'):''};
+  PR.forEach(c=>c.sub=sub(c));
   let last=null;
   $('prList').innerHTML=PR.map((c,i)=>{const g=c.era==='hinata'?'日向坂46':'けやき坂46・欅坂46',h=g!==last?`<div class="sub" style="text-align:left;margin:${last?'12px':'4px'} 2px 8px;color:#8fdcff">${g}</div>`:'';last=g;
     return h+`<button class="opt" onclick="startPractice(${i})"><div class="ic" style="overflow:hidden;padding:0">${c.art?`<img src="${esc(c.art)}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:'🎵'}</div><div style="flex:1;min-width:0"><b>${esc(c.s)}</b>${sub(c)?`<span>${esc(sub(c))}</span>`:''}</div><span class="pc">${c.ts.size} 首</span></button>`}).join('')}
@@ -655,20 +658,22 @@ function notable(song,ok,e,kind){
   if(ok&&isHard(song.id))return `🎯 超難問！這是全站答對率最低的 ${HARD_N} 首之一，你答對了`;
   return ''}
 /* ---------- personal stats (local; cloud copy when logged in) ---------- */
-function statGet(){let s={};try{s=JSON.parse(store.get('hq_stats')||'{}')}catch(e){}if(!s||typeof s!=='object')s={};s.g=+s.g||0;s.r=s.r&&typeof s.r==='object'?s.r:{};return s}
-function statQ(song,ok){if(!song||!song.s)return;const s=statGet(),r=s.r[song.s]||(s.r[song.s]=[0,0]);r[0]++;if(ok)r[1]++;store.set('hq_stats',JSON.stringify(s))}
+const ST_W=30,ST_MIN=10,ST_OK=0.6,ST_GOOD=0.8;
+function seedBits(n,c){const k=Math.min(n,ST_W);let o='',acc=0;for(let i=0;i<k;i++){acc+=c/n;if(acc>=1-1e-9){o+='1';acc-=1}else o+='0'}return o}
+function statGet(){let s={};try{s=JSON.parse(store.get('hq_stats')||'{}')}catch(e){}if(!s||typeof s!=='object')s={};s.g=+s.g||0;s.r=s.r&&typeof s.r==='object'?s.r:{};s.w=s.w&&typeof s.w==='object'?s.w:{};
+  Object.keys(s.r).forEach(k=>{if(typeof s.w[k]!=='string'&&s.r[k][0]>0)s.w[k]=seedBits(s.r[k][0],s.r[k][1])});return s}
+function statQ(song,ok){if(!song||!song.s)return;const s=statGet(),r=s.r[song.s]||(s.r[song.s]=[0,0]);r[0]++;if(ok)r[1]++;s.w[song.s]=((s.w[song.s]||'')+(ok?'1':'0')).slice(-ST_W);store.set('hq_stats',JSON.stringify(s))}
 function statGameDone(){const s=statGet();s.g++;const j=JSON.stringify(s);store.set('hq_stats',j);cloudSet('stats',j)}
-function statMerge(a,b){const o={g:Math.max(+a.g||0,+b.g||0),r:{}};new Set([...Object.keys(a.r||{}),...Object.keys(b.r||{})]).forEach(k=>{const x=(a.r||{})[k],y=(b.r||{})[k];o.r[k]=x&&y?(y[0]>x[0]?y:x):(x||y)});return o}
+function statMerge(a,b){const o={g:Math.max(+a.g||0,+b.g||0),r:{},w:{}};new Set([...Object.keys(a.r||{}),...Object.keys(b.r||{})]).forEach(k=>{const x=(a.r||{})[k],y=(b.r||{})[k],useB=x&&y?y[0]>x[0]:!x;o.r[k]=useB?y:x;const w=useB?(b.w||{})[k]:(a.w||{})[k];if(typeof w==='string')o.w[k]=w});return o}
 function openStats(){const s=statGet(),ks=Object.keys(s.r),q=ks.reduce((t,k)=>t+s.r[k][0],0),ok=ks.reduce((t,k)=>t+s.r[k][1],0);
-  const rows=ks.filter(k=>s.r[k][0]>=5).map(k=>({k,n:s.r[k][0],p:s.r[k][1]/s.r[k][0]})).sort((x,y)=>y.p-x.p||y.n-x.n);
-  const top=rows.slice(0,3),weak=rows.slice(top.length).slice(-2).reverse().sort((x,y)=>x.p-y.p);
-  const row=(r,w)=>`<div class="sr"><span>${esc(r.k)}</span><i><b${w?' class="w"':''} style="width:${Math.round(r.p*100)}%"></b></i><em>${Math.round(r.p*100)}%</em></div>`;
-  buildPractice();const wk=weak[0]||null,pi=wk?PR.findIndex(c=>c.keys.has(wk.k)):-1;
+  buildPractice();
+  const rows=PR.map((c,i)=>{const w=[...c.keys].map(k=>s.w[k]||'').join(''),n=w.length,p=n?[...w].filter(x=>x==='1').length/n:0;return{i,c,n,p}}).filter(r=>r.n>=ST_MIN);
+  const top=rows.filter(r=>r.p>=ST_GOOD).sort((x,y)=>y.p-x.p||y.n-x.n).slice(0,3),weak=rows.filter(r=>r.p<ST_OK).sort((x,y)=>x.p-y.p).slice(0,3);
+  const row=(r,w)=>`<div class="sr2">${r.c.art?`<img src="${esc(r.c.art)}" alt="" onerror="this.remove()">`:'<i>🎵</i>'}<div><b>${esc(r.c.s)}</b>${r.c.sub?`<span>${esc(r.c.sub)}</span>`:''}</div>${w?`<button onclick="closeSheet();startPractice(${r.i})">練習 ›</button>`:''}</div>`;
   $('stBody').innerHTML=`<div class="sn"><div><b>${s.g}</b><span>玩過幾局</span></div><div><b>${q?Math.round(ok/q*100)+'%':'—'}</b><span>答對率</span></div><div><b>${q}</b><span>答過幾題</span></div></div>`+
-   (rows.length<2?`<div class="sub" style="margin:14px 0">再多玩幾局就看得到最強和最弱的範圍了（每個範圍要答過 5 題以上）。</div>`:
-    `<div class="sh g">💪 最強的範圍</div>${top.map(r=>row(r)).join('')}`+(weak.length?`<div class="sh wk">😵 最弱的範圍</div>${weak.map(r=>row(r,1)).join('')}`:'')+
-    (pi>=0?`<button class="gbtn" style="margin:12px 0 6px;width:100%" onclick="closeSheet();startPractice(${pi})">🔰 去練習「${esc(PR[pi].s)}」</button>`:''))+
-   `<div class="sub" style="font-size:11px;margin:${rows.length<2?0:6}px 0 0">每個範圍答過 5 題以上才會列入　·　練習模式不計入戰績${ME?'':'<br>沒登入時只存在這支手機上'}</div>`;
+   (!rows.length?`<div class="sub" style="margin:14px 0">再多玩幾局，就能看到你拿手和可以多練的專輯（每張要答過 ${ST_MIN} 題以上）。</div>`:
+    (top.length?`<div class="sh g">💪 拿手的</div>${top.map(r=>row(r)).join('')}`:'')+`<div class="sh wk">🔰 可以多練的</div>`+(weak.length?weak.map(r=>row(r,1)).join(''):`<div class="sub" style="margin:4px 0 8px;text-align:left">目前沒有需要多練的 🎉</div>`))+
+   `<div class="sub" style="font-size:11px;margin:10px 0 0;line-height:1.7">每張看最近 ${ST_W} 題，答對率低於 6 成就會出現在「可以多練的」<br>答過 ${ST_MIN} 題以上才列入　·　練習模式、自訂挑戰不計入${ME?'':'<br>沒登入時只存在這支手機上'}</div>`;
   openSheet('sheet-stats')}
 function answer(k){
   if(G&&G.kind==='practice'&&!G.answered&&!G.locked&&k>=0&&G.q.opts[k]!==G.q.song){(G.pw=G.pw||[]).push(G.q.opts[k].t);const bt=$$('#choices .q')[k];if(bt){bt.disabled=true;bt.style.cssText='background:#4a1f33;border-color:#ff6f9d88;opacity:.55'}say('不是這首，再選一次');return}
