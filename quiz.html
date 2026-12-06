@@ -299,6 +299,7 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
 .sh{font-weight:800;font-size:13px;margin:12px 0 6px}.sh.g{color:#8fdcff;margin-top:4px}.sh.wk{color:#ff9db0}
 .sr{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.sr span{flex:0 0 118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr i{flex:1;height:8px;border-radius:5px;background:#ffffff1f;overflow:hidden}.sr b{display:block;height:100%;background:linear-gradient(90deg,#4fb6ff,#8fdcff)}.sr b.w{background:linear-gradient(90deg,#ff7a95,#ffb0c0)}.sr em{flex:0 0 34px;font-style:normal;font-weight:700;text-align:right}
 .badge svg{width:16px;height:16px;vertical-align:-3px}.bi svg{display:block;margin:0 auto}
+.nbox .gbtn.hot{background:linear-gradient(180deg,#ffd35c,#f2a81d);color:#2b1500;border:0;box-shadow:0 3px 0 #9a5f00}
 
 .cover{overflow:hidden;width:96px}
 </style>
@@ -455,6 +456,10 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
     <button class="gbtn sec" style="margin:0;width:100%" onclick="startAll(true)">★ 全制霸挑戰 ★</button></div></div>
 </div>
 <div class="nbg" id="nickBlock"><div class="nbox"><p id="nbTx">店員是鐵血金丹推<br>請容我婉拒🙏</p><button class="gbtn" onclick="$('nickBlock').classList.remove('on')">關閉</button></div></div>
+<div class="nbg" id="quitBox"><div class="nbox"><p style="margin-bottom:14px">要離開這一局嗎？<br><span style="font-size:12px;opacity:.75">暫停期間不會計時</span></p>
+<button class="gbtn hot" style="width:100%;margin:0 0 10px" onclick="quitRestart()">重新開始這一局</button>
+<button class="gbtn sec" style="width:100%;margin:0 0 10px" onclick="quitHome()">回首頁</button>
+<button class="gbtn sec" style="width:100%;margin:0" onclick="quitResume()">繼續玩</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
 document.querySelectorAll('img[data-c]').forEach(i=>{i.src=document.querySelector('img[data-o="'+i.dataset.c+'"]').src});
@@ -522,7 +527,11 @@ function openSheet(id,kind){closeSheet();if(kind)$('sheet-level').dataset.kind=k
 function closeSheet(){$$('.sheetbg').forEach(x=>x.classList.remove('on'))}
 function seg(b){[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b))}
 function goHome(){stopAll();G=null;go('home')}
-function quit(){if(confirm('要離開這一局嗎？'))goHome()}
+let qPause=null;
+function quit(){if(!G){goHome();return}qPause={t:performance.now(),pl:!audio.paused};audio.pause();cancelAnimationFrame(rafId);$('quitBox').classList.add('on')}
+function quitResume(){$('quitBox').classList.remove('on');if(G&&qPause){if(G.t0&&!G.answered)G.t0+=performance.now()-qPause.t;if(qPause.pl&&!G.answered)audio.play().catch(()=>{});if(!G.answered&&G.t0)tick()}qPause=null}
+function quitRestart(){$('quitBox').classList.remove('on');qPause=null;again()}
+function quitHome(){$('quitBox').classList.remove('on');qPause=null;goHome()}
 
 /* ---------- audio ---------- */
 const audio=new Audio();audio.preload="auto";
