@@ -951,12 +951,11 @@ async function fetchBoard(id){
   const o=await r.json()||{},seen=new Set();
   let old={};if(id==='hi_mix2'){try{const r2=await fetch(`${DB}/quiz/scores/hi_mix.json?orderBy=%22k%22&limitToFirst=100`);if(r2.ok){old=await r2.json()||{};Object.values(old).forEach(e=>{e.k=gKey('hi_mix2',e.c,e.t)})}}catch(e){old={}}}
   return Object.values(o).concat(Object.values(old)).filter(e=>!badNick(e.n)).sort((a,b)=>a.k-b.k).filter(e=>{const k=String(e.n).toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
-/* ---------- nickname filter: blocks any name holding both a 金魚 / member-name word (金村美玖, 小坂菜緒) and a 結婚 word (any order, any spacing/width/symbols) ---------- */
-const NICK_A=['金魚','金鱼','きんぎょ','kingyo','goldfish','ごーるどふぃっしゅ','금붕어',
-  '金村','かねむら','kanemura','美玖','みく','miku','카네무라','미쿠',
-  '小坂','こさか','kosaka','菜緒','菜绪','なお','nao','코사카','나오'],NICK_B=['結婚','结婚','婚','けっこん','kekkon','marr','wedding','결혼','嫁'];
-function badNick(n){let s=String(n==null?'':n).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[^\p{L}\p{N}]/gu,'');
-  return NICK_A.some(a=>s.includes(a))&&NICK_B.some(b=>s.includes(b))}
+/* ---------- nickname check ---------- */
+const NK=['10p5lyc.110zwql.17cz4er.1914qse.1a5erdj.1dd2qqg.1fbmnid.1gdv17l.1mtvdss.1qpx0oc.1r1by31.1t9feg5.bdbkkz.bureqh.c0fuhe.ixbv8o.mit3do.or8j4j.uq819n.wcho09.x2bvko.xf2jy7.ylohh3.zhueth','15fxedp.17cpb3l.1kfb9bj.1mc9kd7.1s8wnry.1ukzwzt.1w6p9k5.gfzs86.zzlbbc'].map(x=>new Set(x.split('.'))),NL=[1,2,3,4,6,7,8,9];
+function nh(s){let x=0x811c9dc5;s='hq\u00b7n'+s;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,0x01000193)>>>0}return x.toString(36)}
+function badNick(n){const s=String(n==null?'':n).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[^\p{L}\p{N}]/gu,'');
+  const f=[0,0];for(let i=0;i<s.length;i++)for(const l of NL){if(i+l>s.length)break;const v=nh(s.substr(i,l));if(NK[0].has(v))f[0]=1;if(NK[1].has(v))f[1]=1}return f[0]&&f[1]}
 let LAST=null;
 function getNick(){return store.get('hq_nick')||(ME&&ME.displayName?ME.displayName.slice(0,12):'')}
 function prepUpload(){
