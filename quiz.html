@@ -1020,10 +1020,10 @@ function shareCfg(){
   if(!G||G.kind==='practice'||G.kind==='sudden')return null;
   const url=location.origin+location.pathname,mm=ms=>{const s=Math.round(ms/1000);return s>=60?`${Math.floor(s/60)} 分 ${s%60} 秒`:`${s} 秒`};
   const base={mode:G.label,url,shiho:false,badge:'',tiles:[]};
-  const tl=a=>a.map(l=>({art:l.song&&l.song.art,ok:l.ok}));
+  const tl=a=>a.map(l=>({art:l.song&&l.song.art,song:l.song,ok:l.ok}));
   if(G.kind==='all'){
     if(G.correct<G.Q)return null;
-    const seen=new Set(),t=[];G.order.forEach(s=>{if(s.art&&!seen.has(s.s)){seen.add(s.s);t.push({art:s.art,ok:true})}});
+    const seen=new Set(),t=[];G.order.forEach(s=>{if(s.art&&!seen.has(s.s)){seen.add(s.s);t.push({art:s.art,song:s,ok:true})}});
     return Object.assign(base,{tiles:t.slice(0,24),big:'全部答對',small:'',sub:`用時 ${mm(G.timeSum)}${G.revive&&G.rv?`・用了 ${G.rv} 次復活`:''}`,badge:G.shiho?'かとし軍団':(G.revive?'復活賽 通關':'全制霸 徽章'),shiho:!!G.shiho,f1:'你也來挑戰！',f2:G.shiho?'加藤史帆曲庫全制霸':'全制霸',
       text:`${G.label} 全部答對！用時 ${mm(G.timeSum)}`})}
   if(G.shiho&&G.kind==='normal'){
@@ -1038,6 +1038,13 @@ function shareCfg(){
   if(G.daily&&G.kind==='normal'){
     return Object.assign(base,{tiles:tl(G.log),big:`${G.correct}`,small:`/ ${G.Q}`,sub:`${fmt(G.timeSum)} 秒`,f1:'換你來挑戰！',f2:'今天的題目大家都一樣',text:`${G.label} 答對 ${G.correct} / ${G.Q} 題，${fmt(G.timeSum)} 秒`})}
   return null}
+let REL=null;
+async function loadRel(){if(REL)return REL;const R={map:{},ja:{},idx:{}};
+  try{const t=await gv(SHEET_ID,'封面候選',6000);if(t){const cols=t.cols.map(c=>c.label||''),ix=k=>cols.findIndex(c=>c.includes(k)),iI=ix('(id)'),iT=ix('(title)'),iJ=ix('(jacketA)');
+    t.rows.forEach(r=>{const id=cell(r,iI),nm=cell(r,iT);if(!id||!nm)return;R.map[nm.split('《')[0].trim()]=id;const j=cell(r,iJ);if(j)R.ja[id]=j})}}catch(e){}
+  try{const r=await fetch('img/cache/index.json');if(r.ok){const d=await r.json();R.idx=d.items||{}}}catch(e){}
+  if(Object.keys(R.map).length)REL=R;return R}
+function relArt(R,song){const id=song&&R.map[song.s];if(!id)return null;return R.idx[id]&&R.idx[id].f?'img/cache/'+R.idx[id].f:(R.ja[id]||null)}
 function shareBtn(){const b=$('rShare');if(b)b.style.display=shareCfg()?'flex':'none'}
 function loadImg(src,ms){return new Promise(res=>{if(!src){res(null);return}const i=new Image(),t=setTimeout(()=>res(null),ms||6000);i.crossOrigin='anonymous';i.onload=()=>{clearTimeout(t);res(i)};i.onerror=()=>{clearTimeout(t);res(null)};i.src=src})}
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -1077,7 +1084,7 @@ async function drawCard(o){
   return cv}
 async function makeShare(){
   const o=shareCfg();if(!o)return;say('圖片產生中…');
-  try{const cv=await drawCard(o),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;
+  try{const R=await loadRel();o.tiles.forEach(t=>{t.art=relArt(R,t.song)||t.art});const cv=await drawCard(o),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;
     if(SH&&SH.u)URL.revokeObjectURL(SH.u);SH={blob,u:URL.createObjectURL(blob),text:`日向坂46歌曲QUIZ　${o.text}\n換你來挑戰：${o.url}`,url:o.url};
     $('shImg').src=SH.u;openSheet('sheet-share')}catch(e){say('圖片產生失敗，請再試一次')}}
 function saveShare(){if(!SH)return;const a=document.createElement('a');a.href=SH.u;a.download='hinata-quiz.png';document.body.appendChild(a);a.click();a.remove()}
