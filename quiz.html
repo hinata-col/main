@@ -1036,12 +1036,13 @@ function shareCfg(){
   if(G.kind==='custom'&&G.ids){
     return Object.assign(base,{url:inviteUrl(G.ids),tiles:tl(G.log),big:`${G.correct}`,small:`/ ${G.Q}`,sub:`用時 ${fmt(G.timeSum)} 秒`,f1:'猜猜這份歌單',f2:'你能答對幾首？',text:`我在日向坂46歌曲QUIZ的自訂歌單答對 ${G.correct} / ${G.Q} 題，用時 ${fmt(G.timeSum)} 秒`})}
   if(G.daily&&G.kind==='normal'){
-    return Object.assign(base,{tiles:tl(G.log),big:`${G.correct}`,small:`/ ${G.Q}`,sub:`${fmt(G.timeSum)} 秒`,f1:'換你來挑戰！',f2:'今天的題目大家都一樣',text:`${G.label} 答對 ${G.correct} / ${G.Q} 題，${fmt(G.timeSum)} 秒`})}
+    return Object.assign(base,{tiles:tl(G.log),big:`${G.correct}`,small:`/ ${G.Q}`,sub:`${fmt(G.timeSum)} 秒`,f1:'換你來挑戰！',f2:'同一組題目',text:`${G.label} 答對 ${G.correct} / ${G.Q} 題，${fmt(G.timeSum)} 秒`})}
   return null}
 let REL=null;
 async function loadRel(){if(REL)return REL;const R={map:{},ja:{},idx:{}};
-  try{const t=await gv(SHEET_ID,'封面候選',6000);if(t){const cols=t.cols.map(c=>c.label||''),ix=k=>cols.findIndex(c=>c.includes(k)),iI=ix('(id)'),iT=ix('(title)'),iJ=ix('(jacketA)');
-    t.rows.forEach(r=>{const id=cell(r,iI),nm=cell(r,iT);if(!id||!nm)return;R.map[nm.split('《')[0].trim()]=id;const j=cell(r,iJ);if(j)R.ja[id]=j})}}catch(e){}
+  try{const t=await gv(SHEET_ID,'封面候選',6000);if(t){let cols=t.cols.map(c=>c.label||''),rws=t.rows;if(!cols.some(c=>c.includes('(id)'))&&rws.length){cols=(rws[0].c||[]).map(x=>x&&x.v!=null?String(x.v):'');rws=rws.slice(1)}
+    const ix=k=>cols.findIndex(c=>c.includes(k)),iI=ix('(id)'),iT=ix('(title)'),iJ=ix('(jacketA)');
+    rws.forEach(r=>{const id=cell(r,iI),nm=cell(r,iT);if(!id||!nm)return;R.map[nm.split('《')[0].trim()]=id;const j=cell(r,iJ);if(j)R.ja[id]=j})}}catch(e){}
   try{const r=await fetch('img/cache/index.json');if(r.ok){const d=await r.json();R.idx=d.items||{}}}catch(e){}
   if(Object.keys(R.map).length)REL=R;return R}
 function relArt(R,song){const id=song&&R.map[song.s];if(!id)return null;return R.idx[id]&&R.idx[id].f?'img/cache/'+R.idx[id].f:(R.ja[id]||null)}
@@ -1080,7 +1081,7 @@ async function drawCard(o){
   c.strokeStyle='#23407f';c.lineWidth=3;c.beginPath();c.moveTo(96,1110);c.lineTo(W-96,1110);c.stroke();
   const q=168,qx=96,qy=1140;c.fillStyle='#fff';rrect(c,qx,qy,q,q,12);c.fill();
   try{const qr=qrcode(0,'M');qr.addData(o.url);qr.make();const m=qr.getModuleCount(),cell=(q-24)/m;c.fillStyle='#050a1f';for(let r=0;r<m;r++)for(let k=0;k<m;k++)if(qr.isDark(r,k))c.fillRect(qx+12+k*cell,qy+12+r*cell,Math.ceil(cell),Math.ceil(cell))}catch(e){}
-  c.textAlign='left';c.fillStyle='#fff';c.font=F(800,45);c.fillText(o.f1,qx+q+36,qy+78);c.fillStyle='#8fc8ff';c.font=F(500,33);c.fillText(o.f2,qx+q+36,qy+126);
+  c.textAlign='left';const fx=qx+q+36;c.fillStyle='#fff';c.font=F(800,48);c.fillText(o.f1,fx,qy+66);c.fillStyle='#cfe6ff';c.font=F(600,36);c.fillText(o.f2,fx,qy+114);c.fillStyle='#8fb4ee';c.font=F(500,28);c.fillText('只聽一小段，猜出是哪一首日向坂歌曲',fx,qy+152);
   return cv}
 async function makeShare(){
   const o=shareCfg();if(!o)return;say('圖片產生中…');
