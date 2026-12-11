@@ -525,7 +525,8 @@ body:lang(ja) .asktt,html[lang=ja] .asktt{font-size:17px}
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInAnonymously, GoogleAuthProvider, signOut, linkWithPopup, signInWithCredential, deleteUser, reauthenticateWithPopup } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, get, update, increment, serverTimestamp, query, limitToFirst } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { OSHI_MEMBERS, OS_T, oshiHTML, makeOshiCard, cleanState, today, decoImgs, drawQR, preloadOshi, steadyBold } from './js/oshi.js?v=20261205b';
+import { loadMemberSheet } from './js/members-sheet.js?v=20261211';
+import { OSHI_MEMBERS, applySheetMembers, OS_T, oshiHTML, makeOshiCard, cleanState, today, decoImgs, drawQR, preloadOshi, steadyBold } from './js/oshi.js?v=20261211';
 import { MAX, parseSetlists, parseLiveIndex, slFontCss, slFontLoad, buildData, match, buildTabs, esc, linkify, encodeShare, decodeShare, daysLeft, fmtDeadline, ytUrl, reasonLang } from './js/vote-lib.js?v=20261205b';
 
 // 投票專用 Firebase 專案（hinata-vote）
@@ -1270,15 +1271,18 @@ function osDraw() { const box = $('#modal .mdl.os'); if (!box) return; const sc 
 // 成員頭像：主站有自動同步的最新照片（hinata-collection 的 members/{id}/avatar），讀得到就用，讀不到沿用名單內建網址
 let photosP = null;
 const MAIN_DB = 'https://hinata-collection-default-rtdb.asia-southeast1.firebasedatabase.app';
-const osPhotos = () => photosP ||= Promise.race([fetch(MAIN_DB + '/members.json').then(r => r.ok ? r.json() : null), new Promise(r => setTimeout(() => r(null), 4000))])
+// 先讀共用的成員名單試算表；讀不到才退回主站資料庫的照片
+const osPhotos = () => photosP ||= loadMemberSheet({ timeout: 4000 }).then(list => { if (list) { applySheetMembers(list); return; } return osPhotosDb(); });
+const osPhotosDb = () => Promise.race([fetch(MAIN_DB + '/members.json').then(r => r.ok ? r.json() : null), new Promise(r => setTimeout(() => r(null), 4000))])
   .then(o => { if (o && typeof o === 'object') OSHI_MEMBERS.forEach(m => { const u = o[m.id]?.avatar; if (typeof u === 'string' && /^https:\/\//.test(u)) m.avatar = u; }); }).catch(() => {});
 async function openOshi() {
   preloadOshi().catch(() => {});
   if (!user || user.isAnonymous) return; menuOpen = false; head();
   const m = $('#modal'); m.className = 'ov'; m.hidden = false; m.innerHTML = `<div class="mdl os" role="dialog" aria-modal="true" aria-label="${esc(OS_T[lang].title)}" tabindex="-1"><div class="tg2">${t('whyLoad')}</div></div>`; m.firstElementChild.focus();
+  await osPhotos(); // 先拿到最新名單，新加入的成員才不會被當成不存在而清掉
   if (osUid !== user.uid) { try { os = cleanState((await get(ref(db, `users/${user.uid}/oshi`))).val()); osUid = user.uid; } catch (e) { console.error(e); os = null; osUid = ''; } }
   if (!os) { endModal(); return toast(t('fail')); }
-  await osPhotos(); osUi.tab = 'edit'; osDraw();
+  osUi.tab = 'edit'; osDraw();
 }
 async function osCard() {
   const my = osRid, T = OS_T[lang];

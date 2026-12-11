@@ -416,6 +416,7 @@
     </div>
 
     <script type="module">
+        import { loadMemberSheet, genLabel } from './js/members-sheet.js?v=20261211';
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getDatabase, ref, onValue, push, set, update, off, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -777,6 +778,24 @@
         // [新增] 成員名稱比對用的 Set：直接沿用 OSHI_MEMBERS 裡已經維護好的成員姓名清單，
         // 這樣以後成員名單更新，標籤雲的顏色判斷會自動跟著更新，不用兩邊都改
         const MEMBER_NAME_SET = new Set(OSHI_MEMBERS.map(m => m.name));
+
+        // ===== 成員名單改讀 Google 試算表（所有網站共用，見 js/members-sheet.js） =====
+        // 讀到表格：成員名鑑、本命名單都換成表格內容；讀不到就沿用上面內建的名單
+        let sheetMembersLoaded = false;
+        loadMemberSheet().then(list => {
+            if (!list) return;
+            sheetMembersLoaded = true;
+            const group = HINATAZAKA_MEMBERS.find(m => m.id === 'group_official');
+            const dir = list.filter(m => m.dirShow).map(m => ({
+                id: m.id, name: m.name, type: m.graduated ? 'og' : 'active', avatar: m.dirPhoto,
+                official: m.official, fc: m.fc, x: m.x, instagram: m.instagram, youtube: m.youtube, tiktok: m.tiktok
+            }));
+            HINATAZAKA_MEMBERS.splice(0, HINATAZAKA_MEMBERS.length, ...(group ? [group] : []), ...dir);
+            OSHI_MEMBERS.splice(0, OSHI_MEMBERS.length, ...list.map(m => ({ id: m.id, name: m.name, gen: m.gen, graduated: m.graduated, avatar: m.photo })));
+            list.forEach(m => MEMBER_NAME_SET.add(m.name));
+            try { renderMembersGrid(); } catch (e) {}
+            try { renderOshiSection(); } catch (e) {}
+        });
 
         // [新增] 期生標籤判斷：「一期生」「二期生」...「十期生」這種明顯的世代分類，
         // 用正則直接比對「中文數字 + 期生」，不用每次出新一期都手動加清單
@@ -1413,6 +1432,7 @@
         // 沒有的話（例如尚未跑過同步工具）就沿用陣列裡寫死的網址當備援
         onValue(ref(db, 'members'), (snapshot) => {
             const overrides = snapshot.val() || {};
+            if (sheetMembersLoaded) return; // 試算表已經有最新照片，以試算表為準
             OSHI_MEMBERS.forEach(m => {
                 if (overrides[m.id] && overrides[m.id].avatar) {
                     m.avatar = overrides[m.id].avatar;
@@ -2104,7 +2124,7 @@
                         <summary class="list-none flex items-center justify-between cursor-pointer py-2 px-1 select-none">
                             <span class="flex items-center gap-2 text-xs font-black text-slate-800">
                                 <span class="inline-block transition-transform text-slate-400 text-[10px] group-open:rotate-90">▶</span>
-                                ${GEN_LABELS[gen] || gen + '期生'}
+                                ${GEN_LABELS[gen] || genLabel(gen)}
                             </span>
                             ${countBadge}
                         </summary>

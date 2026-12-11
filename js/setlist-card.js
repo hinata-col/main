@@ -1,6 +1,6 @@
 // LIVE試聽歌單的分享圖卡（歌單頁的「下載圖卡」按鈕用）：配色跟著活動（試算表「LIVE清單」的主色／深色／點綴色），沒填就是深綠×米金。
 // 只畫「場次、日期、場地、曲順」，另外附投票網址的 QR code，方便在社群轉發。
-import { steadyBold, drawQR } from './oshi.js?v=20261205b';
+import { steadyBold, drawQR } from './oshi.js?v=20261211';
 import { slFontCss, slFontLoad } from './vote-lib.js?v=20261205b';
 
 const W = 1080, H = 1350, CREAM = '#EFE6CB';

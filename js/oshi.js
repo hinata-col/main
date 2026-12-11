@@ -1,3 +1,4 @@
+import { genLabel } from './members-sheet.js?v=20261211';
 // 本命設定：成員名單、分享卡、編輯畫面（資料來自主站 index.html 的 OSHI_MEMBERS）
 export const OSHI_MEMBERS = [
   // 一期生（全員畢業）
@@ -66,6 +67,14 @@ export const OS_T = {
 export const daysSince = s => { if (!s) return 0; const d = Math.floor((Date.now() - new Date(s).getTime()) / 864e5); return d > 0 ? d : 0; };
 export const today = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 const byId = Object.fromEntries(OSHI_MEMBERS.map(m => [m.id, m]));
+// 用 Google 試算表（js/members-sheet.js）讀到的名單取代內建名單；新的期別會自動補上標籤
+export function applySheetMembers(list) {
+  if (!Array.isArray(list) || !list.length) return;
+  OSHI_MEMBERS.splice(0, OSHI_MEMBERS.length, ...list.map(m => ({ id: m.id, name: m.name, gen: m.gen, graduated: m.graduated, avatar: m.photo })));
+  Object.keys(byId).forEach(k => delete byId[k]);
+  OSHI_MEMBERS.forEach(m => { byId[m.id] = m; });
+  OSHI_MEMBERS.forEach(m => { for (const l of ['zh', 'ja']) if (!GEN_LABELS[l][m.gen]) GEN_LABELS[l][m.gen] = genLabel(m.gen); });
+}
 export const memberOf = id => byId[id];
 export const cleanState = s => { const map = {}, watch = {}; Object.entries(s?.map || {}).forEach(([k, v]) => { if (byId[k] && /^\d{4}-\d{2}-\d{2}$/.test(v)) map[k] = v; }); Object.keys(s?.watch || {}).forEach(k => { if (byId[k]) watch[k] = true; }); return { map, watch }; };
 
