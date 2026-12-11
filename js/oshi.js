@@ -53,6 +53,11 @@ export const OSHI_MEMBERS = [
   { id: 'shimoda_izuki', name: '下田衣珠季', gen: 5, graduated: false, avatar: 'https://cdn.hinatazaka46.com/images/14/e87/8f115c3821a46b01195006059799b/800_800_102400.jpg' },
   { id: 'tsuruzaki_nika', name: '鶴崎仁香', gen: 5, graduated: false, avatar: 'https://cdn.hinatazaka46.com/images/14/468/a512adc17581d6f50cdd3205557e2/800_800_102400.jpg' },
   ];
+// 森本茉莉 2026/12/11 舉行畢業典禮：台灣時間 2026/12/12 00:00 起自動改列畢業成員（OG）
+if (Date.now() >= Date.parse('2026-12-12T00:00:00+08:00')) {
+  const marie = OSHI_MEMBERS.find(m => m.id === 'morimoto_mari');
+  if (marie) marie.graduated = true;
+}
 
 export const GEN_LABELS = { zh: { 1: '一期生', 2: '二期生', 3: '三期生', 4: '四期生', 5: '五期生' }, ja: { 1: '一期生', 2: '二期生', 3: '三期生', 4: '四期生', 5: '五期生' } };
 export const OS_T = {

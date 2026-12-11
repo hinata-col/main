@@ -537,6 +537,17 @@
             { id: 'yamaguchi_haruyo', name: '山口陽世', type: 'og', avatar: 'https://pub-ce81db85078f428e84825b9267b26b5c.r2.dev/%E6%88%90%E5%93%A1%E9%A0%AD%E5%83%8F/paru.jpg', official: '', x: '', instagram: 'https://www.instagram.com/haruyoyamaguchi.official/' }
         ];
 
+        // 森本茉莉 2026/12/11 舉行畢業典禮：台灣時間 2026/12/12 00:00 起自動改列畢業成員（OG）
+        const MORIMOTO_GRADUATED = Date.now() >= Date.parse('2026-12-12T00:00:00+08:00');
+        if (MORIMOTO_GRADUATED) {
+            const idx = HINATAZAKA_MEMBERS.findIndex(m => m.id === 'morimoto_marie');
+            if (idx !== -1) {
+                const [marie] = HINATAZAKA_MEMBERS.splice(idx, 1);
+                marie.type = 'og';
+                HINATAZAKA_MEMBERS.push(marie); // 放在 OG 名單最後（三期生 山口陽世之後）
+            }
+        }
+
         // ===== 本命設定專用：完整成員名單（與上方「成員名鑑」HINATAZAKA_MEMBERS 各自獨立，互不影響） =====
         // 頭像網址請從官網／官方帳號另外抓取後填入 avatar 欄位，目前先留空，畫面會自動用姓名首字當備援
         const OSHI_MEMBERS = [
@@ -597,6 +608,10 @@
             { id: 'shimoda_izuki', name: '下田衣珠季', gen: 5, graduated: false, avatar: 'https://cdn.hinatazaka46.com/images/14/e87/8f115c3821a46b01195006059799b/800_800_102400.jpg' },
             { id: 'tsuruzaki_nika', name: '鶴崎仁香', gen: 5, graduated: false, avatar: 'https://cdn.hinatazaka46.com/images/14/468/a512adc17581d6f50cdd3205557e2/800_800_102400.jpg' },
         ];
+        if (MORIMOTO_GRADUATED) {
+            const marie = OSHI_MEMBERS.find(m => m.id === 'morimoto_mari');
+            if (marie) marie.graduated = true;
+        }
 
 
         // 平台識別色設定
