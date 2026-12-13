@@ -352,7 +352,7 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
 
   <!-- MIX -->
   <section class="view" id="v-mix">
-    <div class="top"><button class="ib" onclick="quit()">✕</button><span class="pill">日會玩法・三首混搭</span><span class="pill" id="mTime">0.0 s</span></div>
+    <div class="top"><button class="ib" onclick="quit()">✕</button><span class="pill" id="mPill">日會玩法・三首混搭</span><span class="pill" id="mTime">0.0 s</span></div>
     <div class="top" style="padding-top:0"><span class="ttl" id="mQ"></span></div>
     <div class="panel" style="padding:10px 14px;margin-bottom:8px"><p style="font-size:13px;line-height:1.5">3 首歌疊在一起，從下面 6 首選出正在播放的 3 首，全對才算答對。限時 45 秒，可重聽。</p></div>
     <div class="ringwrap" id="ring2" style="width:104px;height:104px;margin:2px auto"><svg viewBox="0 0 196 196"><circle class="bg" cx="98" cy="98" r="88"/><circle class="fg" id="ringFg2" cx="98" cy="98" r="88"/></svg><div class="rec" id="rec2" style="animation-play-state:paused"><img data-c="vn" alt=""></div></div>
@@ -434,7 +434,7 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
     <h3 id="lvTitle">選擇難度</h3><div class="sub" id="lvSub">每題聽一段試聽，選出歌名，共 10 題。答錯或超時會加 10 秒，總時間越短越好。</div>
     <button class="opt hot" onclick="startDaily()"><div class="ic">🗓️</div><div><b>每日挑戰</b><span id="dlSub"></span></div></button>
     <button class="opt" onclick="startLevel('easy')"><div class="ic">🌱</div><div><b>初級</b><span>只出歷代表題曲，選項差很多，適合暖身</span></div></button>
-    <button class="opt" onclick="startLevel('mid')"><div class="ic">🎧</div><div><b>中級</b><span>題庫是日向坂的歌，選項開始變得相近</span></div></button>
+    <button class="opt" onclick="startLevel('mid')"><div class="ic">🎧</div><div><b>中級</b><span>表題曲加上人氣前 50 名的歌，選項開始變得相近</span></div></button>
     <button class="opt" onclick="startLevel('hard')"><div class="ic">🔥</div><div><b>高級</b><span>含平假欅的全部歌曲</span></div></button>
     <button class="opt prac" onclick="openSheet('sheet-practice')"><div class="ic">🔰</div><div><b>練習模式</b><span>先熟悉一張專輯的歌，不限時、不計成績</span></div></button>
     <div class="tg"><span>零失誤挑戰　<span style="color:#aebce6;font-size:11.5px">20 題，答錯就結束</span></span><button class="sw" id="swSudden" onclick="this.classList.toggle('on')"></button></div></div></div>
@@ -453,9 +453,11 @@ html,body{height:100%;background:#050a1f;color:#fff;font-family:"Noto Sans TC","
 
   <div class="sheetbg" id="sheet-hi" onclick="if(event.target===this)closeSheet()"><div class="sheet">
     <h3>日會玩法</h3><div class="sub">比照節目裡的猜歌企劃，共 10 題（三首混搭 5 題）</div>
-    <button class="opt" onclick="startKind('2s')"><div class="ic">⏱</div><div><b>2 秒猜歌</b><span>只聽 2 秒，立刻作答</span></div></button>
-    <button class="opt" onclick="startKind('fast')"><div class="ic">⏩</div><div><b>3 倍速</b><span>歌曲加快 3 倍播放</span></div></button>
-    <button class="opt" onclick="startMix()"><div class="ic">🎚</div><div><b>三首混搭</b><span>三首歌疊在一起，從 6 首中選出 3 首</span></div></button></div></div>
+    <div class="seg" id="hiSeg"><button data-l="easy" onclick="seg(this);hiTx()">初級</button><button class="on" data-l="mid" onclick="seg(this);hiTx()">中級</button><button data-l="hard" onclick="seg(this);hiTx()">高級</button></div>
+    <div class="warn" id="hiTx" style="background:#12285a;border-color:#8fdcff44;color:#cfe0ff;line-height:1.7;margin-top:0">表題曲，加上 Spotify 播放數前 50 名（共 54 首），都是比較常聽到的歌</div>
+    <button class="opt" onclick="startKind('2s',hiLv())"><div class="ic">⏱</div><div><b>2 秒猜歌</b><span>只聽 2 秒，立刻作答</span></div></button>
+    <button class="opt" onclick="startKind('fast',hiLv())"><div class="ic">⏩</div><div><b>3 倍速</b><span>歌曲加快 3 倍播放</span></div></button>
+    <button class="opt" onclick="startMix(hiLv())"><div class="ic">🎚</div><div><b>三首混搭</b><span>三首歌疊在一起，從 6 首中選出 3 首</span></div></button></div></div>
 
   <div class="sheetbg" id="sheet-shiho" onclick="if(event.target===this)closeSheet()"><div class="sheet">
     <h3>🧸店員私心</h3><div class="sub">題庫全是加藤史帆參與的歌曲 💙💙</div>
@@ -550,10 +552,12 @@ let G=null,rafId=0,loadTimer=0,mixAud=[];
 function stopAll(){cancelAnimationFrame(rafId);clearTimeout(loadTimer);audio.pause();audio.onended=null;audio.onerror=null;audio.onplaying=null;mixAud.forEach(a=>a.pause());mixAud=[];stopJb()}
 
 /* ---------- question building ---------- */
+const HI50=new Set(["キュン", "ドレミソラシド", "アザトカワイイ", "ソンナコトナイヨ", "青春の馬", "君しか勝たん", "ってか", "こんなに好きになっちゃっていいの?", "JOYFUL LOVE", "僕なんか", "君はハニーデュー", "キツネ", "月と星が踊るMidnight", "期待していない自分", "ハッピーオーラ", "アディショナルタイム", "One choice", "クリフハンガー", "ときめき草", "卒業写真だけが知ってる", "ホントの時間", "抱きしめてやる", "世界にはThank you!が溢れている", "誰よりも高く跳べ!", "NO WAR in the future", "ひらがなで恋したい", "見たことない魔物", "絶対的第六感", "君に話しておきたいこと", "ひらがなけやき", "沈黙した恋人よ", "沈黙が愛なら", "耳に落ちる涙", "ナゼー", "半分の記憶", "好きということは…", "やさしさが邪魔をする", "僕たちは付き合っている", "シーラカンス", "Am I ready?", "Cage", "イマニミテイロ", "約束の卵", "飛行機雲ができる理由", "Love yourself!", "ガラス窓が汚れてる", "永遠の白線", "川は流れる", "Dash&Rush", "君のため何ができるだろう"]);
+function hiPool(level){const all=livePool().sort(byId);return level==='easy'?all.filter(s=>s.ti==='Y'):(level==='hard'?all.slice():all.filter(s=>s.ti==='Y'||HI50.has(s.t)))}
 function livePool(){return SONGS.filter(s=>s.pv&&s.hid!=='Y')}
 function poolFor(level,shiho){
   let p=livePool();if(shiho)p=p.filter(s=>SHIHO.has(s.id));
-  if(level==='easy')p=p.filter(s=>s.ti==='Y');else if(level==='mid')p=p.filter(s=>s.era==='hinata');
+  if(level==='easy')p=p.filter(s=>s.ti==='Y');else if(level==='mid')p=shiho?p.filter(s=>s.era==='hinata'):p.filter(s=>s.ti==='Y'||HI50.has(s.t));
   const seen=new Set();return p.filter(s=>{if(seen.has(s.t))return false;seen.add(s.t);return true}).sort(byId)}
 function makeQuestion(song,all,level,rng){
   const cand=shuffle(all.filter(s=>s.t!==song.t),rng);let order=cand;
@@ -570,7 +574,9 @@ function startLevel(level){
   const kind=$('sheet-level').dataset.kind||'normal',sudden=$('swSudden').classList.contains('on');
   begin({kind:sudden?'sudden':'normal',level,shiho:false,label:`${sudden?'零失誤':'一般'}・${LV[level]}`})}
 function startShiho(){const level=$('shSeg').querySelector('.on').dataset.l;begin({kind:'normal',level,shiho:true,label:`店員私心・${LV[level]}`})}
-function startKind(kind){begin({kind,level:'mid',shiho:false,label:kind==='2s'?'日會玩法・2 秒猜歌':'日會玩法・3 倍速'})}
+function hiTx(){const c=l=>new Set(hiPool(l).map(s=>s.t)).size,t={easy:'只出各張單曲的表題曲（'+c('easy')+' 首），最容易',mid:'表題曲，加上 Spotify 播放數前 50 名（共 '+c('mid')+' 首），都是比較常聽到的歌',hard:'全部歌曲都會出（約 '+c('hard')+' 首），含平假名欅坂的歌'};$('hiTx').textContent=t[hiLv()]}
+function hiLv(){const b=$('hiSeg')&&$('hiSeg').querySelector('.on');return b?b.dataset.l:'mid'}
+function startKind(kind,level){level=level||'mid';begin({kind,level,shiho:false,label:`日會玩法・${kind==='2s'?'2 秒猜歌':'3 倍速'}・${LV[level]}`})}
 /* ---------- practice: pick one album, only its songs; untimed, unscored ---------- */
 let PR=[];
 function buildPractice(){const m=new Map();livePool().sort(byId).forEach(s=>{const key=/^欅坂46 /.test(s.s)?'欅坂46 收錄曲':s.s;if(!m.has(key))m.set(key,{s:key,art:s.art||'',era:s.era,ts:new Set(),keys:new Set()});const c=m.get(key);c.keys.add(s.s);if(!c.art&&s.art)c.art=s.art;c.ts.add(s.t);if(s.ti==='Y'&&!c.lead)c.lead=s.t;if(s.at&&!c.at)c.at=s.at});
@@ -611,12 +617,12 @@ function begin(cfg){
   if(cfg.kind==='all'){order=shuffle(cfg.scopePool.slice());Q=order.length}
   else if(cfg.kind==='custom'){const seen=new Set();order=shuffle(livePool().filter(s=>cfg.ids.includes(s.id)&&!seen.has(s.t)&&seen.add(s.t)).sort(byId));Q=Math.min(QN,order.length)}
   else if(cfg.kind==='practice'){const seen=new Set();order=shuffle(livePool().filter(s=>cfg.albums.includes(s.s)&&!seen.has(s.t)&&seen.add(s.t)).sort(byId));Q=order.length}
-  else{const pool=poolFor(cfg.level,cfg.shiho);Q=Math.min(cfg.kind==='sudden'?QS:QN,pool.length);order=shuffle(pool.slice(),cfg.daily?mulberry32(cfg.daily):undefined)}
+  else{const pool=(cfg.kind==='2s'||cfg.kind==='fast')?(()=>{const seen=new Set();return hiPool(cfg.level).filter(s=>{if(seen.has(s.t))return false;seen.add(s.t);return true})})():poolFor(cfg.level,cfg.shiho);Q=Math.min(cfg.kind==='sudden'?QS:QN,pool.length);order=shuffle(pool.slice(),cfg.daily?mulberry32(cfg.daily):undefined)}
   if(Q<(cfg.kind==='practice'?3:5)){say('這個範圍的歌曲不夠');return}
   G=Object.assign({},cfg,{tok:0,rv:0,all,order,Q,i:0,timeSum:0,correct:0,log:[],q:null,t0:0,locked:true,answered:false,over:false,spare:order.slice(Q)});
   if(cfg.daily)G.rng=mulberry32(cfg.daily^0x5bd1e995);
   G.last=cfg;go('play');nextQuestion()}
-function again(){if(G&&G.last){if(G.last.kind==='mix'){startMix();return}if(G.last.daily){startDaily();return}begin(G.last)}else goHome()}
+function again(){if(G&&G.last){if(G.last.kind==='mix'){startMix(G.last.level);return}if(G.last.daily){startDaily();return}begin(G.last)}else goHome()}
 
 /* ---------- play (single song) ---------- */
 function setRing(fgId,r){$(fgId).style.strokeDashoffset=553*(1-Math.max(0,Math.min(1,r)))}
@@ -722,16 +728,16 @@ function nextQ(){
   G.i++;go('play');nextQuestion()}
 
 /* ---------- mix ---------- */
-function startMix(){
-  const all=livePool().sort(byId),pool=all.filter(s=>s.era==='hinata'),
+function startMix(level){
+  level=level||'mid';const all=livePool().sort(byId),pool=hiPool(level),
     audio0=new Audio();audio0.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";audio0.play().catch(()=>{});
-  G={kind:'mix',label:'日會玩法・三首混搭',level:'mid',all,pool,Q:MIXN,i:0,timeSum:0,correct:0,log:[],last:{kind:'mix'},over:false};
+  G={kind:'mix',label:`日會玩法・三首混搭・${LV[level]}`,level,all,pool,Q:MIXN,i:0,timeSum:0,correct:0,log:[],last:{kind:'mix',level},over:false};
   mixRound()}
 function mixRound(){
   stopAll();G.sel=new Set();G.answered=false;G.t0=0;
   const picks=shuffle(G.pool.slice()).slice(0,3),dis=shuffle(G.all.filter(s=>!picks.includes(s)&&!picks.some(p=>p.t===s.t))).slice(0,3);
   G.picks=picks;G.opts=shuffle([...picks,...dis]);
-  $('mQ').textContent=`第 ${G.i+1} / ${G.Q} 題`;$('mTime').textContent=fmt(G.timeSum)+' s';$('mixn').textContent=0;$('mLeft').textContent='載入中…';setRing('ringFg2',1);$('rec2').style.animationPlayState='paused';
+  $('mPill').textContent=G.label;$('mQ').textContent=`第 ${G.i+1} / ${G.Q} 題`;$('mTime').textContent=fmt(G.timeSum)+' s';$('mixn').textContent=0;$('mLeft').textContent='載入中…';setRing('ringFg2',1);$('rec2').style.animationPlayState='paused';
   $('mixg').innerHTML=G.opts.map((o,k)=>`<button disabled onclick="mixPick(${k},this)">${esc(o.t)}</button>`).join('');
   go('mix');
   let ready=0;const myG=G,myI=G.i;
@@ -846,9 +852,9 @@ const BADGES=[
  {id:'all_a',ic:'🏆',n:'全曲制霸',d:'全制霸（含平假欅）全部答對'},
  {id:'rv_h',ic:'🌅',n:'復活賽・日向坂通關',d:'復活賽（日向坂）通關'},
  {id:'rv_a',ic:'🌠',n:'復活賽・全曲通關',d:'復活賽（含平假欅）通關'},
- {id:'hi2s',ic:'⏱',n:'2 秒耳',d:'2 秒猜歌 10 題全對'},
- {id:'hi3x',ic:'⏩',n:'三倍速耳',d:'3 倍速 10 題全對'},
- {id:'himix',ic:'🎚',n:'混搭達人',d:'三首混搭 5 題全對'},
+ {id:'hi2s',ic:'⏱',n:'2 秒耳',d:'2 秒猜歌（中級以上）10 題全對'},
+ {id:'hi3x',ic:'⏩',n:'三倍速耳',d:'3 倍速（中級以上）10 題全對'},
+ {id:'himix',ic:'🎚',n:'混搭達人',d:'三首混搭（中級以上）5 題全對'},
  {id:'shiho',ic:'🧸',n:'店員激賞',d:'加藤史帆曲庫高級 10 題全對'},
  {id:'shiho_all',ic:'💙',n:'かとし軍団',d:'加藤史帆曲庫全制霸'},
  {id:'hunter',ic:'🎯',n:'超難問獵人',d:'答對全站答對率最低的 15 首歌之一'},
@@ -863,7 +869,7 @@ function checkBadges(){const got=[];award('first',got);const full=G.correct>=G.Q
     if(G.kind==='normal'&&!G.daily){if(G.shiho){if(G.level==='hard')award('shiho',got)}else award('p_'+G.level,got)}
     if(G.kind==='sudden')award('sudden',got);
     if(G.kind==='all'&&!G.revive){if(G.shiho)award('shiho_all',got);else award(G.scope==='hinata'?'all_h':'all_a',got)}
-    if(G.kind==='2s')award('hi2s',got);if(G.kind==='fast')award('hi3x',got);if(G.kind==='mix')award('himix',got)}
+    if(G.level!=='easy'){if(G.kind==='2s')award('hi2s',got);if(G.kind==='fast')award('hi3x',got);if(G.kind==='mix')award('himix',got)}}
   if(G.kind==='all'&&G.revive&&!G.over)award(G.scope==='hinata'?'rv_h':'rv_a',got);
   if(G.log.some(l=>l.ok&&l.hard))award('hunter',got);
   if(G.daily&&dStreak().n>=7)award('daily7',got);
@@ -941,16 +947,18 @@ const BOARDS=[
  {id:'easy_n',g:'一般',n:'初級'},{id:'mid_n',g:'一般',n:'中級'},{id:'hard_n',g:'一般',n:'高級'},
  {id:'easy_s',g:'零失誤',n:'初級'},{id:'mid_s',g:'零失誤',n:'中級'},{id:'hard_s',g:'零失誤',n:'高級'},
  {id:'all_h',g:'全制霸',n:'日向坂'},{id:'all_a',g:'全制霸',n:'含平假欅'},{id:'all_h_r',g:'全制霸',n:'復活・日向坂'},{id:'all_a_r',g:'全制霸',n:'復活・含平假欅'},
- {id:'hi_2s',g:'日會玩法',n:'2 秒猜歌'},{id:'hi_3x',g:'日會玩法',n:'3 倍速'},{id:'hi_mix2',g:'日會玩法',n:'三首混搭'},
+ {id:'hi_2s_e',g:'日會玩法',n:'2 秒・初級'},{id:'hi_2s',g:'日會玩法',n:'2 秒・中級'},{id:'hi_2s_h',g:'日會玩法',n:'2 秒・高級'},
+ {id:'hi_3x_e',g:'日會玩法',n:'3 倍速・初級'},{id:'hi_3x',g:'日會玩法',n:'3 倍速・中級'},{id:'hi_3x_h',g:'日會玩法',n:'3 倍速・高級'},
+ {id:'hi_mix2_e',g:'日會玩法',n:'混搭・初級'},{id:'hi_mix2',g:'日會玩法',n:'混搭・中級'},{id:'hi_mix2_h',g:'日會玩法',n:'混搭・高級'},
  {id:'sh_easy_n',g:'店員私心',n:'初級'},{id:'sh_mid_n',g:'店員私心',n:'中級'},{id:'sh_hard_n',g:'店員私心',n:'高級'},{id:'sh_all',g:'店員私心',n:'全制霸'}];
-const isCount=id=>/_s$/.test(id)||/^all_|^sh_all$/.test(id)||id==='hi_mix2';
+const isCount=id=>/_s$/.test(id)||/^all_|^sh_all$/.test(id)||/^hi_mix2/.test(id);
 function gBoard(){if(!G)return null;const k=G.kind;
   if(G.daily)return 'd'+G.daily;
   if(k==='normal')return (G.shiho?'sh_':'')+G.level+'_n';
   if(k==='sudden')return G.level+'_s';
   if(k==='all')return G.shiho?'sh_all':(G.scope==='hinata'?'all_h':'all_a')+(G.revive?'_r':'');
-  if(k==='2s')return 'hi_2s';if(k==='fast')return 'hi_3x';if(k==='mix')return 'hi_mix2';return null}
-function gKey(id,c,t){if(id==='hi_mix2')return (5-c)*1e6+t;if(/_s$/.test(id))return (20-c)*1e6+t;if(/^all_|^sh_all$/.test(id))return (1000-c)*1e7+t;return t}
+  const sx={easy:'_e',mid:'',hard:'_h'}[G.level]||'';if(k==='2s')return 'hi_2s'+sx;if(k==='fast')return 'hi_3x'+sx;if(k==='mix')return 'hi_mix2'+sx;return null}
+function gKey(id,c,t){if(/^hi_mix2/.test(id))return (5-c)*1e6+t;if(/_s$/.test(id))return (20-c)*1e6+t;if(/^all_|^sh_all$/.test(id))return (1000-c)*1e7+t;return t}
 async function fetchBoard(id){
   const r=await fetch(`${DB}/quiz/scores/${id}.json?orderBy=%22k%22&limitToFirst=100`);if(!r.ok)throw 0;
   const o=await r.json()||{},seen=new Set();
@@ -986,10 +994,11 @@ function lbRender(){
   const AB=allBoards(),gs=[...new Set(AB.map(b=>b.g))];
   $('lbGroups').innerHTML=gs.map(g=>`<button class="${g===LBG?'on':''}" onclick="LBG='${g}';LBID=allBoards().find(b=>b.g==='${g}').id;lbRender()">${g}</button>`).join('');
   $('lbChips').innerHTML=AB.filter(b=>b.g===LBG).map(b=>`<button class="${b.id===LBID?'on':''}" onclick="LBID='${b.id}';lbRender()">${b.n}</button>`).join('');
+  {const c=$('lbChips'),on=c.querySelector('.on');if(on)c.scrollLeft=on.offsetLeft-c.clientWidth/2+on.offsetWidth/2}
   $('lbNote').textContent='同一個暱稱只列最佳成績';
   lbGlobal()}
 function lbRow(i,e,mine){const cnt=isCount(LBID);
-  return `<div class="li${mine?' me':''}"><div class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</div><div class="tx"><b>${esc(e.n||'你')}</b><span>${cnt?(e.t/1000).toFixed(1)+' 秒':'答對 '+e.c}</span></div><div class="tm">${cnt?(LBID==='hi_mix2'?e.c+' / 5 題':e.c+' 首'):(e.t/1000).toFixed(1)+'s'}</div></div>`}
+  return `<div class="li${mine?' me':''}"><div class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</div><div class="tx"><b>${esc(e.n||'你')}</b><span>${cnt?(e.t/1000).toFixed(1)+' 秒':'答對 '+e.c}</span></div><div class="tm">${cnt?(/^hi_mix2/.test(LBID)?e.c+' / 5 題':e.c+' 首'):(e.t/1000).toFixed(1)+'s'}</div></div>`}
 async function lbGlobal(){
   const id=LBID;$('lbList').innerHTML='<p>讀取中…</p>';
   try{const l=await fetchBoard(id);if(id!==LBID||LBMODE!=='all')return;const me=(store.get('hq_nick')||'').toLowerCase();
