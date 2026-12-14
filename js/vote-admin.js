@@ -2,7 +2,7 @@
 import { getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, get, set, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { match } from './vote-lib.js?v=20261214c';
+import { match, reasonLang } from './vote-lib.js?v=20261214d';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const B = 'min-h-[44px] rounded-xl px-4 font-bold text-sm ';
 let chart;
@@ -117,7 +117,16 @@ async function reasonsPanel(root, { db, songs, cats, year }) {
   const csv = el('button', B + 'bg-sky-100 text-sky-700', '匯出留言 CSV');
   csv.onclick = () => { const e = s => '"' + String(s).replace(/"/g, '""') + '"', body = ['獎項,歌名,暱稱,留言,分享代碼', ...rows.map(r => [cname[r.cat] || r.cat, songs[r.song]?.title || r.song, r.nick, r.text, r.code].map(e).join(','))].join('\n');
     const a = el('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + body], { type: 'text/csv' })); a.download = `reasons-${year}.csv`; a.click(); };
-  bar.append(sel, q, csv); box.append(bar, cnt, list);
+  // 一次性：替舊留言補上語言標記（看每個人全部的留言，中文多就標中文、日文多就標日文；分不出來先不標）
+  const need = new Set(); Object.values(data).forEach(byCode => Object.entries(byCode || {}).forEach(([code, r]) => { if (!r?.l) need.add(code); }));
+  const fill = el('button', B + 'bg-amber-100 text-amber-800', `補上留言語言（${need.size} 人）`); if (!need.size) fill.hidden = true;
+  fill.onclick = async () => { const by = {}; rows.forEach(r => { const L = reasonLang(r.text); (by[r.code] ||= { zh: 0, ja: 0 })[L] !== undefined && by[r.code][L]++; });
+    const up = {}; let zh = 0, ja = 0, none = 0; Object.entries(data).forEach(([song, byCode]) => Object.entries(byCode || {}).forEach(([code, r]) => { if (r?.l) return; const b = by[code] || { zh: 0, ja: 0 }, L = b.zh > b.ja ? 'zh' : b.ja > b.zh ? 'ja' : '';
+      if (L) up[`songReasons/${year}/${song}/${code}/l`] = L; }));
+    Object.values(by).forEach(b => b.zh > b.ja ? zh++ : b.ja > b.zh ? ja++ : none++);
+    if (!confirm(`將標記：中文 ${zh} 人、日文 ${ja} 人；分不出來 ${none} 人（兩種介面都顯示）。確定？`)) return;
+    try { if (Object.keys(up).length) await update(ref(db), up); alert('已補上'); fill.hidden = true; } catch (e) { alert('失敗：請確認已發布新的資料庫規則（songReasons 要允許 l 欄位）'); } };
+  bar.append(sel, q, csv, fill); box.append(bar, cnt, list);
   const del = async r => { if (!confirm(`刪除「${r.nick || '匿名'}」在 ${songs[r.song]?.title || r.song} 的這則留言？`)) return;
     const up = { [`shares/${year}/${r.code}/reasons/${r.cat}/${r.song}`]: null };
     up[r.only ? `songReasons/${year}/${r.song}/${r.code}` : `songReasons/${year}/${r.song}/${r.code}/c/${r.cat}`] = null;
@@ -170,7 +179,7 @@ async function livePanel(root, { db, cats, songs, year, all, refresh }) {
     lbs.forEach(([k, b]) => { paint(b, k === lg); lrow.append(b); });
     const have = cats.filter(c => (cur.cats[c.id] || []).length);
     let busy = false;
-    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261214c'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
+    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261214d'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
       if (save) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hinata-live-r${cur.round || 1}-${lg}-${only === '_all' ? 'overview' : only}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } return blob; };
     const run = async (only, label) => { if (busy) return; busy = true; msg.textContent = `製作中：${label}…`; try { await make(only); msg.textContent = `已下載：${label}`; } catch (e) { console.error(e); msg.textContent = '製作失敗，請再按一次'; } busy = false; };
     const render = () => { grid.replaceChildren();

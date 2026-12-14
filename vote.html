@@ -527,7 +527,7 @@ import { getAuth, onAuthStateChanged, signInAnonymously, GoogleAuthProvider, sig
 import { getDatabase, ref, get, update, increment, serverTimestamp, query, limitToFirst } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 import { loadMemberSheet } from './js/members-sheet.js?v=20261211';
 import { OSHI_MEMBERS, applySheetMembers, OS_T, oshiHTML, makeOshiCard, cleanState, today, decoImgs, drawQR, preloadOshi, steadyBold } from './js/oshi.js?v=20261211';
-import { MAX, parseSetlists, parseLiveIndex, slFontCss, slFontLoad, buildData, match, buildTabs, esc, linkify, encodeShare, decodeShare, daysLeft, fmtDeadline, ytUrl, reasonLang } from './js/vote-lib.js?v=20261214c';
+import { MAX, parseSetlists, parseLiveIndex, slFontCss, slFontLoad, buildData, match, buildTabs, esc, linkify, encodeShare, decodeShare, daysLeft, fmtDeadline, ytUrl, reasonLang } from './js/vote-lib.js?v=20261214d';
 
 // 投票專用 Firebase 專案（hinata-vote）
 const FB = { apiKey: "AIzaSyDhhCVZY7kby_i3Ktf2G2FsJce1uXbrU0o", authDomain: "hinata-vote.firebaseapp.com",
@@ -837,7 +837,7 @@ async function copyTags() {
 async function setlistShare(b) {
   const k = Math.min(Math.max(slRoute().k, 0), (setl?.length || 1) - 1), sh = setl?.[k]; if (!sh || b.disabled) return;
   const old = b.textContent; b.disabled = true; b.textContent = t('slMk');
-  try { const m = await import('./js/setlist-card.js?v=20261214c'); const blob = await m.canvasBlob(await m.makeSetlistCard({ lang, year, show: sh, items, ev: slEv }));
+  try { const m = await import('./js/setlist-card.js?v=20261214d'); const blob = await m.canvasBlob(await m.makeSetlistCard({ lang, year, show: sh, items, ev: slEv }));
     const f = new File([blob], `hinata-setlist-${slEv.code}-${k + 1}.png`, { type: 'image/png' });
     if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], text: `${t('slTx')(slEv.name)}\n${location.origin}${await slPath(slEv.code)}${slHref(slEv.code, k)}` }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -912,7 +912,7 @@ async function loadReasons(id) {
   const box = () => { const b = $('#rl'); return b && b.dataset.id === id ? b : null; };
   try { await dbP; if (!db) throw 0;
     const snap = (await get(query(ref(db, `songReasons/${year}/${id}`), limitToFirst(40)))).val() || {}, rows = [];
-    Object.values(snap).forEach(r => Object.entries(r?.c || {}).forEach(([cid, tx]) => { const c = cats.find(x => x.id === cid); const tx2 = String(tx); if (['any', lang].includes(reasonLang(tx2)) && !rows.some(q => q.n === r.n && q.tx === tx2)) rows.push({ n: r.n, tx: tx2 }); }));
+    Object.values(snap).forEach(r => Object.entries(r?.c || {}).forEach(([cid, tx]) => { const c = cats.find(x => x.id === cid); const tx2 = String(tx); if (['any', lang].includes(r.l || reasonLang(tx2)) && !rows.some(q => q.n === r.n && q.tx === tx2)) rows.push({ n: r.n, tx: tx2 }); }));
     if (box()) box().innerHTML = rows.length ? rows.map(r => `<div class="rr"><b class="rn">${esc(r.n || t('guest'))}</b>☀️ <span class="rx">${esc(r.tx)}</span></div>`).join('') : `<div class="tg2">${t('whyNone')}</div>`;
   } catch { if (box()) box().innerHTML = `<div class="tg2">${t('whyFail')}</div>`; }
 }
@@ -1032,7 +1032,9 @@ async function publish() {
     const picks = Object.fromEntries(picked().map(c => [c.id, sel[c.id]])), rs = {}, byId = {}, n = (nick || '').slice(0, 20);
     picked().forEach(c => sel[c.id].forEach(id => { const x = whyOf(c.id, id).trim().slice(0, 60); if (x && !badWhy(x)) { (rs[c.id] ||= {})[id] = x; (byId[id] ||= {})[c.id] = x; } }));
     const up = { [`shares/${year}/${code}`]: { picks, ...(n ? { nick: n } : {}), ...(Object.keys(rs).length ? { reasons: rs } : {}), t: serverTimestamp() } };
-    Object.entries(byId).forEach(([id, c]) => { up[`songReasons/${year}/${id}/${code}`] = { ...(n ? { n } : {}), c }; });
+    // 這個人主要用什麼語言寫留言（看他全部的理由；分不出來就用他投票時的介面語言），存在每則留言上，讀的時候不用再判斷
+    const ls = Object.values(byId).flatMap(o => Object.values(o)).map(reasonLang), lz = ls.filter(x => x === 'zh').length, lj = ls.filter(x => x === 'ja').length, l = lz > lj ? 'zh' : lj > lz ? 'ja' : lang;
+    Object.entries(byId).forEach(([id, c]) => { up[`songReasons/${year}/${id}/${code}`] = { ...(n ? { n } : {}), c, l }; });
     pubIds.forEach(id => { if (!byId[id]) up[`songReasons/${year}/${id}/${code}`] = null; });
     await update(ref(db), up); pubIds = Object.keys(byId); pubOk = true; whyDirty = false; return true;
   } catch (e) { console.error(e); return false; }
@@ -1349,7 +1351,7 @@ async function route() {
   if (h.startsWith('#s=')) sharedS(h.slice(3)); else if (h.startsWith('#r=') || h.startsWith('#v=') || h.startsWith('#w=')) shared(h); else if (h.startsWith('#results')) results(h.split('/')[1]); else if (h === '#live') liveView(); else if (h.startsWith('#setlist')) setlistView();
   else if (h === '#admin') { head(); $('#bar').innerHTML = '';
     try { if (!window.tailwind) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.tailwindcss.com'; s.onload = ok; s.onerror = no; document.head.append(s); });
-      const m = await import('./js/vote-admin.js?v=20261214c'); m.mountAdmin($('#app'), { songs: items, cats: dcats(), year, eds: E?.editions || {} }); } catch { toast(t('fail')); } }
+      const m = await import('./js/vote-admin.js?v=20261214d'); m.mountAdmin($('#app'), { songs: items, cats: dcats(), year, eds: E?.editions || {} }); } catch { toast(t('fail')); } }
   else { render(); guideAuto(); }
 }
 (async () => {
