@@ -305,7 +305,7 @@ export function fmtDeadline(ts) {
 const ZH_ONLY = new Set('這們沒麼說聽讓嗎呢吧啊很與對歡於還雖聯關彈这们没么说听让吗很与对欢于还虽联关是了我你就也為會' + '傳圍圖團學實將帶廣從應戀戲條樂樣歲氣滿灣營爾獨當發禮經總聲舉萬蔔蔥蘿號裝覺觀訊讀變讚輕轉邊鄉醬隻雙靈顏顯驗體鬆點齊呀哦啦喔嘛耶');
 export function reasonLang(text) {
   const s = String(text || ''); let z = 0, h = 0;
-  for (const ch of s) { if (ZH_ONLY.has(ch)) z++; else if (ch >= '぀' && ch <= 'ゟ') h++; }
+  const a = [...s]; a.forEach((ch, i) => { if (ZH_ONLY.has(ch) || (ch === '但' && a[i + 1] !== 'し')) z++; else if (ch >= '぀' && ch <= 'ゟ') h++; }); // 「但」是中文連接詞；日文只用在「但し」
   if (z >= 1 && z * 5 >= h) return 'zh';
   if (z === 0 && h >= 2) return 'ja';
   return 'any';
