@@ -2,7 +2,7 @@
 import { getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, get, set, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { match } from './vote-lib.js?v=20261214a';
+import { match } from './vote-lib.js?v=20261205b';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const B = 'min-h-[44px] rounded-xl px-4 font-bold text-sm ';
 let chart;
@@ -20,10 +20,7 @@ export async function mountAdmin(root, ctx) {
   root.append(b);
 }
 // 把某一年的票統計成結果（結算用）。候選名稱存快照：之後改試算表，歷年結果頁也不會跟著變
-// ex＝不計票帳號（後台「不計票帳號」設定）：留言照常顯示，票不列入統計
-const exOf = async (db, y) => { try { return new Set(Object.keys((await get(ref(db, `config/${y}/exclude`))).val() || {})); } catch { return new Set(); } };
-function tallyOf(votes, cats, songs, year, ex = new Set()) {
-  votes = Object.fromEntries(Object.entries(votes).filter(([u]) => !ex.has(u)));
+function tallyOf(votes, cats, songs, year) {
   const mk = () => Object.fromEntries(cats.map(c => [c.id, {}]));
   const all = mk(), goog = mk(), dropped = {}; let total = 0, totalG = 0;
   // 只算「現在仍是該獎項候選」的票：試算表改過分類（例：某首歌原本誤標成 Unit 曲）後，投在錯誤獎項的票不列入
@@ -56,7 +53,7 @@ async function settleBanner(root, { db, songs, year, eds }) {
   b.onclick = async () => { if (!confirm(`結算 ${py} 年？結果頁會立刻公開，並下載一份備份（${py}.json）。`)) return;
     b.disabled = true; b.textContent = '結算中…';
     try { const votes = (await get(ref(db, `votes/${py}`))).val() || {}, cs = eds[py]?.categories || [];
-      const { result } = tallyOf(votes, cs, songs, py, await exOf(db, py)); await set(ref(db, `results/${py}`), result); saveJson(result, `${py}.json`);
+      const { result } = tallyOf(votes, cs, songs, py); await set(ref(db, `results/${py}`), result); saveJson(result, `${py}.json`);
       box.replaceChildren(el('p', 'font-bold text-sky-800', `✓ ${py} 已結算並公開（共 ${result.total} 人）。備份檔 ${py}.json 已下載，請收好。`)); }
     catch { b.disabled = false; b.textContent = `結算 ${py} 並公開結果`; alert('結算失敗，請稍後再試'); } };
   box.append(el('p', 'font-black text-sky-900', `${py} 年投票已截止，還沒結算`), el('p', 'text-sm text-slate-600 my-1', '按下去會公開結果頁，並自動下載一份備份檔。'), b);
@@ -69,8 +66,7 @@ async function panel(root, { songs, cats, year, eds = {} }) {
   try { votes = (await get(ref(db, `votes/${year}`))).val() || {}; }
   catch { root.replaceChildren(el('p', '', '沒有權限。請把 database.rules.json 裡的 ADMIN_UID 換成這個 uid 並重新發布：' + auth.currentUser?.uid)); return; }
   const filled = await fillDeadlines(db, year, eds);
-  const ex = await exOf(db, year), vt = Object.fromEntries(Object.entries(votes).filter(([u]) => !ex.has(u)));
-  const { all, goog, total, totalG, dropped, result } = tallyOf(votes, cats, songs, year, ex);
+  const { all, goog, total, totalG, dropped, result } = tallyOf(votes, cats, songs, year);
   await chartJs().catch(() => {});
   root.replaceChildren(el('h2', 'text-xl font-black', `管理後台｜${year}｜共 ${total} 人（Google ${totalG}／匿名 ${total - totalG}）`), el('p', 'text-xs text-slate-500', `資料時間：${new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false })}（按「更新數據」重新讀取，不用重新整理頁面）`));
   const dk = Object.entries(dropped); if (dk.length) root.append(el('p', 'text-sm text-amber-800 bg-amber-50 rounded-xl p-3 my-2', '已排除不在該獎項候選內的票（試算表分類改過）：' + dk.map(([k, n]) => { const [c, id] = k.split('|'); return `${songs[id]?.title || id}＠${cats.find(x => x.id === c)?.name.zh || c} ${n} 票`; }).join('、')));
@@ -97,9 +93,8 @@ async function panel(root, { songs, cats, year, eds = {} }) {
         if (Object.keys(up).length) await update(ref(db), up); alert(`已刪除 ${anon.length} 筆匿名投票`); panel(root, { songs, cats, year, eds }); } catch { alert('失敗'); } }));
   root.append(row, cv, el('p', 'text-xs text-slate-500 mt-4', '結算流程：截止 → 結算並公開 → 匯出 JSON 放到 data/results/' + year + '.json（歷年結果頁會優先讀這份）→ 結果公布 3 個月後按「刪除匿名投票」。Google 登入的投票依隱私說明保留到本人刪除。'));
   await deadlinePanel(root, { db, year, eds, filled });
-  await excludePanel(root, { db, year, votes, ex, refresh: () => panel(root, { songs, cats, year, eds }) });
   await settleBanner(root, { db, songs, year, eds });
-  await analyticsPanel(root, { db, cats, songs, year, votes: vt, all, goog });
+  await analyticsPanel(root, { db, cats, songs, year, votes, all, goog });
   await livePanel(root, { db, cats, songs, year, all, refresh: () => panel(root, { songs, cats, year, eds }) });
   draw();
   await reasonsPanel(root, { db, songs, cats, year });
@@ -175,7 +170,7 @@ async function livePanel(root, { db, cats, songs, year, all, refresh }) {
     lbs.forEach(([k, b]) => { paint(b, k === lg); lrow.append(b); });
     const have = cats.filter(c => (cur.cats[c.id] || []).length);
     let busy = false;
-    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261214a'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
+    const make = async (only, save = true) => { const m = await import('./live-card.js?v=20261205b'); const cv = await m.makeLiveCard({ lang: lg, year, live: cur, cats, items: songs, only }); const blob = await m.canvasBlob(cv);
       if (save) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hinata-live-r${cur.round || 1}-${lg}-${only === '_all' ? 'overview' : only}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } return blob; };
     const run = async (only, label) => { if (busy) return; busy = true; msg.textContent = `製作中：${label}…`; try { await make(only); msg.textContent = `已下載：${label}`; } catch (e) { console.error(e); msg.textContent = '製作失敗，請再按一次'; } busy = false; };
     const render = () => { grid.replaceChildren();
@@ -270,21 +265,6 @@ async function analyticsPanel(root, { db, cats, songs, year, votes, all = {}, go
 }
 
 // ---- 截止時間：寫入 config/年份/deadline（台灣時間）。投票規則靠這個值擋截止後的寫入，新年度開放前一定要先設好 ----
-// 不計票帳號：用分享代碼（分享連結最後 8 碼）指定；留言照常顯示，票不列入統計、速報、結算與投票人數
-async function excludePanel(root, { db, year, votes, ex, refresh }) {
-  const box = el('div', 'mt-8 bg-white rounded-xl p-4 shadow-sm'); root.append(box);
-  box.append(el('h3', 'text-lg font-black mb-1', '不計票帳號'), el('p', 'text-sm text-slate-600 mb-2', '例：主辦人自己的翻譯示範帳號。留言照常顯示，但票不列入統計、速報、結算與投票人數。輸入那個帳號的分享代碼（分享連結最後 8 碼）。'));
-  let info = {}; try { info = (await get(ref(db, `config/${year}/exclude`))).val() || {}; } catch {}
-  Object.entries(info).forEach(([u, v]) => { const r = el('div', 'flex items-center gap-3 my-1'), b = el('button', B + 'bg-rose-50 text-rose-700', '恢復計票');
-    b.onclick = async () => { try { await set(ref(db, `config/${year}/exclude/${u}`), null); refresh(); } catch { alert('失敗'); } };
-    r.append(el('span', 'font-bold', `${v?.share || ''} ${v?.nick ? '（' + v.nick + '）' : ''}${votes[u] ? '' : ' ・尚未投票'}`), b); box.append(r); });
-  const row = el('div', 'flex flex-wrap gap-2 mt-2'), inp = el('input', 'min-h-[44px] rounded-xl border border-slate-300 px-3'); inp.placeholder = '分享代碼（8 碼）';
-  const add = el('button', B + 'bg-slate-800 text-white', '設為不計票');
-  add.onclick = async () => { const code = inp.value.trim().replace(/.*[\/#=]/, ''); const hit = Object.entries(votes).find(([, v]) => v.share === code);
-    if (!hit) return alert('找不到這個分享代碼的投票，請確認已經按過投票'); let nick = ''; try { nick = (await get(ref(db, `shares/${year}/${code}/nick`))).val() || ''; } catch {}
-    try { await set(ref(db, `config/${year}/exclude/${hit[0]}`), { share: code, nick, t: Date.now() }); alert('已設為不計票'); refresh(); } catch { alert('失敗'); } };
-  row.append(inp, add); box.append(row);
-}
 async function deadlinePanel(root, { db, year, eds = {}, filled = [] }) {
   const box = el('div', 'mt-8 bg-white rounded-xl p-4 shadow-sm'); root.append(box);
   box.append(el('h3', 'text-lg font-black mb-2', '截止時間（台灣時間）'));
