@@ -1368,7 +1368,7 @@ async function route() {
   route(); addEventListener('hashchange', route); window.__ld?.(100);
   try { const app = initializeApp(FB); auth = getAuth(app); db = getDatabase(app); dbReady();
     try { deadline = (await get(ref(db, `config/${year}/deadline`))).val() || 0; } catch (e) { console.warn('讀取 config/' + year + '/deadline 失敗：請檢查 Rules 是否已「發布」，以及 databaseURL 是否正確', e); }
-    try { const n = (await get(ref(db, `stats/${year}/count`))).val(); if (typeof n === 'number') { let x = 0; try { x = Object.keys((await get(ref(db, `config/${year}/exclude`))).val() || {}).length; } catch {} count = Math.max(0, n - x); } /* 扣掉不計票帳號 */ } catch {}
+    try { const n = (await get(ref(db, `stats/${year}/count`))).val(); if (typeof n === 'number') { let x = 0; try { x = Object.keys((await get(ref(db, `config/${year}/exclude`))).val() || {}).length; } catch {} count = Math.max(0, n - x); } // 扣掉不計票帳號 } catch {}
     try { live = (await get(ref(db, `live/${year}`))).val(); if (live?.off) live = null; } catch {} liveR(); checkPrevRes();
     if (live?.cats && $('#top .chips2')) $('#top .chips2').innerHTML = chipsHTML(closed(), ed?.minCount ?? 10, deadline ? daysLeft(deadline) : null, t('cntOn')(count));
     onAuthStateChanged(auth, async u => { if (!u) { try { await signInAnonymously(auth); } catch { toast(t('conn')); } return; } user = u;
