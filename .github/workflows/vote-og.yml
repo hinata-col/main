@@ -1,0 +1,28 @@
+name: 投票頁分享縮圖換年度
+# 每天台灣時間 00:13 檢查一次；跨年後自動把 vote.html 的分享縮圖、分享標題換成新年度。
+# 急的話到 Actions 頁面選這個流程按 Run workflow。
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13 16 * * *'
+permissions:
+  contents: write
+concurrency: vote-og
+jobs:
+  og:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node .github/scripts/vote-og.mjs
+      - name: 提交變更
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vote.html
+          if git diff --cached --quiet; then echo "沒有變更"; exit 0; fi
+          git commit -m "投票頁分享縮圖換成新年度"
+          git pull --rebase
+          git push
