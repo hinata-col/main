@@ -202,7 +202,7 @@ const FB = { apiKey: "AIzaSyCe0hEKkRgO65NcIul15cuOnDEKXArLdf4", authDomain: "hnz
 const ADMIN_EMAIL = 'tingcohoshi@gmail.com';
 const app = initializeApp(FB), db = getDatabase(app), auth = getAuth(app), postsRef = ref(db, 'hnz101/posts');
 const NAME = { threads: 'Threads', ig: 'Instagram', x: 'X' };
-const SCRIPT = { threads: 'https://www.threads.net/embed.js', ig: 'https://www.instagram.com/embed.js', x: 'https://platform.twitter.com/widgets.js' };
+const SCRIPT = { threads: 'https://www.threads.com/embed.js', ig: 'https://www.instagram.com/embed.js', x: 'https://platform.twitter.com/widgets.js' };
 function parsePost(raw) {
   let u; try { u = new URL(raw.trim()); } catch (e) { return null; }
   if (u.protocol !== 'https:') return null;
@@ -215,7 +215,7 @@ function parsePost(raw) {
 }
 function embedHTML(p) {
   const u = esc(p.url), fb = `<a class="fb ph-fb" href="${u}" target="_blank" rel="noopener"><b>${NAME[p.kind]} 貼文</b>${p.who ? `<small>${esc(p.who)}</small>` : ''}<span>點這裡看原貼文</span></a>`;
-  if (p.kind === 'threads') return `<blockquote class="text-post-media" data-text-post-permalink="${u}" data-text-post-version="0">${fb}</blockquote>`;
+  if (p.kind === 'threads') { const tu = esc(p.url.replace('://threads.net', '://www.threads.com').replace('://www.threads.net', '://www.threads.com')), id = esc((p.url.match(/\/post\/([^/?#]+)/) || [])[1] || ''); return `<blockquote class="text-post-media" data-text-post-permalink="${tu}" data-text-post-version="0" id="ig-tp-${id}" data-u="${tu}" style="background:#fff;border:1px solid #00000026;border-radius:16px;max-width:650px;margin:1px;min-width:270px;padding:0;width:calc(100% - 2px)">${fb}</blockquote>`; }
   if (p.kind === 'ig') return `<blockquote class="instagram-media" data-instgrm-permalink="${u}/" data-instgrm-version="14" data-instgrm-captioned>${fb}</blockquote>`;
   return `<blockquote class="twitter-tweet" data-dnt="true" data-theme="dark">${fb}<a href="${u.replace('://x.com', '://twitter.com')}" hidden></a></blockquote>`;
 }
@@ -232,9 +232,14 @@ function render() {
   const list = posts.slice(0, shown);
   $('#feed').innerHTML = list.length ? list.map(p => `<div class="post">${embedHTML(p)}</div>`).join('') : '<div class="empty">照片整理中，晚點再來看看！</div>';
   $('#feedMore').hidden = posts.length <= shown;
-  if (list.length) loadEmbeds();
+  if (list.length) { loadEmbeds(); clearTimeout(window._tf); window._tf = setTimeout(() => {
+    document.querySelectorAll('#feed blockquote.text-post-media[data-u]').forEach(b => {
+      const f = document.createElement('iframe'); f.src = b.dataset.u + '/embed'; f.loading = 'lazy'; f.title = 'Threads 貼文';
+      f.style.cssText = 'width:100%;height:640px;border:0;border-radius:14px;background:#fff'; b.replaceWith(f);
+    }); }, 5000); }
   if (isAdmin) $('#aPosts').innerHTML = posts.map(p => `<div class="arow"><span>${NAME[p.kind]}｜${esc(p.who || p.url)}</span><button type="button" data-id="${esc(p.id)}">刪除</button></div>`).join('') || '<div class="empty">尚無資料</div>';
 }
+window.addEventListener('message', e => { if (!/threads\.(com|net)$/.test(new URL(e.origin).hostname)) return; let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) {} const h = d && (d.height || d.details?.height); if (!h) return; document.querySelectorAll('#feed iframe').forEach(f => { if (f.contentWindow === e.source) f.style.height = h + 'px'; }); });
 $('#feedMore').addEventListener('click', () => { shown += 12; render(); });
 let lastKey = '';
 onValue(postsRef, snap => {
