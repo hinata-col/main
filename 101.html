@@ -193,13 +193,13 @@ $('#when').textContent = '點燈：' + CFG.lightDate;
 <script type="module">
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* ===== 點燈照片：管理員貼公開貼文網址 → 前台嵌入顯示（資料放在 hinata-vote 的 Realtime Database：hnz101/posts）===== */
+/* ===== 點燈照片：管理員貼公開貼文網址 → 前台嵌入顯示（資料放在 hnz-vote 的 Realtime Database：hnz101/posts）===== */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, onValue, push, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-const FB = { apiKey: "AIzaSyDhhCVZY7kby_i3Ktf2G2FsJce1uXbrU0o", authDomain: "hinata-vote.firebaseapp.com",
-  databaseURL: "https://hinata-vote-default-rtdb.asia-southeast1.firebasedatabase.app/", projectId: "hinata-vote", appId: "1:185062301697:web:e29a6973fdb6b28c56e000" };
-const ADMIN_UID = 'DkkRqGV3MhUHBwHPs9OhFFau0jb2';
+const FB = { apiKey: "AIzaSyCe0hEKkRgO65NcIul15cuOnDEKXArLdf4", authDomain: "hnz-vote.firebaseapp.com",
+  databaseURL: "https://hnz-vote-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "hnz-vote", appId: "1:424454971735:web:917a0437c83d08f612de12" };
+const ADMIN_EMAIL = 'tingcohoshi@gmail.com';
 const app = initializeApp(FB), db = getDatabase(app), auth = getAuth(app), postsRef = ref(db, 'hnz101/posts');
 const NAME = { threads: 'Threads', ig: 'Instagram', x: 'X' };
 const SCRIPT = { threads: 'https://www.threads.net/embed.js', ig: 'https://www.instagram.com/embed.js', x: 'https://platform.twitter.com/widgets.js' };
@@ -249,9 +249,9 @@ let isAdmin = false;
 const showAdmin = () => { const on = location.hash === '#admin'; $('#admin').hidden = !on; if (on) $('#admin').scrollIntoView(); };
 window.addEventListener('hashchange', showAdmin); showAdmin();
 onAuthStateChanged(auth, u => {
-  isAdmin = !!u && u.uid === ADMIN_UID;
+  isAdmin = !!u && u.email === ADMIN_EMAIL;
   $('#aLogin').hidden = !!u; $('#aOut').hidden = !u; $('#aBody').hidden = !isAdmin;
-  $('#aStat').textContent = !u ? '請用管理員的 Google 帳號登入。' : isAdmin ? '已登入，可以轉貼照片。' : '這個帳號不是管理員（uid：' + u.uid + '）';
+  $('#aStat').textContent = !u ? '請用管理員的 Google 帳號登入。' : isAdmin ? '已登入，可以轉貼照片。' : '這個帳號（' + u.email + '）不是管理員';
   render();
 });
 $('#aLogin').addEventListener('click', () => signInWithPopup(auth, new GoogleAuthProvider()).catch(() => { $('#aStat').textContent = '登入失敗，請再試一次'; }));
