@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>MV 打磚塊</title>
+<meta name="claude:search" content="A one-finger endless brick breaker for phones, played under a music video. The ball is a small sun, the paddle is a cloud, and the sky turns from morning to night as bricks get harder and the ball gets faster. Scores are kept with a nickname on the device. In Traditional Chinese.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--navy:#0d3457;--sky:#1c86c4;--sun:#ffd23f;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--navy);color:#fff;font:500 16px/1.5 "Chiron GoRound TC","Huninn","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+button,input{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);max-width:520px;margin:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#mv{position:relative;aspect-ratio:16/9;width:100%;background:#06192b}
+#mv iframe,#player{position:absolute;inset:0;width:100%;height:100%;border:0}
+#nomv{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;background:#14557f}
+#nomv b{font-size:20px}#nomv span{font-size:14px}
+#bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:6px 14px;background:var(--navy)}
+#song{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#balls{display:flex;gap:4px}#balls i{width:12px;height:12px;border-radius:50%;background:var(--sun)}#balls i.off{background:#ffffff40}
+#score{font-size:24px;line-height:1.3;font-weight:900;font-variant-numeric:tabular-nums}
+#stage{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;justify-content:center;background:var(--navy);overflow:hidden}
+canvas{display:block;align-self:flex-start}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:14px 20px;overflow:auto;touch-action:auto}
+.panel>*{flex:none}
+#ready{color:var(--navy)}
+#ready h1{margin:0;font-size:30px;line-height:1.2;font-weight:900}
+#ready p{margin:0}
+#arrow{width:44px;height:44px;animation:up 1s ease-in-out infinite alternate}
+@keyframes up{to{transform:translateY(-10px)}}
+.plain{background:none;border:0;color:inherit;font-size:14px;text-decoration:underline;min-height:44px;padding:0 12px}
+.main{background:var(--sun);color:var(--navy);border:0;border-radius:99px;font-weight:900;font-size:18px;min-height:48px;padding:0 30px}
+#over{background:#0d3457f0;justify-content:flex-start}
+#over h2{margin:0;font-size:16px;font-weight:700}
+#final{font-size:52px;line-height:1;font-weight:900;color:var(--sun)}
+#sub{font-size:14px}
+#save{display:flex;gap:8px;width:100%;max-width:320px}
+#save input{flex:1;min-height:44px;border:0;border-radius:12px;padding:0 14px;font-size:16px;color:var(--navy);background:#fff}
+#save button{min-height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:700;background:#8fd6f5;color:var(--navy)}
+#board{list-style:none;margin:0;padding:0;width:100%;max-width:320px;font-size:15px}
+#board li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;padding:3px 8px;text-align:left;border-radius:8px}
+#board li.me{background:#ffffff2b}
+#board span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board b{font-variant-numeric:tabular-nums}
+@media(min-width:900px),(orientation:landscape) and (max-height:520px){
+ #app{max-width:1240px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:20px;padding:16px;align-content:center}
+ #mv{grid-row:1/3;align-self:center}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="mv"><div id="player"></div>
+    <div id="nomv" hidden><b>這裡會播 MV</b><span>目前這個頁面連不到 YouTube</span></div></div>
+  <div id="bar"><div id="song" lang="ja"></div><div id="balls" aria-label="剩餘的球"></div><div id="score">0</div></div>
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div id="ready" class="panel">
+      <svg id="arrow" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 40V8M8 21 22 7l14 14" fill="none" stroke="#0d3457" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1 id="rt">按下 MV 播放<br>遊戲就開始</h1>
+      <p>手指左右滑，用雲接住太陽</p>
+      <button id="direct" class="plain">不播 MV 直接玩</button>
+    </div>
+    <div id="over" class="panel" hidden>
+      <h2 id="why"></h2><div id="final"></div><div id="sub"></div>
+      <form id="save"><input id="nick" maxlength="12" placeholder="暱稱" aria-label="暱稱" autocomplete="off"><button>留下成績</button></form>
+      <button id="again" class="main">換一首再玩</button>
+      <ol id="board"></ol>
+    </div>
+  </div>
+</div>
+<script>
+/* ===== MV 清單（來自試算表「MV候選」；只留完整版、海外可看，2026-12-24 查；最後 4 支只放遊戲、不進試算表） ===== */
+const MVS=`eQBtQTPCyV4|ハッピーオーラ
+TEZa21jPDeY|誰よりも高く跳べ!
+oXNJIkjPhd8|僕たちは付き合っている
+svldLXix7pw|それでも歩いてる
+anW-wtEM6Eo|イマニミテイロ
+UX3ty8Xioxo|期待していない自分
+-Krg5UejBV8|キュン
+mbXtz9zGB_E|JOYFUL LOVE
+bgCR9HlsSPY|ときめき草
+Df4lUamA1Zo|ドレミソラシド
+13yytDs4TeQ|キツネ
+0hwCSU4b-2g|こんなに好きになっちゃっていいの?
+7iCf1O3tSb4|ホントの時間
+XkmXiIl41Fo|ソンナコトナイヨ
+hZQzmzXjJB0|青春の馬
+m-FRFhvM1EA|アザトカワイイ
+Z59HsgPVbWY|君しか勝たん
+YClzk5GpaHM|声の足跡
+pyMOOyEWrMg|Right?
+Q1E7duxclv8|どうする?どうする?どうする?
+Tl51xNHeP4g|世界にはThank you!が溢れている
+pZDqElqNW34|ってか
+iKa0B66oQAQ|何度でも何度でも
+_YiekxdpaQE|夢は何歳まで?
+KcpvHDt0bPc|あくびLetter
+eDupOQ6Dc9g|酸っぱい自己嫌悪
+15Hsw9QSeoc|僕なんか
+E6EItQRTmAI|飛行機雲ができる理由
+hfnS1AUCf5I|ゴーフルと君
+CuiLVLTyI3c|真夜中の懺悔大会
+26ORLsPJYHo|恋した魚は空を飛ぶ
+vgEVzGcr89w|月と星が踊るMidnight
+eroQm8ELA9o|10秒天使
+FSPzjFUQEj8|その他大勢タイプ
+lV_Boxqp-ak|ブルーベリー&ラズベリー
+0b1UKU8wPvw|One choice
+HRXrKjvkUE8|恋は逃げ足が早い
+YBvX0ZGEaO8|シーラカンス
+uV_Caa5Z_Bs|友よ 一番星だ
+vYKRIwJGRKk|Am I ready?
+PBQwERX7FvQ|見たことない魔物
+wS5GxB_JGag|ガラス窓が汚れてる
+i0ujTBnZw4M|君は0から1になれ
+wRzPuptA6yw|君はハニーデュー
+MYMyC927h0o|錆つかない剣を持て！
+Pa-wsZ5wryo|雨が降ったって
+-Uz4KJb2ies|僕に続け
+qUZagu-NL_s|絶対的第六感
+w236wAYPYTM|君を覚えてない
+ibI6-kvD1nc|夕陽Dance
+I1qSilZNvFs|卒業写真だけが知ってる
+MUDsWh8qlBQ|SUZUKA
+66jIrGmHb8w|足の小指を箪笥の角にぶつけた
+52cSFrjnImQ|Love yourself!
+F-16wnHQLLw|ジャーマンアイリス
+eWig5VFUW50|海風とわがまま
+XYTjRxWe9Jc|お願いバッハ!
+YyGPXrzvfYk|空飛ぶ車
+6jXgxpBBImA|言葉の限界
+1QDWU8leVQw|クリフハンガー
+2WEOnuwvoXE|君と生きる
+MlNNxI0MNDI|好きになるクレッシェンド
+W5AGk8Cc7zg|Kind of love
+SileUBDdAqU|Empty
+5lBX4kt4eUI|円周率
+mgFUz_c4ToM|イチャイチャ虫
+QzNd53mcPLU|風にキンモクセイ
+uVgPrRdq4QU|それでもいつか
+OB4RIdlfY-s|元気にしてた？（齊藤京子）
+uEF_qqFaYDc|いいの、拗ねてみただけ。（齊藤京子）
+ZLFQzn638N4|Step by skip（佐々木美玲）
+1qHrG27FL6s|ロマンティックがほしいなら（ぼっちぼろまる feat. 小坂菜緒・正源司陽子・藤嶌果歩）`.split('\n').map(l=>{const i=l.indexOf('|');return{id:l.slice(0,i),t:l.slice(i+1)}});
+const $=i=>document.getElementById(i);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* ===== 遊戲本體：場地固定 360×400，每支手機條件相同 ===== */
+const BALLS={}; // 空的＝用太陽
+const SPR={};for(const k in BALLS){SPR[k]=new Image();SPR[k].src=BALLS[k]}
+const PIC=!!Object.keys(BALLS).length;
+const W=360,H=400,COLS=8,BW=W/COLS,BH=20,R=PIC?11:7,PY=372,DEAD=338;
+let state='ready'; // ready → count → play → over
+let g;
+const rnd=Math.random;
+function newRow(y,t){
+  const avg=1+t/150, gap=Math.max(.06,.24-t/1200), cells=[];
+  for(let i=0;i<COLS;i++){
+    if(rnd()<gap){cells.push(null);continue}
+    const hp=Math.max(1,Math.min(5,Math.round(avg-.6+(rnd()-.5)*1.8)));
+    const r=rnd(), item=r<.045?'multi':r<.075?'wide':r<.1?'up':r<.107?'life':r<.132?'big':null;
+    cells.push({hp,max:hp,item,hit:0});
+  }
+  return{y,cells};
+}
+function reset(){
+  g={t:0,score:0,lives:3,combo:0,big:0,size:1,suit:'tako',px:W/2,tx:W/2,wide:0,push:0,wait:.9,balls:[],items:[],bits:[],rows:[],why:''};
+  for(let i=0;i<5;i++)g.rows.push(newRow(12+(4-i)*BH,0));
+  park();hud();
+}
+const rad=()=>R*g.size;
+const SUIT={multi:'santa',wide:'snow',up:'daruma',life:'wreath',big:'leaf'}; // 每種特殊磚對應一套衣服
+const pw=()=>g.wide>0?104:70;
+const speed=()=>215+215*(1-Math.exp(-g.t/260));
+const drop=()=>1.4+g.t*.0045;
+function park(){g.balls=[{x:g.px,y:PY-rad()-1,vx:0,vy:0,held:1}];g.wait=.9}
+function launch(b){const a=(rnd()-.5)*.8;b.vx=Math.sin(a);b.vy=-Math.cos(a);b.held=0}
+function norm(b){let m=Math.hypot(b.vx,b.vy)||1;b.vx/=m;b.vy/=m;
+  if(Math.abs(b.vy)<.24){b.vy=.24*(b.vy<0?-1:1);b.vx=Math.sqrt(1-b.vy*b.vy)*(b.vx<0?-1:1)}}
+function hitBrick(row,i,b){
+  const k=row.cells[i];k.hp=g.big>0?0:k.hp-1;k.hit=.12;g.combo++;
+  const mul=Math.min(5,1+Math.floor(g.combo/5));g.score+=10*mul;
+  if(k.hp<=0){
+    g.score+=10*k.max*mul;row.cells[i]=null;
+    const x=i*BW+BW/2,y=row.y+BH/2;
+    for(let n=0;n<6;n++)g.bits.push({x,y,vx:(rnd()-.5)*160,vy:(rnd()-.7)*140,l:.5,c:COLOR[k.max]});
+    if(k.item){if(g.big<=0)g.suit=SUIT[k.item];if(k.item=='big')g.big=8;else g.items.push({x,y,k:k.item})}
+  }
+}
+function moveBall(b,d){
+  const R=rad();
+  b.x+=b.vx*d;b.y+=b.vy*d;
+  if(b.x<R){b.x=R;b.vx=Math.abs(b.vx)}if(b.x>W-R){b.x=W-R;b.vx=-Math.abs(b.vx)}
+  if(b.y<R){b.y=R;b.vy=Math.abs(b.vy)}
+  let best=null;
+  for(const row of g.rows){
+    if(row.y>b.y+R||row.y+BH<b.y-R)continue;
+    for(let i=Math.max(0,Math.floor((b.x-R)/BW));i<=Math.min(COLS-1,Math.floor((b.x+R)/BW));i++){
+      if(!row.cells[i])continue;
+      const L=i*BW+1,T=row.y+1,r=L+BW-2,B=T+BH-2;
+      const cx=Math.max(L,Math.min(b.x,r)),cy=Math.max(T,Math.min(b.y,B)),q=(b.x-cx)**2+(b.y-cy)**2;
+      if(q<R*R&&g.big>0){hitBrick(row,i,b);continue} // 巨大化時直接撞穿
+      if(q<R*R&&(!best||q<best.q))best={q,row,i,L,T,r,B};
+    }
+  }
+  if(best){
+    const ox=Math.min(b.x+R-best.L,best.r-b.x+R),oy=Math.min(b.y+R-best.T,best.B-b.y+R);
+    if(ox<oy){const s=b.x<(best.L+best.r)/2?-1:1;b.vx=Math.abs(b.vx)*s;b.x+=ox*s}
+    else{const s=b.y<(best.T+best.B)/2?-1:1;b.vy=Math.abs(b.vy)*s;b.y+=oy*s}
+    hitBrick(best.row,best.i,b);
+  }
+  const hw=pw()/2;
+  if(b.vy>0&&b.y+R>PY&&b.y<PY+12&&Math.abs(b.x-g.px)<hw+R){
+    const a=Math.max(-1,Math.min(1,(b.x-g.px)/hw))*1.05;
+    b.vx=Math.sin(a);b.vy=-Math.cos(a);b.y=PY-R;g.combo=0;
+  }
+  norm(b);
+}
+function step(dt){
+  g.t+=dt;g.wide=Math.max(0,g.wide-dt);
+  if(g.big>0){g.big-=dt;if(g.big<=0&&g.suit=='leaf')g.suit='tako'}
+  g.size+=((g.big>0?2.3:1)-g.size)*Math.min(1,dt*6); // 慢慢變大、慢慢縮回
+
+  const mv=g.tx-g.px;g.px+=mv*Math.min(1,dt*30);
+  const hw=pw()/2;g.px=Math.max(hw,Math.min(W-hw,g.px));
+  // 磚塊下降；快打光時會加快補上
+  let v=drop();const low=g.rows.reduce((m,r)=>r.cells.some(Boolean)?Math.max(m,r.y):m,-99);
+  if(low<70)v=Math.max(v,45);
+  if(g.push>0){const u=Math.min(g.push,140*dt);g.push-=u;v=-u/dt}
+  for(const r of g.rows){r.y+=v*dt;for(const k of r.cells)if(k&&k.hit>0)k.hit-=dt}
+  g.rows=g.rows.filter(r=>r.cells.some(Boolean)||r.y<BH);
+  let top=Math.min(BH,...g.rows.map(r=>r.y));
+  while(top>0){top-=BH;g.rows.push(newRow(top,g.t))}
+  if(low+BH>DEAD)return end('磚塊壓下來了');
+  // 球
+  const s=speed()*dt,n=Math.ceil(s/4);
+  for(const b of g.balls){
+    if(b.held){b.x=g.px;b.y=PY-rad()-1;g.wait-=dt;if(g.wait<=0)launch(b)}
+    else for(let i=0;i<n;i++)moveBall(b,s/n);
+  }
+  g.balls=g.balls.filter(b=>b.y<H+rad()+10);
+  if(!g.balls.length){g.lives--;g.combo=0;if(g.lives<=0)return end('太陽下山了');park()}
+  // 道具
+  for(const it of g.items){it.y+=95*dt;
+    if(it.y>PY-8&&it.y<PY+16&&Math.abs(it.x-g.px)<hw+10){it.got=1;take(it.k)}}
+  g.items=g.items.filter(i=>!i.got&&i.y<H+20);
+  for(const p of g.bits){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.l-=dt}
+  g.bits=g.bits.filter(p=>p.l>0);
+}
+function take(k){
+  g.score+=50;
+  if(k=='wide')g.wide=14;
+  if(k=='up')g.push=BH*3;
+  if(k=='life')g.lives=Math.min(5,g.lives+1);
+  if(k=='multi'){const b=g.balls.find(b=>!b.held);if(b&&g.balls.length<6)for(const a of[-.5,.5]){
+    const n={x:b.x,y:b.y,vx:b.vx*Math.cos(a)-b.vy*Math.sin(a),vy:b.vx*Math.sin(a)+b.vy*Math.cos(a)};norm(n);g.balls.push(n)}}
+}
+
+/* ===== 畫面 ===== */
+const COLOR=[0,'#ffffff','#ffd23f','#ff9a4d','#f0647a','#7b5bd6'];
+const SKY=[[0,'#5cc3ee','#c9eefb'],[90,'#2f9fe0','#a5dff7'],[170,'#8d8fe0','#ffd3dc'],[240,'#ef8f6b','#ffd9a0'],[330,'#5a4a9c','#e58aa0'],[450,'#101f4d','#36528f']];
+const cv=$('c'),x=cv.getContext('2d');let sc=1;
+function mix(a,b,k){const p=(s,i)=>parseInt(s.slice(i,i+2),16);return'rgb('+[1,3,5].map(i=>Math.round(p(a,i)+(p(b,i)-p(a,i))*k))+')'}
+function sky(t){let i=0;while(i<SKY.length-2&&t>SKY[i+1][0])i++;const a=SKY[i],b=SKY[i+1],k=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));return[mix(a[1],b[1],k),mix(a[2],b[2],k)]}
+const CL=[[60,250,1],[285,205,.8],[190,310,1.2]];
+function cloud(cx,cy,s){x.beginPath();for(const[a,b,r]of[[-24,4,13],[-8,-4,18],[13,-1,15],[28,5,11]]){x.moveTo(cx+a*s+r*s,cy+b*s);x.arc(cx+a*s,cy+b*s,r*s,0,7)}x.rect(cx-24*s,cy+2*s,52*s,14*s);x.fill()}
+function sun(px,py,r,spin){x.save();x.translate(px,py);x.rotate(spin);x.strokeStyle='#0d3457';x.lineWidth=1.6;x.fillStyle='#ffb300';
+  x.beginPath();for(let i=0;i<16;i++){const q=i%2?r*.95:r*1.45,a=i*Math.PI/8;x.lineTo(Math.cos(a)*q,Math.sin(a)*q)}x.closePath();x.fill();x.stroke();
+  x.fillStyle='#ffe677';x.beginPath();x.arc(0,0,r*.8,0,7);x.fill();x.restore()}
+// 平常固定一套，打到特殊磚才換裝
+function ball(b){const r=rad();if(!PIC)return sun(b.x,b.y,r,g.t*3);
+  const p=SPR[g.suit],d=r*3.45;x.save();x.translate(b.x,b.y);x.rotate((b.vx||0)*.2);if(p.complete)x.drawImage(p,-d/2,-d/2,d,d);x.restore()}
+const LABEL={multi:'×3',wide:'↔',up:'↑',life:'+1',big:'大'};
+function draw(){
+  x.setTransform(sc,0,0,sc,0,0);
+  const[a,b]=sky(g.t),gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,a);gr.addColorStop(1,b);x.fillStyle=gr;x.fillRect(0,0,W,H);
+  if(g.t>330){x.globalAlpha=Math.min(1,(g.t-330)/80);x.fillStyle='#fff';for(let i=0;i<40;i++)x.fillRect((i*97)%W,(i*61)%330,1.6,1.6);x.globalAlpha=1}
+  x.fillStyle='#ffffff55';for(const[p,q,s]of CL)cloud((p+g.t*3*s)%(W+120)-40,q,s);
+  if(state!='ready'){
+    for(const r of g.rows)for(let i=0;i<COLS;i++){const k=r.cells[i];if(!k||r.y<-BH)continue;
+      x.fillStyle=k.hit>0?'#0d3457':COLOR[k.hp];x.beginPath();x.roundRect(i*BW+1.5,r.y+1.5,BW-3,BH-3,5);x.fill();
+      x.fillStyle=k.hp>3?'#fff':'#0d3457';
+      if(k.item&&k.hit<=0){x.font='900 12px "Chiron GoRound TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(LABEL[k.item],i*BW+BW/2,r.y+BH/2+.5)}
+      else if(k.hp>1)for(let n=0;n<k.hp;n++){x.beginPath();x.arc(i*BW+BW/2+(n-(k.hp-1)/2)*6.5,r.y+BH/2,1.8,0,7);x.fill()}}
+    const low=g.rows.reduce((m,r)=>r.cells.some(Boolean)?Math.max(m,r.y+BH):m,0);
+    if(low>DEAD-70){x.strokeStyle='#ff3b4e';x.lineWidth=2.5;x.setLineDash([8,6]);x.beginPath();x.moveTo(0,DEAD);x.lineTo(W,DEAD);x.stroke();x.setLineDash([])}
+    for(const p of g.bits){x.globalAlpha=p.l*2;x.fillStyle=p.c;x.fillRect(p.x-2.5,p.y-2.5,5,5)}x.globalAlpha=1;
+    for(const i of g.items){x.fillStyle='#0d3457';x.beginPath();x.arc(i.x,i.y,12,0,7);x.fill();x.fillStyle='#ffe677';x.font='900 12px "Chiron GoRound TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(LABEL[i.k],i.x,i.y+.5)}
+    const w=pw();x.fillStyle='#0d3457';pad(w+3,1.5);x.fillStyle='#fff';pad(w,0);
+    for(const q of g.balls)ball(q);
+    if(g.combo>=5){x.fillStyle=g.t>280?'#fff':'#0d3457';x.font='900 15px "Chiron GoRound TC",sans-serif';x.textAlign='left';x.textBaseline='alphabetic';x.fillText('連擊 ×'+Math.min(5,1+Math.floor(g.combo/5)),8,H-6)}
+  }
+  if(state=='count'){x.fillStyle='#0d3457';x.font='900 110px "Chiron GoRound TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(Math.ceil(cnt),W/2,235)}
+  if(state=='play'&&paused){x.fillStyle='#0d3457cc';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.font='900 24px "Chiron GoRound TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('暫停中，點一下繼續',W/2,H/2)}
+}
+function pad(w,o){const l=g.px-w/2;x.beginPath();x.roundRect(l,PY-o,w,13+o*2,6+o);for(const[k,r]of[[.27,8],[.52,11],[.75,8]]){x.moveTo(l+w*k-r-o,PY+3);x.arc(l+w*k,PY+3,r+o,Math.PI,Math.PI*2)}x.fill()}
+let last='';
+function hud(){const s=g.score.toLocaleString()+'|'+g.lives;if(s==last)return;last=s;$('score').textContent=g.score.toLocaleString();
+  $('balls').innerHTML=Array.from({length:Math.max(3,g.lives)},(_,i)=>`<i class="${i<g.lives?'':'off'}"></i>`).join('')}
+function fit(){const r=$('stage').getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),d=Math.min(3,devicePixelRatio||1);
+  cv.style.width=W*k+'px';cv.style.height=H*k+'px';cv.width=Math.round(W*k*d);cv.height=Math.round(H*k*d);sc=cv.width/W;if(g)draw()}
+const ro=new ResizeObserver(fit);ro.observe($('stage'));
+
+/* ===== 流程 ===== */
+let cnt=0,prev=0,paused=false;
+function frame(n){const dt=Math.min(.033,(n-prev)/1000||0);prev=n;
+  if(state=='count'){cnt-=dt;if(cnt<=0)state='play'}
+  else if(state=='play'&&!paused){step(dt);hud()}
+  draw();requestAnimationFrame(frame)}
+function start(){if(state!='ready')return;reset();$('ready').hidden=true;state='count';cnt=3;paused=false;try{window.focus();document.activeElement?.blur?.()}catch{}}
+let saved=null;
+function end(why){state='over';hud();saved=null;$('why').textContent=why;$('final').textContent=g.score.toLocaleString();
+  const s=Math.floor(g.t);$('sub').textContent=`撐了 ${Math.floor(s/60)} 分 ${s%60} 秒`;
+  $('nick').value=store.get('mvb-nick','');$('save').hidden=!g.score;board();$('over').scrollTop=0;
+  setTimeout(()=>$('over').hidden=false,350)}
+function board(){const l=store.get('mvb-board',[]),o=$('board');o.textContent='';
+  l.slice(0,10).forEach((e,i)=>{const li=document.createElement('li');if(saved&&e.at===saved)li.className='me';
+    for(const[t,v]of[['i',i+1],['span',e.n],['b',Number(e.s).toLocaleString()]]){const q=document.createElement(t);q.style.fontStyle='normal';q.textContent=v;li.append(q)}o.append(li)})}
+$('save').onsubmit=e=>{e.preventDefault();const n=$('nick').value.trim()||'おひさま';store.set('mvb-nick',n);saved=Date.now();
+  const l=store.get('mvb-board',[]);l.push({n,s:g.score,at:saved});l.sort((a,b)=>b.s-a.s);store.set('mvb-board',l.slice(0,50));$('nick').blur();$('save').hidden=true;board()};
+$('again').onclick=()=>{$('over').hidden=true;state='ready';reset();
+  if(mvOK){cue();$('ready').hidden=false}else{setSong(next());start()}};
+$('direct').onclick=start;
+const aim=e=>{const r=cv.getBoundingClientRect();g.tx=(e.clientX-r.left)/r.width*W};
+$('stage').addEventListener('pointerdown',e=>{if(paused){paused=false}aim(e)});
+// 觸控用「滑動多少、雲就移多少」，手指不用擋住雲
+let lx=null;
+addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){aim(e);return}
+  if(lx!=null&&state=='play'){const r=cv.getBoundingClientRect(),h=pw()/2;g.tx=Math.max(h,Math.min(W-h,g.tx+(e.clientX-lx)/r.width*W*1.25))}lx=e.clientX});
+$('stage').addEventListener('pointerdown',e=>{if(e.pointerType!='mouse'){lx=e.clientX;g.tx=g.px}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>lx=null);
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){g.tx=Math.max(35,Math.min(W-35,g.tx+d*34));e.preventDefault()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state=='play')paused=true});
+
+/* ===== MV：按播放＝開始；播完自動接下一首；重玩換一首 ===== */
+let queue=[],mvOK=false,player,errs=0,cur;
+function next(){if(!queue.length){queue=[...MVS];for(let i=queue.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}if(cur&&queue.at(-1).id==cur.id)queue.reverse()}return cur=queue.pop()}
+function setSong(m){$('song').textContent='♪ '+m.t}
+function cue(){const m=next();setSong(m);player.cueVideoById(m.id)}
+function playNext(){const m=next();setSong(m);player.loadVideoById(m.id)}
+function noMV(){if(mvOK)return;$('nomv').hidden=false;$('rt').textContent='先玩玩看';$('arrow').style.display='none';$('direct').className='main';$('direct').textContent='開始'}
+window.onYouTubeIframeAPIReady=()=>{
+  player=new YT.Player('player',{width:'100%',height:'100%',videoId:first.id,playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
+    onReady(){mvOK=true;$('nomv').hidden=true},
+    onStateChange(e){if(e.data==1){errs=0;if(state=='ready')start()}if(e.data==0)playNext()},
+    onError(){if(++errs>5)return;state=='ready'?cue():playNext()} // 這支不能播就換下一支
+  }})};
+const first=next();setSong(first);reset();
+const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';tag.onerror=noMV;document.head.append(tag);
+setTimeout(noMV,9000);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
