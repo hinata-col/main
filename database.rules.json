@@ -149,6 +149,18 @@
         ".read": "now > root.child('config/' + $y + '/deadline').val()",
         ".write": "auth.uid === 'DkkRqGV3MhUHBwHPs9OhFFau0jb2'"
       }
+    },
+    "hnz101": {
+      "posts": {
+        ".read": true,
+        ".write": "auth.uid === 'DkkRqGV3MhUHBwHPs9OhFFau0jb2'",
+        ".indexOn": [
+          "t"
+        ],
+        "$id": {
+          ".validate": "newData.hasChildren(['url','kind','t']) && newData.child('url').isString() && newData.child('url').val().length < 300"
+        }
+      }
     }
   }
 }

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台北101 日向坂46 聖誕點燈</title>
+<meta name="description" content="2026/12/24 台北101 為日向坂46點燈：點燈時間與大家拍的照片。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  熱鬧又溫柔的應援夜晚，霓虹像素感
+   IDEA   一張「點燈應援卡」：101 為推點亮，大家在聖誕樹上為推掛燈
+   PICTURE 霓虹像素台北天際線 + 101 LED 看板「♥日向坂46♥」，下方聖誕應援樹，每位支持者的應援燈掛成一顆裝飾
+   COLOUR 深靛夜空為底、日向天空藍輔、霓虹粉與燈籠金為點綴（深淺主題同一夜景）
+   TYPE   DotGothic16 像素字作標題，Noto Sans TC 內文；LAYOUT 單欄海報，手機優先 */
+:root{color-scheme:dark;--bg:#1b2063;--bg2:#2a3486;--deep:#141846;--ink:#eef1ff;--mute:#aab3e6;--sky:#7cc7e8;--cyan:#53f0ff;--pink:#ff6ec7;--gold:#ffc94a;--red:#e8384f;--line:#3d4aa8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.px{font-family:"DotGothic16","Noto Sans TC",monospace;font-weight:400}
+h2{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.wrap{max-width:1080px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.lead{color:var(--mute);margin:0 0 22px;max-width:60ch}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+.fld{display:grid;gap:6px;margin-bottom:14px}.fld label{font-size:14px;color:var(--mute)}
+.fld input,.fld select,.fld textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--deep);color:var(--ink)}
+.fld textarea{min-height:96px;resize:vertical}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.btn{min-height:48px;padding:10px 22px;border:0;border-radius:12px;cursor:pointer;font-family:"DotGothic16","Noto Sans TC",sans-serif;font-size:18px}
+.demo{grid-column:1/-1;justify-self:start;font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:6px 10px;display:inline-block;margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---- 質感層：深夜霓虹 + 玻璃面板 ---- */
+:root{--bg:#0c1030;--bg2:#10153d;--deep:#0a0d28;--line:#2f3a8a;--glass:rgba(40,50,130,.32);--gline:rgba(150,175,255,.22)}
+body{background:radial-gradient(1200px 600px at 80% 0%,#2a1f6e55,transparent 60%),radial-gradient(900px 500px at 0% 40%,#123a7a44,transparent 60%),linear-gradient(#0c1030,#0a0d28)}
+h2,h3{font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:700;letter-spacing:.02em}
+h2{text-shadow:0 0 18px #6f8cff55}
+.band{background:transparent!important;position:relative}
+.band+.band::before{content:"";position:absolute;top:0;left:max(5vw,16px);right:max(5vw,16px);height:1px;background:linear-gradient(90deg,transparent,var(--gline),transparent)}
+.glass{background:var(--glass);border:1px solid var(--gline);border-radius:18px;box-shadow:0 18px 50px #0008,inset 0 1px 0 #ffffff14;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.fld input,.fld select,.fld textarea{border:1px solid var(--gline);background:rgba(8,12,40,.7);border-radius:10px}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #53f0ff22}
+.btn{font-family:"Noto Sans TC",sans-serif;font-weight:700;font-size:17px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.chip{background:rgba(30,40,110,.45);border-color:var(--gline);font-size:13px;min-height:36px}
+.chip[aria-pressed=true]{box-shadow:0 0 14px #53f0ff88}
+.cta a{font-family:"Noto Sans TC",sans-serif;font-weight:700;font-size:16px;min-height:44px;transition:box-shadow .2s}
+.cta .a1{background:linear-gradient(90deg,#ff6ec7,#ff8fd6);box-shadow:0 0 22px #ff6ec788}
+.cta .a2{background:rgba(20,30,90,.5)}.cta .a2:hover{box-shadow:0 0 16px #53f0ff66}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:#0b0f33;overflow:hidden}
+.scene{position:relative;height:max(56.25vw,620px);max-height:900px;overflow:hidden}
+.si{position:absolute;top:0;left:50%;height:100%;aspect-ratio:1344/756;transform:translateX(-50%)}
+.si img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,#0c1030);pointer-events:none}
+.ttl{position:absolute;z-index:2;left:max(5vw,16px);top:clamp(40px,12vw,150px);max-width:min(560px,46vw)}
+.tag{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:14px;margin-bottom:14px}
+.tag b{border:1px solid var(--pink);color:var(--pink);padding:2px 10px;font-weight:400;background:#0b0f3399}
+.ttl h1{margin:0;font-size:clamp(40px,6.6vw,88px);line-height:1.02;background:linear-gradient(90deg,var(--pink),#c9a6ff 45%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ff6ec755) drop-shadow(3px 3px 0 #10133d)}
+.ttl .sub{font-family:"DotGothic16",sans-serif;font-size:clamp(18px,2.2vw,26px);margin:14px 0 0;color:#fff;text-shadow:0 0 12px var(--cyan)}
+.ttl .when{margin-top:16px;color:#c9d2ff;font-size:15px}
+.glow{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media(min-width:1100px){.si{left:0;transform:none;width:100%;height:auto}.scene{height:auto;aspect-ratio:1344/756;max-height:none}}
+@media(max-width:760px){.ttl{position:relative;left:auto;top:auto;max-width:none;padding:32px max(5vw,16px) 6px}.scene{height:600px}.si{transform:translateX(-78.5%)}}
+</style>
+<header class="hero">
+  <div class="scene">
+    <div class="si">
+      <img src="img/101/hero.jpg" alt="霓虹夜色下的台北101與城市天際線">
+    </div>
+    <div class="ttl" id="ttl">
+      <div class="tag"><b class="px">2026 台北101</b><span class="px">聖誕點燈・日向坂應援</span></div>
+      <h1>LIGHT UP<br>HINATA</h1>
+      <p class="sub">✦ 一起用台北101點亮日向坂 ✦</p>
+      <p class="when" id="when"></p>
+    </div>
+  </div>
+</header>
+<script>if(matchMedia('(max-width:760px)').matches){const t=document.getElementById('ttl');t.parentNode.parentNode.insertBefore(t,t.parentNode)}</script>
+
+<style>
+.sched-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;align-items:start}
+.facts{display:grid;gap:12px;padding:20px}
+.fact b{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.fact span{font-size:18px;font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:18px}
+.slot{text-align:center;padding:12px 4px;border-radius:12px;background:rgba(10,14,50,.55);border:1px solid var(--gline);font:700 clamp(17px,2.4vw,22px)/1 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.slot.past{opacity:.35}
+.slot.next{border-color:var(--pink);box-shadow:0 0 16px #ff6ec788;color:#fff}
+.snote{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:var(--mute);text-align:center}
+#nextTxt{color:var(--pink);font-weight:700}
+@media(max-width:760px){.sched-grid{grid-template-columns:1fr}}
+</style>
+<section class="band" id="schedule"><div class="wrap">
+  <h2>點燈時間</h2>
+  <p class="lead">12/24（四）18:00–22:00，共 12 次，每次 30 秒（台灣時間）。<span id="nextTxt"></span></p>
+  <div class="sched-grid">
+    <div class="facts glass">
+      <div class="fact"><b>點燈位置</b><span>台北101 外牆 59・60 樓</span></div>
+      <div class="fact"><b>推薦觀看地點</b><span>臺北市市民廣場（市政府前）</span></div>
+      <div class="fact"><b>點燈內容</b><span>♥ 日向坂46 ♥</span></div>
+    </div>
+    <div class="slots glass" id="slots"><p class="snote">※ 實際點燈可能與示意不同。</p></div>
+  </div>
+</div></section>
+
+<style>
+.posts-top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.tagbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tagbox code{font:700 clamp(18px,2.6vw,24px)/1.2 "Noto Sans TC",sans-serif;color:#fff;background:rgba(255,110,199,.16);border:1px solid #ff6ec788;border-radius:12px;padding:8px 14px}
+.tagbox button,.tagbox a{min-height:44px;padding:8px 16px;border-radius:12px;font:700 15px "Noto Sans TC",sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.tagbox button{border:2px solid var(--cyan);background:transparent;color:var(--cyan)}
+.tagbox a{background:linear-gradient(90deg,#ff6ec7,#ff8fd6);color:#2a0b22}
+.feed{columns:3 300px;column-gap:16px}
+.post{break-inside:avoid;margin:0 0 16px;border-radius:14px;overflow:hidden}
+.post blockquote{margin:0!important;min-width:0!important;max-width:100%!important}
+.post .fb{display:block;padding:18px;border:1px solid var(--gline);border-radius:14px;background:rgba(20,26,80,.6);color:var(--ink);text-decoration:none}
+.post .fb b{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-bottom:4px}
+.post .fb span{overflow-wrap:anywhere;color:var(--cyan)}
+.ph-fb small{display:block;margin-top:6px;color:var(--ink);font-weight:700}
+</style>
+<section class="band" id="photos"><div class="wrap">
+  <h2>101 點燈照片</h2>
+  <p class="lead">大家在 Threads、IG、X 分享的點燈照片，陸續轉貼到這裡 ✨</p>
+  <div class="feed" id="feed"><div class="empty">照片整理中，晚點再來看看！</div></div>
+  <button class="btn more" id="feedMore" type="button" hidden>看更多</button>
+</div></section>
+
+<style>
+.admin{background:#0e1033;border-top:3px dashed var(--cyan)}
+.agrid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.apanel{background:#1c1450;border:2px solid #5a2f6e;border-radius:16px;padding:20px}
+.apanel h3{margin:0 0 12px;font-size:20px}
+.apanel .btn{width:100%;background:var(--cyan);color:#06263a}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+.alist{max-height:380px;overflow:auto;display:grid;gap:6px}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+.arow img{width:64px;height:64px;object-fit:cover;border-radius:6px}.arow .bt{display:flex;gap:6px}.arow button.ok{border-color:var(--cyan);color:var(--cyan)}
+.arow button{min-height:40px;padding:4px 12px;border:1px solid var(--red);background:transparent;color:#ff9aa8;border-radius:8px;cursor:pointer}
+.ahd{margin:18px 0 8px;font-size:15px;color:var(--mute)}.ahd:first-child{margin-top:0}
+@media(max-width:760px){.agrid{grid-template-columns:1fr}}
+</style>
+<section class="band admin" id="admin" hidden><div class="wrap">
+  <h2>管理後台</h2>
+  <p class="lead" id="aStat"></p>
+  <div class="cta"><button class="btn" id="aLogin" type="button" style="background:var(--cyan);color:#06263a">Google 登入</button><button class="btn" id="aOut" type="button" style="background:transparent;border:2px solid var(--mute)" hidden>登出</button></div>
+  <div class="agrid" id="aBody" hidden>
+    <form class="apanel" id="postForm" autocomplete="off">
+      <h3>轉貼點燈照片</h3>
+      <div class="fld"><label for="pUrl">公開貼文網址（Threads／IG／X，一次可貼多行）</label><textarea id="pUrl" required placeholder="https://www.threads.com/@xxx/post/..."></textarea></div>
+      <button class="btn" type="submit">放到前台</button>
+      <div class="msg" id="pMsg" role="status"></div>
+    </form>
+    <div><div class="ahd">已轉貼（按兩下刪除）</div><div class="alist" id="aPosts"></div></div>
+  </div>
+</div></section>
+
+<style>
+.foot{background:var(--deep);color:var(--mute);font-size:14px;text-align:center;padding:28px 16px 40px}
+</style>
+<footer class="foot">
+  <p id="modeNote"></p>
+  <p>粉絲自發應援頁面，非日向坂46官方或台北101官方網站。</p>
+</footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG = { lightDate: '2026/12/24（四）18:00–22:00' };
+$('#when').textContent = '點燈：' + CFG.lightDate;
+/* ===== 點燈時間表 ===== */
+{
+  const SL = []; for (const h of [18, 19, 20, 21]) for (const m of [15, 35, 55]) SL.push([h, m]);
+  const at = ([h, m]) => Date.UTC(2026, 11, 24, h - 8, m, 30), box = $('#slots'), note = box.lastElementChild;
+  const draw = () => {
+    const t = Date.now(), nx = SL.findIndex(x => at(x) + 30000 > t);
+    box.innerHTML = SL.map(([h, m], i) => `<div class="slot${at([h, m]) + 30000 <= t ? ' past' : ''}${i === nx ? ' next' : ''}">${h}:${String(m).padStart(2, '0')}:30</div>`).join('');
+    box.append(note);
+    const d = nx >= 0 ? at(SL[nx]) - t : -1;
+    $('#nextTxt').textContent = nx < 0 ? '今年的點燈已經結束，謝謝大家！' : d < 864e5 && d > 0 ? `下一次點燈：${Math.floor(d / 36e5) ? Math.floor(d / 36e5) + ' 小時 ' : ''}${Math.ceil(d % 36e5 / 6e4)} 分鐘後` : d <= 0 ? '現在正在點燈！快看 101 ✨' : '';
+  };
+  draw(); setInterval(draw, 15000);
+}
+
+}
+</script>
+<script type="module">
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ===== 點燈照片：管理員貼公開貼文網址 → 前台嵌入顯示（資料放在 hinata-vote 的 Realtime Database：hnz101/posts）===== */
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getDatabase, ref, onValue, push, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+const FB = { apiKey: "AIzaSyDhhCVZY7kby_i3Ktf2G2FsJce1uXbrU0o", authDomain: "hinata-vote.firebaseapp.com",
+  databaseURL: "https://hinata-vote-default-rtdb.asia-southeast1.firebasedatabase.app/", projectId: "hinata-vote", appId: "1:185062301697:web:e29a6973fdb6b28c56e000" };
+const ADMIN_UID = 'DkkRqGV3MhUHBwHPs9OhFFau0jb2';
+const app = initializeApp(FB), db = getDatabase(app), auth = getAuth(app), postsRef = ref(db, 'hnz101/posts');
+const NAME = { threads: 'Threads', ig: 'Instagram', x: 'X' };
+const SCRIPT = { threads: 'https://www.threads.net/embed.js', ig: 'https://www.instagram.com/embed.js', x: 'https://platform.twitter.com/widgets.js' };
+function parsePost(raw) {
+  let u; try { u = new URL(raw.trim()); } catch (e) { return null; }
+  if (u.protocol !== 'https:') return null;
+  const h = u.hostname.replace(/^www\./, '');
+  const kind = /^threads\.(net|com)$/.test(h) ? 'threads' : h === 'instagram.com' ? 'ig' : /^(x|twitter)\.com$/.test(h) ? 'x' : '';
+  if (!kind) return null;
+  const path = u.pathname.replace(/\/$/, '');
+  const who = kind === 'threads' ? (path.match(/^\/(@[^/]+)/) || [])[1] : kind === 'x' ? '@' + (path.split('/')[1] || '') : '';
+  return { url: 'https://' + u.hostname + path, kind, who: who || '' };
+}
+function embedHTML(p) {
+  const u = esc(p.url), fb = `<a class="fb ph-fb" href="${u}" target="_blank" rel="noopener"><b>${NAME[p.kind]} 貼文</b>${p.who ? `<small>${esc(p.who)}</small>` : ''}<span>點這裡看原貼文</span></a>`;
+  if (p.kind === 'threads') return `<blockquote class="text-post-media" data-text-post-permalink="${u}" data-text-post-version="0">${fb}</blockquote>`;
+  if (p.kind === 'ig') return `<blockquote class="instagram-media" data-instgrm-permalink="${u}/" data-instgrm-version="14" data-instgrm-captioned>${fb}</blockquote>`;
+  return `<blockquote class="twitter-tweet" data-dnt="true" data-theme="dark">${fb}<a href="${u.replace('://x.com', '://twitter.com')}" hidden></a></blockquote>`;
+}
+let posts = [], shown = 12;
+function loadEmbeds() {
+  for (const k of new Set(posts.slice(0, shown).map(p => p.kind))) {
+    if (k === 'ig' && window.instgrm) { window.instgrm.Embeds.process(); continue; }
+    if (k === 'x' && window.twttr?.widgets) { window.twttr.widgets.load($('#feed')); continue; }
+    document.querySelector(`script[data-embed="${k}"]`)?.remove();
+    const sc = document.createElement('script'); sc.src = SCRIPT[k]; sc.async = true; sc.dataset.embed = k; document.body.append(sc);
+  }
+}
+function render() {
+  const list = posts.slice(0, shown);
+  $('#feed').innerHTML = list.length ? list.map(p => `<div class="post">${embedHTML(p)}</div>`).join('') : '<div class="empty">照片整理中，晚點再來看看！</div>';
+  $('#feedMore').hidden = posts.length <= shown;
+  if (list.length) loadEmbeds();
+  if (isAdmin) $('#aPosts').innerHTML = posts.map(p => `<div class="arow"><span>${NAME[p.kind]}｜${esc(p.who || p.url)}</span><button type="button" data-id="${esc(p.id)}">刪除</button></div>`).join('') || '<div class="empty">尚無資料</div>';
+}
+$('#feedMore').addEventListener('click', () => { shown += 12; render(); });
+let lastKey = '';
+onValue(postsRef, snap => {
+  const v = snap.val() || {};
+  const next = Object.entries(v).map(([id, x]) => ({ id, ...x })).filter(x => parsePost(x.url || '')).sort((a, b) => (b.t || 0) - (a.t || 0));
+  const key = next.map(x => x.id).join();
+  posts = next; if (key !== lastKey) { lastKey = key; render(); }
+}, () => { $('#feed').innerHTML = '<div class="empty">照片暫時讀不到，請稍後重新整理。</div>'; });
+
+/* ===== 後台（網址加 #admin）===== */
+let isAdmin = false;
+const showAdmin = () => { const on = location.hash === '#admin'; $('#admin').hidden = !on; if (on) $('#admin').scrollIntoView(); };
+window.addEventListener('hashchange', showAdmin); showAdmin();
+onAuthStateChanged(auth, u => {
+  isAdmin = !!u && u.uid === ADMIN_UID;
+  $('#aLogin').hidden = !!u; $('#aOut').hidden = !u; $('#aBody').hidden = !isAdmin;
+  $('#aStat').textContent = !u ? '請用管理員的 Google 帳號登入。' : isAdmin ? '已登入，可以轉貼照片。' : '這個帳號不是管理員（uid：' + u.uid + '）';
+  render();
+});
+$('#aLogin').addEventListener('click', () => signInWithPopup(auth, new GoogleAuthProvider()).catch(() => { $('#aStat').textContent = '登入失敗，請再試一次'; }));
+$('#aOut').addEventListener('click', () => signOut(auth));
+$('#postForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!isAdmin) return; const m = $('#pMsg');
+  let ok = 0, bad = 0, dup = 0;
+  for (const ln of $('#pUrl').value.split(/\s+/).filter(Boolean)) {
+    const p = parsePost(ln); if (!p) { bad++; continue; }
+    if (posts.some(x => x.url === p.url)) { dup++; continue; }
+    try { await push(postsRef, { ...p, t: Date.now() }); ok++; } catch (err) { bad++; m.textContent = '寫入失敗：請確認 Firebase 規則已發布'; }
+  }
+  m.textContent = `已放上 ${ok} 則` + (dup ? `，${dup} 則重複略過` : '') + (bad ? `，${bad} 則失敗或網址看不懂（只支援 Threads／IG／X 公開貼文）` : '');
+  if (ok) $('#pUrl').value = '';
+});
+$('#aPosts').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return;
+  if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = '確定刪除？'; setTimeout(() => { b.dataset.arm = ''; b.textContent = '刪除'; }, 3000); return; }
+  try { await remove(ref(db, 'hnz101/posts/' + b.dataset.id)); } catch (err) { b.textContent = '失敗'; }
+});
+</script>
+</body>
+</html>
