@@ -214,6 +214,8 @@ function parsePost(raw) {
   const who = kind === 'threads' ? (path.match(/^\/(@[^/]+)/) || [])[1] : kind === 'x' ? '@' + (path.split('/')[1] || '') : '';
   return { url: 'https://' + u.hostname + path, kind, who: who || '' };
 }
+// 同一則貼文的辨識碼：不管網址前面是 threads.net／threads.com、有沒有 www、後面有沒有多餘參數，都視為同一則
+const postKey = p => p.kind + ':' + ((p.url.match(/\/(?:post|status|p|reel|tv)\/([^/?#]+)/) || [])[1] || p.url.toLowerCase());
 function embedHTML(p) {
   const u = esc(p.url), fb = `<a class="fb ph-fb" href="${u}" target="_blank" rel="noopener"><b>${NAME[p.kind]} 貼文</b>${p.who ? `<small>${esc(p.who)}</small>` : ''}<span>點這裡看原貼文</span></a>`;
   if (p.kind === 'threads') { const tu = esc(p.url.replace(/:\/\/(www\.)?threads\.(net|com)/, '://www.threads.com')); return `<iframe class="thr" src="${tu}/embed" loading="lazy" title="Threads 貼文" style="width:100%;height:560px;border:0;border-radius:14px;background:#fff;display:block"></iframe><a class="fb ph-fb" href="${tu}" target="_blank" rel="noopener" style="margin-top:6px;padding:8px 14px"><span>在 Threads 打開這則貼文${p.who ? '（' + esc(p.who) + '）' : ''}</span></a>`; }
@@ -260,10 +262,11 @@ $('#aLogin').addEventListener('click', () => signInWithPopup(auth, new GoogleAut
 $('#aOut').addEventListener('click', () => signOut(auth));
 $('#postForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!isAdmin) return; const m = $('#pMsg');
-  let ok = 0, bad = 0, dup = 0;
+  let ok = 0, bad = 0, dup = 0; const seen = new Set();
   for (const ln of $('#pUrl').value.split(/\s+/).filter(Boolean)) {
     const p = parsePost(ln); if (!p) { bad++; continue; }
-    if (posts.some(x => x.url === p.url)) { dup++; continue; }
+    if (posts.some(x => postKey(x) === postKey(p)) || seen.has(postKey(p))) { dup++; continue; }
+    seen.add(postKey(p));
     try { await push(postsRef, { ...p, t: Date.now() }); ok++; } catch (err) { bad++; m.textContent = '寫入失敗：請確認 Firebase 規則已發布'; }
   }
   m.textContent = `已放上 ${ok} 則` + (dup ? `，${dup} 則重複略過` : '') + (bad ? `，${bad} 則網址不能用（Threads 要貼「threads.com/@帳號/post/…」的完整網址，分享短網址不行）` : '');
