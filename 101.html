@@ -210,6 +210,7 @@ function parsePost(raw) {
   const kind = /^threads\.(net|com)$/.test(h) ? 'threads' : h === 'instagram.com' ? 'ig' : /^(x|twitter)\.com$/.test(h) ? 'x' : '';
   if (!kind) return null;
   const path = u.pathname.replace(/\/$/, '');
+  if (kind === 'threads' && !/^\/@[^/]+\/post\/[^/]+/.test(path)) return null;
   const who = kind === 'threads' ? (path.match(/^\/(@[^/]+)/) || [])[1] : kind === 'x' ? '@' + (path.split('/')[1] || '') : '';
   return { url: 'https://' + u.hostname + path, kind, who: who || '' };
 }
@@ -265,7 +266,7 @@ $('#postForm').addEventListener('submit', async e => {
     if (posts.some(x => x.url === p.url)) { dup++; continue; }
     try { await push(postsRef, { ...p, t: Date.now() }); ok++; } catch (err) { bad++; m.textContent = '寫入失敗：請確認 Firebase 規則已發布'; }
   }
-  m.textContent = `已放上 ${ok} 則` + (dup ? `，${dup} 則重複略過` : '') + (bad ? `，${bad} 則失敗或網址看不懂（只支援 Threads／IG／X 公開貼文）` : '');
+  m.textContent = `已放上 ${ok} 則` + (dup ? `，${dup} 則重複略過` : '') + (bad ? `，${bad} 則網址不能用（Threads 要貼「threads.com/@帳號/post/…」的完整網址，分享短網址不行）` : '');
   if (ok) $('#pUrl').value = '';
 });
 $('#aPosts').addEventListener('click', async e => {
