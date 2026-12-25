@@ -80,7 +80,7 @@ h2{text-shadow:0 0 18px #6f8cff55}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{min-height:38px;padding:4px 14px;border-radius:999px;border:1px solid var(--gline);background:rgba(20,26,80,.5);color:var(--ink);font:14px "Noto Sans TC",sans-serif;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--cyan);color:#06263a;border-color:var(--cyan);font-weight:700}
-.wall{max-width:1180px;margin:0 auto;columns:4 260px;column-gap:14px}
+.wall{max-width:1180px;margin:0 auto;columns:3 340px;column-gap:16px}
 .card{break-inside:avoid;margin:0 0 14px;background:#fff;color:#15172b;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #0006;display:block;text-decoration:none;transition:transform .15s}
 .card:hover{transform:translateY(-2px)}
 .card .im{position:relative;background:#e9ecf5}
@@ -92,9 +92,9 @@ h2{text-shadow:0 0 18px #6f8cff55}
 .card .au i{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--pink));flex:none;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px}
 .card .tx{margin:8px 0 0;font-size:14px;line-height:1.55;color:#40435a;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .card .go{margin-top:10px;font-size:12px;color:#6a7090}
-.card iframe{display:block;width:100%;height:520px;border:0;background:#fff}
+.card iframe{display:block;width:100%;min-width:300px;height:620px;border:0;background:#fff;transition:height .2s}
 .wall .empty{column-span:all;text-align:center;color:var(--mute);padding:40px 0}
-@media(max-width:600px){.wall{columns:2 150px;column-gap:10px}.card{margin-bottom:10px;border-radius:12px}.card .bd{padding:10px}.card .tx{font-size:13px;-webkit-line-clamp:3}.card .au{font-size:13px}.card iframe{height:440px}}
+@media(max-width:720px){.wall{columns:1;max-width:520px}.card{margin-bottom:12px}}
 </style>
 <main class="wall-band" id="wall">
   <div class="wall-head">
@@ -233,6 +233,14 @@ function render() {
   if (isAdmin) $('#aPosts').innerHTML = posts.map(p => `<div class="arow">${safeImg(p.img) ? `<img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${NAME[p.kind]}｜${esc(p.name || p.who || p.url)}</span><button type="button" data-id="${esc(p.id)}">刪除</button></div>`).join('') || '<div class="empty">尚無資料</div>';
 }
 $('#feedMore').addEventListener('click', () => { shown += 24; render(); });
+/* Threads／IG 的貼文框會回報自己的高度，收到就把框調成剛好的高度，不留空白也不被切掉 */
+window.addEventListener('message', e => {
+  let host = ''; try { host = new URL(e.origin).hostname; } catch (x) { return; }
+  if (!/(^|\.)(threads\.(com|net)|instagram\.com)$/.test(host)) return;
+  let d = e.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
+  const h = +(d?.details?.height || d?.height || 0); if (!(h > 80 && h < 4000)) return;
+  document.querySelectorAll('#feed iframe').forEach(f => { if (f.contentWindow === e.source) f.style.height = Math.ceil(h) + 'px'; });
+});
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.k; shown = 24; $('#tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
 onValue(postsRef, snap => {
   const v = snap.val() || {};
