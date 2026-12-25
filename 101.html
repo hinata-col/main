@@ -187,6 +187,17 @@ function parsePost(raw) {
   const who = kind === 'threads' ? path.match(/^\/(@[^/]+)/)[1] : kind === 'x' ? '@' + path.split('/')[1] : '';
   return { url: 'https://' + host + path, kind, who };
 }
+/* 從貼文網址算出發文時間：X 的貼文編號、Threads／IG 的短碼裡都藏著發文時間 */
+function postTime(p) {
+  try {
+    const id = (p.url.match(/\/(?:post|status|p|reel|tv)\/([^/?#]+)/) || [])[1] || '';
+    let ms = 0;
+    if (p.kind === 'x') ms = Number((BigInt(id) >> 22n) + 1288834974657n);
+    else { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'; let n = 0n; for (const c of id.slice(0, 11)) { const v = A.indexOf(c); if (v < 0) throw 0; n = n * 64n + BigInt(v); } ms = Number((n >> 23n) + 1314220021721n); }
+    if (ms > 1.6e12 && ms < Date.now() + 864e5) return ms;
+  } catch (e) {}
+  return p.t || 0;
+}
 const postKey = p => p.kind + ':' + ((p.url.match(/\/(?:post|status|p|reel|tv)\/([^/?#]+)/) || [])[1] || p.url.toLowerCase());
 
 /* ---- 透過公開代理讀取貼文網頁：把分享短網址換成完整網址，順便抓縮圖、帳號、內文 ---- */
@@ -244,7 +255,7 @@ window.addEventListener('message', e => {
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.k; shown = 24; $('#tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
 onValue(postsRef, snap => {
   const v = snap.val() || {};
-  posts = Object.entries(v).map(([id, x]) => ({ id, ...x })).filter(x => x.url && parsePost(x.url)).sort((a, b) => (b.t || 0) - (a.t || 0));
+  posts = Object.entries(v).map(([id, x]) => ({ id, ...x })).filter(x => x.url && parsePost(x.url)).map(x => ({ ...x, pt: postTime(x) })).sort((a, b) => b.pt - a.pt);
   render();
 }, () => { $('#feed').innerHTML = '<div class="empty">貼文暫時讀不到，請稍後重新整理。</div>'; });
 
