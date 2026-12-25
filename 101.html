@@ -122,6 +122,22 @@ h2{text-shadow:0 0 18px #6f8cff55}
 </div></section>
 
 <style>
+.sub{max-width:1180px;margin:0 auto;padding:0 max(4vw,12px) 40px}
+.sub .ibox{background:rgba(20,26,80,.45);border:1px solid var(--gline);border-radius:16px;padding:18px}
+.sub h2{font-size:20px;margin:0 0 6px}.sub p.lead{margin:0 0 12px;font-size:15px}
+.sub form{display:flex;gap:10px;flex-wrap:wrap}
+.sub input{flex:1 1 260px;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--gline);background:rgba(8,12,40,.7);color:var(--ink);font:16px "Noto Sans TC",sans-serif}
+.sub button{min-height:46px;padding:0 22px;border:0;border-radius:10px;background:var(--cyan);color:#06263a;font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
+.sub .msg{margin-top:8px;font-size:14px;color:var(--cyan);min-height:20px}
+</style>
+<section class="sub" id="submit"><div class="ibox">
+  <h2>你的點燈貼文還沒在牆上？</h2>
+  <p class="lead">貼上你在 Threads、X 或 Instagram 的公開貼文網址，確認後就會放上來。</p>
+  <form id="subForm" autocomplete="off"><input id="subUrl" type="url" inputmode="url" required placeholder="https://www.threads.com/..." aria-label="貼文網址"><button type="submit">送出</button></form>
+  <div class="msg" id="subMsg" role="status"></div>
+</div></section>
+
+<style>
 .admin{background:#0e1033;border-top:3px dashed var(--cyan)}
 .agrid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
 .apanel{background:#1c1450;border:2px solid #5a2f6e;border-radius:16px;padding:20px}
@@ -146,7 +162,7 @@ h2{text-shadow:0 0 18px #6f8cff55}
       <button class="btn" type="submit">放到前台</button>
       <div class="msg" id="pMsg" role="status"></div>
     </form>
-    <div><div class="ahd">已轉貼（按兩下刪除）</div><div class="alist" id="aPosts"></div></div>
+    <div><div class="ahd">網友投稿（按「通過」就會放上前台）</div><div class="alist" id="aPend" style="margin-bottom:10px"></div><div class="ahd">已轉貼（按兩下刪除）</div><div class="alist" id="aPosts"></div></div>
   </div>
 </div></section>
 
@@ -164,7 +180,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 /* ===== 資料放在 hnz-vote 的 Realtime Database：hnz101/posts ===== */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getDatabase, ref, onValue, push, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { getDatabase, ref, onValue, push, remove, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 const FB = { apiKey: "AIzaSyCe0hEKkRgO65NcIul15cuOnDEKXArLdf4", authDomain: "hnz-vote.firebaseapp.com",
   databaseURL: "https://hnz-vote-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "hnz-vote", appId: "1:424454971735:web:917a0437c83d08f612de12" };
 const ADMIN_EMAIL = 'tingcohoshi@gmail.com';
@@ -258,17 +274,17 @@ window.addEventListener('hashchange', showAdmin); showAdmin();
 onAuthStateChanged(auth, u => {
   isAdmin = !!u && u.email === ADMIN_EMAIL;
   $('#aLogin').hidden = !!u; $('#aOut').hidden = !u; $('#aBody').hidden = !isAdmin;
+  watchPend();
   $('#aStat').textContent = !u ? '請用管理員的 Google 帳號登入。' : isAdmin ? '已登入，可以轉貼貼文。' : '這個帳號（' + u.email + '）不是管理員';
   render();
 });
 $('#aLogin').addEventListener('click', () => signInWithPopup(auth, new GoogleAuthProvider()).catch(() => { $('#aStat').textContent = '登入失敗，請再試一次'; }));
 $('#aOut').addEventListener('click', () => signOut(auth));
-$('#postForm').addEventListener('submit', async e => {
-  e.preventDefault(); if (!isAdmin) return; const m = $('#pMsg'), btn = e.target.querySelector('button');
-  const lines = $('#pUrl').value.split(/\s+/).filter(Boolean); let ok = 0, dup = 0; const bad = [], seen = new Set();
-  btn.disabled = true;
+/* 把網址轉成貼文並放上前台；回傳 {ok, dup, bad} */
+async function addUrls(lines, onStep) {
+  let ok = 0, dup = 0; const bad = [], seen = new Set();
   for (let i = 0; i < lines.length; i++) {
-    m.textContent = `處理中 ${i + 1}／${lines.length}…`;
+    onStep && onStep(i, lines.length);
     let raw = lines[i], p = parsePost(raw), info = null;
     if (!p) { info = await peek(raw); p = info?.full ? parsePost(info.full) : null; }
     if (!p) { bad.push(raw); continue; }
@@ -276,12 +292,51 @@ $('#postForm').addEventListener('submit', async e => {
     seen.add(postKey(p));
     if (!info) info = await peek(p.url);
     const rec = { ...p, t: Date.now() };
-    if (info) { if (safeImg(info.img)) rec.img = info.img.slice(0, 900); const nm = nameFrom(info.title, p.who); if (nm) rec.name = nm.slice(0, 60); const tx = cleanText(info.text, info.title); if (tx) rec.text = tx; }
+    if (info) { if (safeImg(info.img)) rec.img = info.img.slice(0, 900); const nm = nameFrom(info.title, p.who, info.author); if (nm) rec.name = nm.slice(0, 60); const tx = cleanText(info.text, info.title); if (tx) rec.text = tx; }
     try { await push(postsRef, rec); ok++; } catch (err) { bad.push(raw); }
   }
+  return { ok, dup, bad };
+}
+$('#postForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!isAdmin) return; const m = $('#pMsg'), btn = e.target.querySelector('button');
+  const lines = $('#pUrl').value.split(/\s+/).filter(Boolean);
+  btn.disabled = true;
+  const { ok, dup, bad } = await addUrls(lines, (i, n) => { m.textContent = `處理中 ${i + 1}／${n}…`; });
   btn.disabled = false;
   m.textContent = `已放上 ${ok} 則` + (dup ? `，${dup} 則重複略過` : '') + (bad.length ? `，${bad.length} 則讀不到（可能是私人帳號或網路忙碌，留在框裡可以再按一次）` : '');
   $('#pUrl').value = bad.join('\n');
+});
+
+/* ===== 網友投稿：hnz101/pending（大家都能送，只有管理員看得到）===== */
+const pendRef = ref(db, 'hnz101/pending');
+const okLink = raw => { try { const u = new URL(raw.trim()); return u.protocol === 'https:' && !!kindOf(u); } catch (e) { return false; } };
+$('#subForm').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('#subMsg'), raw = $('#subUrl').value.trim();
+  if (!okLink(raw)) { m.textContent = '請貼 Threads、X 或 Instagram 的貼文網址'; return; }
+  const p = parsePost(raw);
+  if (p && posts.some(x => postKey(x) === postKey(p))) { m.textContent = '這則已經在貼文牆上囉！'; return; }
+  e.target.querySelector('button').disabled = true;
+  try { await push(pendRef, { url: raw.slice(0, 290), t: serverTimestamp() }); m.textContent = '收到了，謝謝分享！確認後就會放上來 ☀'; $('#subUrl').value = ''; }
+  catch (err) { m.textContent = '送出失敗，請稍後再試'; }
+  e.target.querySelector('button').disabled = false;
+});
+let pending = [], stopPend = null;
+function renderPend() {
+  if (!isAdmin) return;
+  $('#aPend').innerHTML = pending.length ? pending.map(x => `<div class="arow"><a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--cyan);overflow-wrap:anywhere">${esc(x.url)}</a><div class="bt"><button type="button" class="ok" data-ok="${esc(x.id)}">通過</button><button type="button" data-del="${esc(x.id)}">刪除</button></div></div>`).join('') : '<div class="empty">目前沒有網友投稿</div>';
+}
+function watchPend() {
+  if (stopPend) { stopPend(); stopPend = null; }
+  if (!isAdmin) return;
+  stopPend = onValue(pendRef, snap => { pending = Object.entries(snap.val() || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => (a.t || 0) - (b.t || 0)); renderPend(); }, () => {});
+}
+$('#aPend').addEventListener('click', async e => {
+  const ok = e.target.closest('button[data-ok]'), del = e.target.closest('button[data-del]');
+  if (ok) { const x = pending.find(y => y.id === ok.dataset.ok); if (!x) return; ok.disabled = true; ok.textContent = '處理中…';
+    const r = await addUrls([x.url]);
+    if (r.ok || r.dup) { await remove(ref(db, 'hnz101/pending/' + x.id)).catch(() => {}); } else { ok.disabled = false; ok.textContent = '讀不到，再按一次'; } return; }
+  if (del) { if (del.dataset.arm !== '1') { del.dataset.arm = '1'; del.textContent = '確定？'; setTimeout(() => { del.dataset.arm = ''; del.textContent = '刪除'; }, 3000); return; }
+    try { await remove(ref(db, 'hnz101/pending/' + del.dataset.del)); } catch (err) { del.textContent = '失敗'; } }
 });
 $('#aPosts').addEventListener('click', async e => {
   const b = e.target.closest('button[data-id]'); if (!b) return;
