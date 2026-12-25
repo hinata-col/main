@@ -1,0 +1,44 @@
+// 101 點燈頁：每隔幾小時去各平台重新拿一次貼文預覽圖的「網址」（不下載、不保存照片本身），
+// 寫進 data/101-thumbs.json。脆的圖片網址有時效，這樣前台的預覽圖就不會過期。
+import { readFile, writeFile } from 'node:fs/promises';
+const DB = 'https://hnz-vote-default-rtdb.asia-southeast1.firebasedatabase.app/hnz101/posts.json';
+const OUT = 'data/101-thumbs.json';
+const UA = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)';
+const keyOf = p => p.kind + ':' + ((p.url.match(/\/(?:post|status|p|reel|tv)\/([^/?#]+)/) || [])[1] || p.url.toLowerCase());
+const dec = s => String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d));
+const meta = (html, k) => { const m = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*content=["']([^"']*)["']`, 'i')) || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${k}["']`, 'i')); return m ? dec(m[1]) : ''; };
+async function og(url) {
+  const r = await fetch(url, { headers: { 'user-agent': UA, 'accept-language': 'zh-TW,ja;q=0.8,en;q=0.6' }, redirect: 'follow' });
+  if (!r.ok) throw new Error(r.status);
+  const h = await r.text();
+  return { img: meta(h, 'og:image'), title: meta(h, 'og:title'), text: meta(h, 'og:description') };
+}
+async function xInfo(p) {
+  const id = (p.url.match(/status\/(\d+)/) || [])[1];
+  const r = await fetch('https://api.fxtwitter.com/status/' + id); if (!r.ok) throw new Error(r.status);
+  const t = (await r.json()).tweet || {};
+  const m = t.media || {}, img = m.photos?.[0]?.url || m.videos?.[0]?.thumbnail_url || m.mosaic?.formats?.jpeg || '';
+  return { img, name: t.author?.name || '', text: t.text || '' };
+}
+const nameFrom = (title, who) => { const m = String(title || '').match(/^(.*?)\s*\((@[\w.]+)\)/); return m ? m[1].trim() : ''; };
+const clean = t => String(t || '').replace(/^.*?on (?:Threads|Instagram)[:：]?\s*/i, '').replace(/^["“]|["”]$/g, '').trim().slice(0, 200);
+
+const posts = Object.values((await (await fetch(DB)).json()) || {}).filter(p => p && p.url && p.kind);
+let old = {}; try { old = JSON.parse(await readFile(OUT, 'utf8')); } catch {}
+const out = {};
+for (const p of posts) {
+  const k = keyOf(p);
+  try {
+    let info;
+    if (p.kind === 'x') info = await xInfo(p);
+    else { const o = await og(p.url); info = { img: o.img, name: nameFrom(o.title, p.who), text: clean(o.text) }; }
+    if (!/^https:\/\//.test(info.img || '')) throw new Error('no image');
+    out[k] = { img: info.img, name: info.name || old[k]?.name || '', text: info.text || old[k]?.text || '', at: Date.now() };
+  } catch (e) {
+    if (old[k]) out[k] = old[k];   // 這次抓不到就沿用上次的
+    console.log('skip', k, e.message);
+  }
+  await new Promise(r => setTimeout(r, 800));
+}
+await writeFile(OUT, JSON.stringify(out, null, 1) + '\n');
+console.log('done', Object.keys(out).length, '/', posts.length);

@@ -77,22 +77,21 @@ h2{text-shadow:0 0 18px #6f8cff55}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--gline);width:100%;overflow-x:auto}
 .tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;color:var(--mute);font:15px "Noto Sans TC",sans-serif;cursor:pointer}
 .tabs button[aria-pressed=true]{color:#fff;border-bottom-color:var(--cyan);font-weight:700}
-.wall{max-width:1180px;margin:0 auto;columns:3 340px;column-gap:16px}
-.card{break-inside:avoid;margin:0 0 14px;background:#fff;color:#15172b;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #0006;display:block;text-decoration:none;transition:transform .15s}
-.card:hover{transform:translateY(-2px)}
-.card{background:#fff}
-.tlink{display:block;padding:8px 14px 10px;font-size:13px;color:#5b6180;text-decoration:none;border-top:1px solid #eef0f6}
-.card .im img{display:block;width:100%;height:auto;min-height:120px;object-fit:cover}
-.card .pf{position:absolute;left:10px;top:10px;padding:2px 10px;border-radius:999px;font:700 12px/1.6 "Noto Sans TC",sans-serif;color:#fff;background:#000c}
-.card .pf.ig{background:linear-gradient(45deg,#7024C4,#C21975,#F58529)}
-.card .bd{padding:12px 14px 14px}
-.card .au{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
-.card .au i{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--pink));flex:none;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px}
-.card .tx{margin:8px 0 0;font-size:14px;line-height:1.55;color:#40435a;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.card .go{margin-top:10px;font-size:12px;color:#6a7090}
-.card iframe{display:block;width:100%;min-width:300px;height:620px;border:0;background:#fff;transition:height .2s}
-.wall .empty{column-span:all;text-align:center;color:var(--mute);padding:40px 0}
-@media(max-width:720px){.wall{columns:1;max-width:520px}.card{margin-bottom:12px}}
+.wall{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{position:relative;display:block;aspect-ratio:4/5;border-radius:26px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(160deg,#2b3a92,#5b3fd0 55%,#ff6ec7);box-shadow:0 10px 28px #0007;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 40%,#000a 78%,#000d)}
+.card .pf{position:absolute;z-index:2;left:14px;top:14px;padding:3px 12px;border-radius:999px;font:800 12px/1.7 "Noto Sans TC",sans-serif;letter-spacing:.04em;background:#fff;color:#111}
+.card .pf.ig{background:linear-gradient(45deg,#7024C4,#C21975,#F58529);color:#fff}.card .pf.x{background:#000;color:#fff}
+.card .bd{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:14px 16px 16px}
+.card .nm{font:800 clamp(16px,2vw,19px)/1.3 "Noto Sans TC",sans-serif;text-shadow:0 1px 6px #0009;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .hd{font-size:13px;opacity:.8;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .tx{margin:6px 0 0;font-size:13px;line-height:1.5;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card.noimg .bd{top:0;display:flex;flex-direction:column;justify-content:flex-end}
+.card.noimg .tx{-webkit-line-clamp:6;font-size:15px}
+.wall .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 0}
+@media(max-width:600px){.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{border-radius:20px}.card .pf{left:10px;top:10px;font-size:11px;padding:2px 10px}.card .bd{padding:10px 12px 12px}.card .nm{font-size:15px}.card .hd{font-size:12px}.card .tx{display:none}.card.noimg .tx{display:-webkit-box;font-size:13px}}
 </style>
 <main class="wall-band" id="wall">
   <div class="wall-head">
@@ -209,7 +208,9 @@ const PROXIES = [
 async function peek(u) {
   for (const f of PROXIES) {
     try {
-      const { html, final } = await Promise.race([f(u), new Promise((_, no) => setTimeout(() => no(0), 15000))]);
+      const res = await Promise.race([f(u), new Promise((_, no) => setTimeout(() => no(0), 15000))]);
+      const { html, final } = res;
+      if (res.meta) { const d = res.meta, full = [final, u].find(x => parsePost(x || '')) || ''; if (full || d.image?.url) return { full, img: d.image?.url || '', title: d.title || '', text: d.description || '', author: d.author || '' }; continue; }
       if (!html && !final) continue;
       const d = new DOMParser().parseFromString(html, 'text/html'), m = k => d.querySelector(`meta[property="${k}"],meta[name="${k}"]`)?.content || '';
       const canon = m('og:url') || d.querySelector('link[rel=canonical]')?.href || '';
@@ -225,42 +226,23 @@ const nameFrom = (title, who) => { const m = String(title || '').match(/^(.*?)\s
 /* ---- 貼文牆 ---- */
 let posts = [], shown = 24, tab = '', isAdmin = false;
 const safeImg = u => /^https:\/\//.test(u || '') ? u : '';
-/* 每則都直接嵌入原貼文：每次打開網頁都即時向平台讀取，照片不會過期 */
-function embedSrc(p) {
-  const id = (p.url.match(/\/(?:post|status|p|reel|tv)\/([^/?#]+)/) || [])[1] || '';
-  if (p.kind === 'threads') return p.url + '/embed';
-  if (p.kind === 'ig') return 'https://www.instagram.com/' + (p.url.includes('/reel/') ? 'reel' : 'p') + '/' + id + '/embed/captioned/';
-  return 'https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=light&id=' + id;
-}
+/* 照片卡片：預覽圖直接從平台讀取（不下載、不保存照片），網址由 GitHub 每 6 小時自動更新一次，所以不會過期 */
+let thumbs = {};
+fetch('data/101-thumbs.json?v=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(j => { thumbs = j || {}; render(); }).catch(() => {});
 function cardHTML(p) {
-  if (p.kind === 'threads') {
-    const u = esc(p.url);
-    return `<div class="card" data-id="${esc(p.id)}"><iframe src="${u}/embed" loading="lazy" title="Threads 貼文"></iframe><a class="tlink" href="${u}" target="_blank" rel="noopener">${esc(p.who || '')}・在 Threads 打開 ↗</a></div>`;
-  }
-  return `<div class="card" data-id="${esc(p.id)}"><iframe src="${esc(embedSrc(p))}" loading="lazy" title="${NAME[p.kind]} 貼文" allowtransparency="true"></iframe></div>`;
-}
-function loadThreads() {
-  if (!document.querySelector('#feed blockquote.text-post-media')) return;
-  document.querySelector('script[data-embed="threads"]')?.remove();
-  const sc = document.createElement('script'); sc.src = 'https://www.threads.com/embed.js'; sc.async = true; sc.dataset.embed = 'threads'; document.body.append(sc);
+  const th = thumbs[postKey(p)] || {}, img = safeImg(th.img || p.img), name = th.name || p.name || '', text = th.text || p.text || '';
+  const u = esc(p.url), nm = esc(name || p.who || NAME[p.kind] + ' 使用者'), hd = name && p.who && name.replace(/^@/, '') !== p.who.replace(/^@/, '') ? esc(p.who) : '';
+  return `<a class="card${img ? '' : ' noimg'}" href="${u}" target="_blank" rel="noopener" data-id="${esc(p.id)}">${img ? `<img src="${esc(img)}" alt="${nm} 的點燈照片" loading="lazy" referrerpolicy="no-referrer">` : ''}<span class="pf ${p.kind}">${NAME[p.kind].toUpperCase()}</span><div class="bd"><div class="nm">${nm}</div>${hd ? `<div class="hd">${hd}</div>` : ''}${text ? `<p class="tx">${esc(text)}</p>` : ''}</div></a>`;
 }
 function render() {
   const all = tab ? posts.filter(p => p.kind === tab) : posts, list = all.slice(0, shown);
   $('#wallCnt').textContent = posts.length > 100 ? `${posts.length} 則` : '';
   $('#feed').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">貼文整理中，晚點再來看看！</div>';
+  $('#feed').querySelectorAll('.card img').forEach(im => im.addEventListener('error', () => { im.closest('.card').classList.add('noimg'); im.remove(); }, { once: true }));
   $('#feedMore').hidden = all.length <= shown;
   if (isAdmin) $('#aPosts').innerHTML = posts.map(p => `<div class="arow">${safeImg(p.img) ? `<img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${NAME[p.kind]}｜${esc(p.name || p.who || p.url)}</span><button type="button" data-id="${esc(p.id)}">刪除</button></div>`).join('') || '<div class="empty">尚無資料</div>';
 }
 $('#feedMore').addEventListener('click', () => { shown += 24; render(); });
-/* Threads／IG 的貼文框會回報自己的高度，收到就把框調成剛好的高度，不留空白也不被切掉 */
-window.addEventListener('message', e => {
-  let host = ''; try { host = new URL(e.origin).hostname; } catch (x) { return; }
-  if (!/(^|\.)(threads\.(com|net)|instagram\.com|twitter\.com)$/.test(host)) return;
-  let d = e.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
-  const tw = d?.['twttr.embed']; const h = +(tw ? (tw.method === 'twttr.private.resize' && tw.params?.[0]?.height) : (d?.details?.height || d?.height || 0));
-  if (!(h > 80 && h < 4000)) return;
-  document.querySelectorAll('#feed iframe').forEach(f => { if (f.contentWindow === e.source) f.style.height = Math.ceil(h) + 'px'; });
-});
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.k; shown = 24; $('#tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
 onValue(postsRef, snap => {
   const v = snap.val() || {};

@@ -1,0 +1,31 @@
+name: 101 點燈頁預覽圖網址更新
+# 每 6 小時去 Threads／IG／X 重新拿一次貼文預覽圖的網址（只存網址，不下載照片），前台預覽圖就不會過期。
+# 急的話到 Actions 頁面選這個流程按 Run workflow。
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/hnz101-thumbs.yml', '.github/scripts/hnz101-thumbs.mjs']
+  schedule:
+    - cron: '23 */6 * * *'
+permissions:
+  contents: write
+concurrency: hnz101-thumbs
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 更新預覽圖網址
+        run: node .github/scripts/hnz101-thumbs.mjs
+      - name: 提交變更
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/101-thumbs.json
+          if git diff --cached --quiet; then echo "沒有變更"; exit 0; fi
+          git commit -m "更新 101 點燈頁預覽圖網址"
+          git pull --rebase
+          git push
