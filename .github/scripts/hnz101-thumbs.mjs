@@ -11,7 +11,11 @@ async function og(url) {
   const r = await fetch(url, { headers: { 'user-agent': UA, 'accept-language': 'zh-TW,ja;q=0.8,en;q=0.6' }, redirect: 'follow' });
   if (!r.ok) throw new Error(r.status);
   const h = await r.text();
-  return { img: meta(h, 'og:image'), title: meta(h, 'og:title'), text: meta(h, 'og:description') };
+  // Threads 的 og:image 常是「貼文截圖卡」（t39.92108），優先找貼文裡真正的照片（t51.xxxx-15；-19 是大頭貼，略過）
+  const raw = h.replace(/\\u0026/g, '&').replace(/\\\//g, '/').replace(/&amp;/g, '&');
+  const media = [...raw.matchAll(/https:\/\/scontent[^"'\s<>)]+?\/v\/t51\.\d+-15\/[^"'\s<>)]+/g)].map(m => m[0]);
+  const og1 = meta(h, 'og:image');
+  return { img: media[0] || og1, card: /t39\.92108/.test(og1) && !media[0], title: meta(h, 'og:title'), text: meta(h, 'og:description') };
 }
 async function xInfo(p) {
   const id = (p.url.match(/status\/(\d+)/) || [])[1];
@@ -31,9 +35,9 @@ for (const p of posts) {
   try {
     let info;
     if (p.kind === 'x') info = await xInfo(p);
-    else { const o = await og(p.url); info = { img: o.img, name: nameFrom(o.title, p.who), text: clean(o.text) }; }
+    else { const o = await og(p.url); info = { img: o.img, card: !!o.card, name: nameFrom(o.title, p.who), text: clean(o.text) }; }
     if (!/^https:\/\//.test(info.img || '')) throw new Error('no image');
-    out[k] = { img: info.img, name: info.name || old[k]?.name || '', text: info.text || old[k]?.text || '', at: Date.now() };
+    out[k] = { img: info.img, card: !!info.card, name: info.name || old[k]?.name || '', text: info.text || old[k]?.text || '', at: Date.now() };
   } catch (e) {
     if (old[k]) out[k] = old[k];   // 這次抓不到就沿用上次的
     console.log('skip', k, e.message);
@@ -41,4 +45,4 @@ for (const p of posts) {
   await new Promise(r => setTimeout(r, 800));
 }
 await writeFile(OUT, JSON.stringify(out, null, 1) + '\n');
-console.log('done', Object.keys(out).length, '/', posts.length);
+console.log('done', Object.keys(out).length, '/', posts.length, 'card-only', Object.values(out).filter(v => v.card).length);
