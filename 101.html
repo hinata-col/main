@@ -232,13 +232,24 @@ function embedSrc(p) {
   return 'https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=light&id=' + id;
 }
 function cardHTML(p) {
+  if (p.kind === 'threads') {
+    /* Threads 用官方嵌入程式：它會自己判斷能不能嵌入、自己調高度；不能嵌入的貼文會留下這張連結卡，不會出現「拒絕連線」 */
+    const u = esc(p.url), id = esc((p.url.match(/\/post\/([^/?#]+)/) || [])[1] || '');
+    return `<div class="card" data-id="${esc(p.id)}"><blockquote class="text-post-media" data-text-post-permalink="${u}" data-text-post-version="0" id="ig-tp-${id}" style="background:#fff;border:0;margin:0;min-width:270px;padding:0;width:100%"><a href="${u}" target="_blank" rel="noopener" style="display:block;padding:18px;color:#15172b;text-decoration:none;font:15px 'Noto Sans TC',sans-serif"><b style="display:block;margin-bottom:4px">${esc(p.who || 'Threads 貼文')}</b><span style="color:#2563eb">在 Threads 查看這則貼文 ↗</span></a></blockquote></div>`;
+  }
   return `<div class="card" data-id="${esc(p.id)}"><iframe src="${esc(embedSrc(p))}" loading="lazy" title="${NAME[p.kind]} 貼文" allowtransparency="true"></iframe></div>`;
+}
+function loadThreads() {
+  if (!document.querySelector('#feed blockquote.text-post-media')) return;
+  document.querySelector('script[data-embed="threads"]')?.remove();
+  const sc = document.createElement('script'); sc.src = 'https://www.threads.com/embed.js'; sc.async = true; sc.dataset.embed = 'threads'; document.body.append(sc);
 }
 function render() {
   const all = tab ? posts.filter(p => p.kind === tab) : posts, list = all.slice(0, shown);
   $('#wallCnt').textContent = posts.length > 100 ? `${posts.length} 則` : '';
   $('#feed').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">貼文整理中，晚點再來看看！</div>';
   $('#feedMore').hidden = all.length <= shown;
+  loadThreads();
   if (isAdmin) $('#aPosts').innerHTML = posts.map(p => `<div class="arow">${safeImg(p.img) ? `<img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${NAME[p.kind]}｜${esc(p.name || p.who || p.url)}</span><button type="button" data-id="${esc(p.id)}">刪除</button></div>`).join('') || '<div class="empty">尚無資料</div>';
 }
 $('#feedMore').addEventListener('click', () => { shown += 24; render(); });
