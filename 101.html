@@ -2,6 +2,14 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<!-- Google tag (gtag.js)：跟留友看共用同一個 GA；不送 # 後面的內容（避免把 #admin 記進去） -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5SJQCZHPFC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-5SJQCZHPFC', { page_location: location.origin + location.pathname + location.search });
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>日向坂46 in 台北101｜聖誕點燈照片牆</title>
 <meta name="description" content="2026/12/24 台北101 為日向坂46點燈，大家拍的照片都在這裡。">
@@ -288,6 +296,7 @@ function render() {
   if (isAdmin) $('#aPosts').innerHTML = posts.map(p => `<div class="arow">${safeImg(p.img) ? `<img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${NAME[p.kind]}｜${esc(p.name || p.who || p.url)}</span><button type="button" data-id="${esc(p.id)}">刪除</button></div>`).join('') || '<div class="empty">尚無資料</div>';
 }
 $('#feedMore').addEventListener('click', () => { shown += 24; render(); });
+$('#feed').addEventListener('click', e => { const c = e.target.closest('a.card'); if (c && window.gtag) gtag('event', 'open_post', { platform: (posts.find(p => p.id === c.dataset.id) || {}).kind || '' }); });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.k; shown = 24; $('#tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
 onValue(postsRef, snap => {
   const v = snap.val() || {};
@@ -343,7 +352,7 @@ $('#subForm').addEventListener('submit', async e => {
   const p = parsePost(raw);
   if (p && posts.some(x => postKey(x) === postKey(p))) { m.textContent = '這則已經在貼文牆上囉！'; return; }
   e.target.querySelector('button').disabled = true;
-  try { await push(pendRef, { url: raw.slice(0, 290), t: serverTimestamp() }); m.textContent = '收到了，謝謝分享！確認後就會放上來 ☀'; $('#subUrl').value = ''; }
+  try { await push(pendRef, { url: raw.slice(0, 290), t: serverTimestamp() }); m.textContent = '收到了，謝謝分享！確認後就會放上來 ☀'; window.gtag && gtag('event', 'submit_post'); $('#subUrl').value = ''; }
   catch (err) { m.textContent = '送出失敗，請稍後再試'; }
   e.target.querySelector('button').disabled = false;
 });
