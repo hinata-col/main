@@ -1,12 +1,12 @@
 name: 101 點燈頁預覽圖網址更新
-# 每 6 小時去 Threads／IG／X 重新拿一次貼文預覽圖的網址（只存網址，不下載照片），前台預覽圖就不會過期。
+# 每小時去 Threads／IG／X 重新拿一次貼文預覽圖的網址（只存網址，不下載照片），前台預覽圖就不會過期。
 # 急的話到 Actions 頁面選這個流程按 Run workflow。
 on:
   workflow_dispatch:
   push:
     paths: ['.github/workflows/hnz101-thumbs.yml', '.github/scripts/hnz101-thumbs.mjs']
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 * * * *'
 permissions:
   contents: write
 concurrency: hnz101-thumbs

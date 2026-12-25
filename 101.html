@@ -257,7 +257,22 @@ let posts = [], shown = 24, tab = '', isAdmin = false;
 const safeImg = u => /^https:\/\//.test(u || '') ? u : '';
 /* 照片卡片：預覽圖直接從平台讀取（不下載、不保存照片），網址由 GitHub 每 6 小時自動更新一次，所以不會過期 */
 let thumbs = {};
-fetch('data/101-thumbs.json?v=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(j => { thumbs = j || {}; render(); }).catch(() => {});
+let thumbsLoaded = false;
+fetch('data/101-thumbs.json?v=' + Math.floor(Date.now() / 6e5), { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(j => { thumbs = j || {}; }).catch(() => {}).finally(() => { thumbsLoaded = true; render(); fillMissing(); });
+/* 剛新增、還沒被自動更新到的貼文：當場去抓一次預覽圖網址（只抓缺的那幾則，結果暫存在這個瀏覽器） */
+const live = (() => { try { return JSON.parse(sessionStorage.getItem('hnz101live') || '{}'); } catch (e) { return {}; } })();
+let filling = false;
+async function fillMissing() {
+  if (filling || !thumbsLoaded) return; filling = true;
+  const todo = posts.filter(p => !thumbs[postKey(p)]?.img && !p.img && !live[postKey(p)]).slice(0, 8);
+  for (const p of todo) {
+    live[postKey(p)] = 1;
+    try { const r = await fetch('https://api.microlink.io/?url=' + encodeURIComponent(p.url)); const j = await r.json(); const im = j.data?.image?.url;
+      if (/^https:\/\//.test(im || '')) { thumbs[postKey(p)] = { img: im, name: j.data?.author || '', text: j.data?.description || '' }; render(); } } catch (e) {}
+  }
+  try { sessionStorage.setItem('hnz101live', JSON.stringify(live)); } catch (e) {}
+  filling = false;
+}
 function cardHTML(p) {
   const th = thumbs[postKey(p)] || {}, img = safeImg(th.img || p.img), name = th.name || p.name || '', text = th.text || p.text || '';
   const u = esc(p.url), nm = esc(name || p.who || NAME[p.kind] + ' 使用者'), hd = name && p.who && name.replace(/^@/, '') !== p.who.replace(/^@/, '') ? esc(p.who) : '';
@@ -277,7 +292,7 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('button')
 onValue(postsRef, snap => {
   const v = snap.val() || {};
   posts = Object.entries(v).map(([id, x]) => ({ id, ...x })).filter(x => x.url && parsePost(x.url)).map(x => ({ ...x, pt: postTime(x) })).sort((a, b) => b.pt - a.pt);
-  render();
+  render(); fillMissing();
 }, () => { $('#feed').innerHTML = '<div class="empty">貼文暫時讀不到，請稍後重新整理。</div>'; });
 
 /* ===== 後台（網址加 #admin）===== */
