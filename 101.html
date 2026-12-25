@@ -81,6 +81,7 @@ h2{text-shadow:0 0 18px #6f8cff55}
 .card{break-inside:avoid;margin:0 0 14px;background:#fff;color:#15172b;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #0006;display:block;text-decoration:none;transition:transform .15s}
 .card:hover{transform:translateY(-2px)}
 .card{background:#fff}
+.tlink{display:block;padding:8px 14px 10px;font-size:13px;color:#5b6180;text-decoration:none;border-top:1px solid #eef0f6}
 .card .im img{display:block;width:100%;height:auto;min-height:120px;object-fit:cover}
 .card .pf{position:absolute;left:10px;top:10px;padding:2px 10px;border-radius:999px;font:700 12px/1.6 "Noto Sans TC",sans-serif;color:#fff;background:#000c}
 .card .pf.ig{background:linear-gradient(45deg,#7024C4,#C21975,#F58529)}
@@ -233,9 +234,8 @@ function embedSrc(p) {
 }
 function cardHTML(p) {
   if (p.kind === 'threads') {
-    /* Threads 用官方嵌入程式：它會自己判斷能不能嵌入、自己調高度；不能嵌入的貼文會留下這張連結卡，不會出現「拒絕連線」 */
-    const u = esc(p.url), id = esc((p.url.match(/\/post\/([^/?#]+)/) || [])[1] || '');
-    return `<div class="card" data-id="${esc(p.id)}"><blockquote class="text-post-media" data-text-post-permalink="${u}" data-text-post-version="0" id="ig-tp-${id}" style="background:#fff;border:0;margin:0;min-width:270px;padding:0;width:100%"><a href="${u}" target="_blank" rel="noopener" style="display:block;padding:18px;color:#15172b;text-decoration:none;font:15px 'Noto Sans TC',sans-serif"><b style="display:block;margin-bottom:4px">${esc(p.who || 'Threads 貼文')}</b><span style="color:#2563eb">在 Threads 查看這則貼文 ↗</span></a></blockquote></div>`;
+    const u = esc(p.url);
+    return `<div class="card" data-id="${esc(p.id)}"><iframe src="${u}/embed" loading="lazy" title="Threads 貼文"></iframe><a class="tlink" href="${u}" target="_blank" rel="noopener">${esc(p.who || '')}・在 Threads 打開 ↗</a></div>`;
   }
   return `<div class="card" data-id="${esc(p.id)}"><iframe src="${esc(embedSrc(p))}" loading="lazy" title="${NAME[p.kind]} 貼文" allowtransparency="true"></iframe></div>`;
 }
@@ -249,7 +249,6 @@ function render() {
   $('#wallCnt').textContent = posts.length > 100 ? `${posts.length} 則` : '';
   $('#feed').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">貼文整理中，晚點再來看看！</div>';
   $('#feedMore').hidden = all.length <= shown;
-  loadThreads();
   if (isAdmin) $('#aPosts').innerHTML = posts.map(p => `<div class="arow">${safeImg(p.img) ? `<img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${NAME[p.kind]}｜${esc(p.name || p.who || p.url)}</span><button type="button" data-id="${esc(p.id)}">刪除</button></div>`).join('') || '<div class="empty">尚無資料</div>';
 }
 $('#feedMore').addEventListener('click', () => { shown += 24; render(); });
