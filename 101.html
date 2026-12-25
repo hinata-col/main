@@ -57,18 +57,15 @@ h2{text-shadow:0 0 18px #6f8cff55}
 .top-in{position:relative;max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,40px) max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
 .top h1{margin:0;font:400 clamp(30px,5vw,52px)/1 "DotGothic16",monospace;background:linear-gradient(90deg,var(--pink),#c9a6ff 45%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
 .top p{margin:8px 0 0;color:#dfe5ff;font-size:15px}
-.top .done{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;background:#ff6ec733;border:1px solid #ff6ec788;color:#fff;font-size:13px}
-.top-nav{display:flex;gap:8px;flex-wrap:wrap}
-.top-nav a{min-height:40px;display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(10,14,50,.6);border:1px solid var(--gline);color:var(--ink);text-decoration:none;font-size:14px}
+.top .done{margin-top:6px;color:#ffb8e4;font-size:14px}.top .done a{margin-left:10px;color:#9fe8ff;text-decoration:none;white-space:nowrap}
 </style>
 <header class="top">
   <div class="top-in">
     <div>
       <h1>LIGHT UP HINATA</h1>
       <p>2026/12/24 台北101 為日向坂46 點燈 ♥</p>
-      <span class="done">點燈已圓滿結束，謝謝每一位おひさま！</span>
+      <p class="done">點燈已圓滿結束，謝謝每一位おひさま！<a href="#info">點燈資訊 ↓</a></p>
     </div>
-    <nav class="top-nav"><a href="#wall">貼文牆</a><a href="#info">點燈資訊</a></nav>
   </div>
 </header>
 
@@ -76,10 +73,10 @@ h2{text-shadow:0 0 18px #6f8cff55}
 .wall-band{padding:clamp(20px,3vw,36px) max(4vw,12px) 40px}
 .wall-head{max-width:1180px;margin:0 auto 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .wall-head h2{margin:0;font-size:clamp(22px,3vw,30px)}
-.wall-head .cnt{color:var(--mute);font-size:14px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tabs button{min-height:38px;padding:4px 14px;border-radius:999px;border:1px solid var(--gline);background:rgba(20,26,80,.5);color:var(--ink);font:14px "Noto Sans TC",sans-serif;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--cyan);color:#06263a;border-color:var(--cyan);font-weight:700}
+.wall-head .cnt{color:var(--mute);font-size:15px;font-weight:400;margin-left:6px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--gline);width:100%;overflow-x:auto}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;color:var(--mute);font:15px "Noto Sans TC",sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{color:#fff;border-bottom-color:var(--cyan);font-weight:700}
 .wall{max-width:1180px;margin:0 auto;columns:3 340px;column-gap:16px}
 .card{break-inside:avoid;margin:0 0 14px;background:#fff;color:#15172b;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #0006;display:block;text-decoration:none;transition:transform .15s}
 .card:hover{transform:translateY(-2px)}
@@ -98,8 +95,8 @@ h2{text-shadow:0 0 18px #6f8cff55}
 </style>
 <main class="wall-band" id="wall">
   <div class="wall-head">
-    <div><h2>大家拍的 101 點燈</h2><div class="cnt" id="wallCnt"></div></div>
-    <div class="tabs" id="tabs"><button type="button" data-k="" aria-pressed="true">全部</button><button type="button" data-k="threads" aria-pressed="false">Threads</button><button type="button" data-k="ig" aria-pressed="false">IG</button><button type="button" data-k="x" aria-pressed="false">X</button></div>
+    <h2>大家拍的 101 點燈 <span class="cnt" id="wallCnt"></span></h2>
+    <div class="tabs" id="tabs" role="tablist"><button type="button" data-k="" aria-pressed="true">全部</button><button type="button" data-k="threads" aria-pressed="false">Threads</button><button type="button" data-k="x" aria-pressed="false">X</button><button type="button" data-k="ig" aria-pressed="false">Instagram</button></div>
   </div>
   <div class="wall" id="feed"><div class="empty">貼文整理中，晚點再來看看！</div></div>
   <button class="btn more" id="feedMore" type="button" hidden style="display:block;margin:10px auto 0;background:transparent;border:2px solid var(--cyan);color:var(--cyan)">看更多</button>
@@ -237,7 +234,7 @@ function cardHTML(p) {
 }
 function render() {
   const all = tab ? posts.filter(p => p.kind === tab) : posts, list = all.slice(0, shown);
-  $('#wallCnt').textContent = posts.length ? `共 ${posts.length} 則・點貼文可以打開原文` : '';
+  $('#wallCnt').textContent = posts.length ? `${posts.length} 則` : '';
   $('#feed').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">貼文整理中，晚點再來看看！</div>';
   $('#feedMore').hidden = all.length <= shown;
   if (isAdmin) $('#aPosts').innerHTML = posts.map(p => `<div class="arow">${safeImg(p.img) ? `<img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${NAME[p.kind]}｜${esc(p.name || p.who || p.url)}</span><button type="button" data-id="${esc(p.id)}">刪除</button></div>`).join('') || '<div class="empty">尚無資料</div>';
