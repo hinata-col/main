@@ -52,84 +52,77 @@ h2{text-shadow:0 0 18px #6f8cff55}
 <body>
 
 <style>
-.hero{position:relative;background:#0b0f33;overflow:hidden}
-.scene{position:relative;height:max(56.25vw,620px);max-height:900px;overflow:hidden}
-.si{position:absolute;top:0;left:50%;height:100%;aspect-ratio:1344/756;transform:translateX(-50%)}
-.si img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,#0c1030);pointer-events:none}
-.ttl{position:absolute;z-index:2;left:max(5vw,16px);top:clamp(40px,12vw,150px);max-width:min(560px,46vw)}
-.tag{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:14px;margin-bottom:14px}
-.tag b{border:1px solid var(--pink);color:var(--pink);padding:2px 10px;font-weight:400;background:#0b0f3399}
-.ttl h1{margin:0;font-size:clamp(40px,6.6vw,88px);line-height:1.02;background:linear-gradient(90deg,var(--pink),#c9a6ff 45%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ff6ec755) drop-shadow(3px 3px 0 #10133d)}
-.ttl .sub{font-family:"DotGothic16",sans-serif;font-size:clamp(18px,2.2vw,26px);margin:14px 0 0;color:#fff;text-shadow:0 0 12px var(--cyan)}
-.ttl .when{margin-top:16px;color:#c9d2ff;font-size:15px}
-.glow{animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.55}}
-@media(min-width:1100px){.si{left:0;transform:none;width:100%;height:auto}.scene{height:auto;aspect-ratio:1344/756;max-height:none}}
-@media(max-width:760px){.ttl{position:relative;left:auto;top:auto;max-width:none;padding:32px max(5vw,16px) 6px}.scene{height:600px}.si{transform:translateX(-78.5%)}}
+.top{position:relative;overflow:hidden;background:#0b0f33 url(img/101/hero.jpg) 78% 38%/cover no-repeat;border-bottom:1px solid var(--gline)}
+.top::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0f33f2 0%,#0b0f33cc 45%,#0b0f3322 80%)}
+.top-in{position:relative;max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,40px) max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+.top h1{margin:0;font:400 clamp(30px,5vw,52px)/1 "DotGothic16",monospace;background:linear-gradient(90deg,var(--pink),#c9a6ff 45%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top p{margin:8px 0 0;color:#dfe5ff;font-size:15px}
+.top .done{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;background:#ff6ec733;border:1px solid #ff6ec788;color:#fff;font-size:13px}
+.top-nav{display:flex;gap:8px;flex-wrap:wrap}
+.top-nav a{min-height:40px;display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(10,14,50,.6);border:1px solid var(--gline);color:var(--ink);text-decoration:none;font-size:14px}
 </style>
-<header class="hero">
-  <div class="scene">
-    <div class="si">
-      <img src="img/101/hero.jpg" alt="霓虹夜色下的台北101與城市天際線">
+<header class="top">
+  <div class="top-in">
+    <div>
+      <h1>LIGHT UP HINATA</h1>
+      <p>2026/12/24 台北101 為日向坂46 點燈 ♥</p>
+      <span class="done">點燈已圓滿結束，謝謝每一位おひさま！</span>
     </div>
-    <div class="ttl" id="ttl">
-      <div class="tag"><b class="px">2026 台北101</b><span class="px">聖誕點燈・日向坂應援</span></div>
-      <h1>LIGHT UP<br>HINATA</h1>
-      <p class="sub">✦ 一起用台北101點亮日向坂 ✦</p>
-      <p class="when" id="when"></p>
-    </div>
+    <nav class="top-nav"><a href="#wall">貼文牆</a><a href="#info">點燈資訊</a></nav>
   </div>
 </header>
-<script>if(matchMedia('(max-width:760px)').matches){const t=document.getElementById('ttl');t.parentNode.parentNode.insertBefore(t,t.parentNode)}</script>
 
 <style>
-.sched-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;align-items:start}
-.facts{display:grid;gap:12px;padding:20px}
-.fact b{display:block;font-size:13px;color:var(--mute);font-weight:400}
-.fact span{font-size:18px;font-weight:700}
-.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:18px}
-.slot{text-align:center;padding:12px 4px;border-radius:12px;background:rgba(10,14,50,.55);border:1px solid var(--gline);font:700 clamp(17px,2.4vw,22px)/1 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.slot.past{opacity:.35}
-.slot.next{border-color:var(--pink);box-shadow:0 0 16px #ff6ec788;color:#fff}
-.snote{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:var(--mute);text-align:center}
-#nextTxt{color:var(--pink);font-weight:700}
-@media(max-width:760px){.sched-grid{grid-template-columns:1fr}}
+.wall-band{padding:clamp(20px,3vw,36px) max(4vw,12px) 40px}
+.wall-head{max-width:1180px;margin:0 auto 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.wall-head h2{margin:0;font-size:clamp(22px,3vw,30px)}
+.wall-head .cnt{color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:38px;padding:4px 14px;border-radius:999px;border:1px solid var(--gline);background:rgba(20,26,80,.5);color:var(--ink);font:14px "Noto Sans TC",sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--cyan);color:#06263a;border-color:var(--cyan);font-weight:700}
+.wall{max-width:1180px;margin:0 auto;columns:4 260px;column-gap:14px}
+.card{break-inside:avoid;margin:0 0 14px;background:#fff;color:#15172b;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #0006;display:block;text-decoration:none;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card .im{position:relative;background:#e9ecf5}
+.card .im img{display:block;width:100%;height:auto;min-height:120px;object-fit:cover}
+.card .pf{position:absolute;left:10px;top:10px;padding:2px 10px;border-radius:999px;font:700 12px/1.6 "Noto Sans TC",sans-serif;color:#fff;background:#000c}
+.card .pf.ig{background:linear-gradient(45deg,#7024C4,#C21975,#F58529)}
+.card .bd{padding:12px 14px 14px}
+.card .au{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.card .au i{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--pink));flex:none;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px}
+.card .tx{margin:8px 0 0;font-size:14px;line-height:1.55;color:#40435a;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card .go{margin-top:10px;font-size:12px;color:#6a7090}
+.card iframe{display:block;width:100%;height:520px;border:0;background:#fff}
+.wall .empty{column-span:all;text-align:center;color:var(--mute);padding:40px 0}
+@media(max-width:600px){.wall{columns:2 150px;column-gap:10px}.card{margin-bottom:10px;border-radius:12px}.card .bd{padding:10px}.card .tx{font-size:13px;-webkit-line-clamp:3}.card .au{font-size:13px}.card iframe{height:440px}}
 </style>
-<section class="band" id="schedule"><div class="wrap">
-  <h2>點燈時間</h2>
-  <p class="lead">12/24（四）18:00–22:00，共 12 次，每次 30 秒（台灣時間）。<span id="nextTxt"></span></p>
-  <div class="sched-grid">
-    <div class="facts glass">
-      <div class="fact"><b>點燈位置</b><span>台北101 外牆 59・60 樓</span></div>
-      <div class="fact"><b>推薦觀看地點</b><span>臺北市市民廣場（市政府前）</span></div>
-      <div class="fact"><b>點燈內容</b><span>♥ 日向坂46 ♥</span></div>
-    </div>
-    <div class="slots glass" id="slots"><p class="snote">※ 實際點燈可能與示意不同。</p></div>
+<main class="wall-band" id="wall">
+  <div class="wall-head">
+    <div><h2>大家拍的 101 點燈</h2><div class="cnt" id="wallCnt"></div></div>
+    <div class="tabs" id="tabs"><button type="button" data-k="" aria-pressed="true">全部</button><button type="button" data-k="threads" aria-pressed="false">Threads</button><button type="button" data-k="ig" aria-pressed="false">IG</button><button type="button" data-k="x" aria-pressed="false">X</button></div>
   </div>
-</div></section>
+  <div class="wall" id="feed"><div class="empty">貼文整理中，晚點再來看看！</div></div>
+  <button class="btn more" id="feedMore" type="button" hidden style="display:block;margin:10px auto 0;background:transparent;border:2px solid var(--cyan);color:var(--cyan)">看更多</button>
+</main>
 
 <style>
-.posts-top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin-bottom:20px}
-.tagbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.tagbox code{font:700 clamp(18px,2.6vw,24px)/1.2 "Noto Sans TC",sans-serif;color:#fff;background:rgba(255,110,199,.16);border:1px solid #ff6ec788;border-radius:12px;padding:8px 14px}
-.tagbox button,.tagbox a{min-height:44px;padding:8px 16px;border-radius:12px;font:700 15px "Noto Sans TC",sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.tagbox button{border:2px solid var(--cyan);background:transparent;color:var(--cyan)}
-.tagbox a{background:linear-gradient(90deg,#ff6ec7,#ff8fd6);color:#2a0b22}
-.feed{columns:3 300px;column-gap:16px}
-.post{break-inside:avoid;margin:0 0 16px;border-radius:14px;overflow:hidden}
-.post blockquote{margin:0!important;min-width:0!important;max-width:100%!important}
-.post .fb{display:block;padding:18px;border:1px solid var(--gline);border-radius:14px;background:rgba(20,26,80,.6);color:var(--ink);text-decoration:none}
-.post .fb b{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-bottom:4px}
-.post .fb span{overflow-wrap:anywhere;color:var(--cyan)}
-.ph-fb small{display:block;margin-top:6px;color:var(--ink);font-weight:700}
+.info{max-width:1180px;margin:0 auto;padding:0 max(4vw,12px) 30px}
+.info details{background:rgba(20,26,80,.45);border:1px solid var(--gline);border-radius:16px;padding:0 18px}
+.info summary{cursor:pointer;min-height:52px;display:flex;align-items:center;font-weight:700;font-size:16px}
+.info .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 24px;padding:4px 0 18px;font-size:15px}
+.info .grid b{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.info .slots2{grid-column:1/-1;color:#dfe5ff;font-variant-numeric:tabular-nums;line-height:1.9}
 </style>
-<section class="band" id="photos"><div class="wrap">
-  <h2>101 點燈照片</h2>
-  <p class="lead">大家在 Threads、IG、X 分享的點燈照片，陸續轉貼到這裡 ✨</p>
-  <div class="feed" id="feed"><div class="empty">照片整理中，晚點再來看看！</div></div>
-  <button class="btn more" id="feedMore" type="button" hidden>看更多</button>
-</div></section>
+<section class="info" id="info"><details>
+  <summary>點燈資訊回顧</summary>
+  <div class="grid">
+    <div><b>日期時間</b>2026/12/24（四）18:00–22:00（台灣時間）</div>
+    <div><b>點燈位置</b>台北101 外牆 59・60 樓</div>
+    <div><b>點燈內容</b>♥ 日向坂46 ♥</div>
+    <div><b>推薦觀看地點</b>臺北市市民廣場（市政府前）</div>
+    <div class="slots2"><b>場次（共 12 次，每次 30 秒）</b>18:15:30・18:35:30・18:55:30・19:15:30・19:35:30・19:55:30・20:15:30・20:35:30・20:55:30・21:15:30・21:35:30・21:55:30</div>
+  </div>
+</details></section>
 
 <style>
 .admin{background:#0e1033;border-top:3px dashed var(--cyan)}
@@ -152,7 +145,7 @@ h2{text-shadow:0 0 18px #6f8cff55}
   <div class="agrid" id="aBody" hidden>
     <form class="apanel" id="postForm" autocomplete="off">
       <h3>轉貼點燈照片</h3>
-      <div class="fld"><label for="pUrl">公開貼文網址（Threads／IG／X，一次可貼多行）</label><textarea id="pUrl" required placeholder="https://www.threads.com/@xxx/post/..."></textarea></div>
+      <div class="fld"><label for="pUrl">貼文網址（Threads／IG／X，分享短網址也可以，一次可貼多行）</label><textarea id="pUrl" required placeholder="https://www.threads.com/@xxx/post/..."></textarea></div>
       <button class="btn" type="submit">放到前台</button>
       <div class="msg" id="pMsg" role="status"></div>
     </form>
@@ -168,32 +161,10 @@ h2{text-shadow:0 0 18px #6f8cff55}
   <p>粉絲自發應援頁面，非日向坂46官方或台北101官方網站。</p>
 </footer>
 
-<script>
-{
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CFG = { lightDate: '2026/12/24（四）18:00–22:00' };
-$('#when').textContent = '點燈：' + CFG.lightDate;
-/* ===== 點燈時間表 ===== */
-{
-  const SL = []; for (const h of [18, 19, 20, 21]) for (const m of [15, 35, 55]) SL.push([h, m]);
-  const at = ([h, m]) => Date.UTC(2026, 11, 24, h - 8, m, 30), box = $('#slots'), note = box.lastElementChild;
-  const draw = () => {
-    const t = Date.now(), nx = SL.findIndex(x => at(x) + 30000 > t);
-    box.innerHTML = SL.map(([h, m], i) => `<div class="slot${at([h, m]) + 30000 <= t ? ' past' : ''}${i === nx ? ' next' : ''}">${h}:${String(m).padStart(2, '0')}:30</div>`).join('');
-    box.append(note);
-    const d = nx >= 0 ? at(SL[nx]) - t : -1;
-    $('#nextTxt').textContent = nx < 0 ? '今年的點燈已經結束，謝謝大家！' : d < 864e5 && d > 0 ? `下一次點燈：${Math.floor(d / 36e5) ? Math.floor(d / 36e5) + ' 小時 ' : ''}${Math.ceil(d % 36e5 / 6e4)} 分鐘後` : d <= 0 ? '現在正在點燈！快看 101 ✨' : '';
-  };
-  draw(); setInterval(draw, 15000);
-}
-
-}
-</script>
 <script type="module">
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* ===== 點燈照片：管理員貼公開貼文網址 → 前台嵌入顯示（資料放在 hnz-vote 的 Realtime Database：hnz101/posts）===== */
+/* ===== 資料放在 hnz-vote 的 Realtime Database：hnz101/posts ===== */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, onValue, push, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
@@ -202,75 +173,103 @@ const FB = { apiKey: "AIzaSyCe0hEKkRgO65NcIul15cuOnDEKXArLdf4", authDomain: "hnz
 const ADMIN_EMAIL = 'tingcohoshi@gmail.com';
 const app = initializeApp(FB), db = getDatabase(app), auth = getAuth(app), postsRef = ref(db, 'hnz101/posts');
 const NAME = { threads: 'Threads', ig: 'Instagram', x: 'X' };
-const SCRIPT = { threads: 'https://www.threads.com/embed.js', ig: 'https://www.instagram.com/embed.js', x: 'https://platform.twitter.com/widgets.js' };
+
+/* ---- 網址判讀 ---- */
+function kindOf(u) { const h = u.hostname.replace(/^www\./, ''); return /^threads\.(net|com)$/.test(h) ? 'threads' : h === 'instagram.com' ? 'ig' : /^(x|twitter)\.com$/.test(h) ? 'x' : ''; }
 function parsePost(raw) {
-  let u; try { u = new URL(raw.trim()); } catch (e) { return null; }
+  let u; try { u = new URL(String(raw).trim()); } catch (e) { return null; }
   if (u.protocol !== 'https:') return null;
-  const h = u.hostname.replace(/^www\./, '');
-  const kind = /^threads\.(net|com)$/.test(h) ? 'threads' : h === 'instagram.com' ? 'ig' : /^(x|twitter)\.com$/.test(h) ? 'x' : '';
-  if (!kind) return null;
-  const path = u.pathname.replace(/\/$/, '');
-  if (kind === 'threads' && !/^\/@[^/]+\/post\/[^/]+/.test(path)) return null;
-  const who = kind === 'threads' ? (path.match(/^\/(@[^/]+)/) || [])[1] : kind === 'x' ? '@' + (path.split('/')[1] || '') : '';
-  return { url: 'https://' + u.hostname + path, kind, who: who || '' };
+  const kind = kindOf(u); if (!kind) return null;
+  let path = u.pathname.replace(/\/$/, '');
+  if (kind === 'threads') { if (!/^\/@[^/]+\/post\/[^/]+/.test(path)) return null; path = path.match(/^\/@[^/]+\/post\/[^/]+/)[0]; }
+  if (kind === 'x' && !/^\/[^/]+\/status\/\d+/.test(path)) return null;
+  if (kind === 'ig' && !/^\/(p|reel|tv)\/[^/]+/.test(path)) return null;
+  const host = kind === 'threads' ? 'www.threads.com' : kind === 'x' ? 'x.com' : 'www.instagram.com';
+  const who = kind === 'threads' ? path.match(/^\/(@[^/]+)/)[1] : kind === 'x' ? '@' + path.split('/')[1] : '';
+  return { url: 'https://' + host + path, kind, who };
 }
-// 同一則貼文的辨識碼：不管網址前面是 threads.net／threads.com、有沒有 www、後面有沒有多餘參數，都視為同一則
 const postKey = p => p.kind + ':' + ((p.url.match(/\/(?:post|status|p|reel|tv)\/([^/?#]+)/) || [])[1] || p.url.toLowerCase());
-function embedHTML(p) {
-  const u = esc(p.url), fb = `<a class="fb ph-fb" href="${u}" target="_blank" rel="noopener"><b>${NAME[p.kind]} 貼文</b>${p.who ? `<small>${esc(p.who)}</small>` : ''}<span>點這裡看原貼文</span></a>`;
-  if (p.kind === 'threads') { const tu = esc(p.url.replace(/:\/\/(www\.)?threads\.(net|com)/, '://www.threads.com')); return `<iframe class="thr" src="${tu}/embed" loading="lazy" title="Threads 貼文" style="width:100%;height:560px;border:0;border-radius:14px;background:#fff;display:block"></iframe><a class="fb ph-fb" href="${tu}" target="_blank" rel="noopener" style="margin-top:6px;padding:8px 14px"><span>在 Threads 打開這則貼文${p.who ? '（' + esc(p.who) + '）' : ''}</span></a>`; }
-  if (p.kind === 'ig') return `<blockquote class="instagram-media" data-instgrm-permalink="${u}/" data-instgrm-version="14" data-instgrm-captioned>${fb}</blockquote>`;
-  return `<blockquote class="twitter-tweet" data-dnt="true" data-theme="dark">${fb}<a href="${u.replace('://x.com', '://twitter.com')}" hidden></a></blockquote>`;
-}
-let posts = [], shown = 12;
-function loadEmbeds() {
-  for (const k of new Set(posts.slice(0, shown).map(p => p.kind).filter(k => k !== 'threads'))) {
-    if (k === 'ig' && window.instgrm) { window.instgrm.Embeds.process(); continue; }
-    if (k === 'x' && window.twttr?.widgets) { window.twttr.widgets.load($('#feed')); continue; }
-    document.querySelector(`script[data-embed="${k}"]`)?.remove();
-    const sc = document.createElement('script'); sc.src = SCRIPT[k]; sc.async = true; sc.dataset.embed = k; document.body.append(sc);
+
+/* ---- 透過公開代理讀取貼文網頁：把分享短網址換成完整網址，順便抓縮圖、帳號、內文 ---- */
+const PROXIES = [
+  async u => { const r = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(u)); if (!r.ok) throw 0; const j = await r.json(); return { html: j.contents || '', final: j.status?.url || '' }; },
+  async u => { const r = await fetch('https://corsproxy.io/?url=' + encodeURIComponent(u)); if (!r.ok) throw 0; return { html: await r.text(), final: '' }; },
+  async u => { const r = await fetch('https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u)); if (!r.ok) throw 0; return { html: await r.text(), final: '' }; }
+];
+async function peek(u) {
+  for (const f of PROXIES) {
+    try {
+      const { html, final } = await Promise.race([f(u), new Promise((_, no) => setTimeout(() => no(0), 9000))]);
+      if (!html && !final) continue;
+      const d = new DOMParser().parseFromString(html, 'text/html'), m = k => d.querySelector(`meta[property="${k}"],meta[name="${k}"]`)?.content || '';
+      const canon = m('og:url') || d.querySelector('link[rel=canonical]')?.href || '';
+      const found = [final, canon, ...(html.match(/https:\/\/www\.threads\.(?:com|net)\/@[\w.]+\/post\/[\w-]+/g) || [])].find(x => parsePost(x));
+      return { full: found || '', img: m('og:image'), title: m('og:title'), text: m('og:description') };
+    } catch (e) {}
   }
+  return null;
+}
+const cleanText = (t, title) => String(t || '').replace(/^.*?on Threads[:：]?\s*/i, '').replace(/^["“]|["”]$/g, '').trim().slice(0, 200);
+const nameFrom = (title, who) => { const m = String(title || '').match(/^(.*?)\s*\((@[\w.]+)\)/); return m ? m[1].trim() : (who || ''); };
+
+/* ---- 貼文牆 ---- */
+let posts = [], shown = 24, tab = '', isAdmin = false;
+const safeImg = u => /^https:\/\//.test(u || '') ? u : '';
+function cardHTML(p) {
+  const u = esc(p.url), who = esc(p.who || ''), nm = esc(p.name || p.who || NAME[p.kind] + ' 使用者'), img = safeImg(p.img);
+  const embed = p.kind === 'threads' ? `<iframe src="${u}/embed" loading="lazy" title="Threads 貼文"></iframe>` : '';
+  if (!img && embed) return `<div class="card" data-id="${esc(p.id)}">${embed}</div>`;
+  return `<a class="card" href="${u}" target="_blank" rel="noopener" data-id="${esc(p.id)}" data-embed="${esc(embed)}">
+    ${img ? `<div class="im"><img src="${esc(img)}" alt="${nm} 的貼文照片" loading="lazy" referrerpolicy="no-referrer"><span class="pf ${p.kind}">${NAME[p.kind]}</span></div>` : ''}
+    <div class="bd"><div class="au"><i>${esc((p.name || p.who || '?').replace('@', '').slice(0, 1).toUpperCase())}</i><span>${nm}${who && p.name ? `<br><small style="font-weight:400;color:#7a7f99">${who}</small>` : ''}</span></div>
+    ${p.text ? `<p class="tx">${esc(p.text)}</p>` : ''}<div class="go">在 ${NAME[p.kind]} 查看 ↗</div></div></a>`;
 }
 function render() {
-  const list = posts.slice(0, shown);
-  $('#feed').innerHTML = list.length ? list.map(p => `<div class="post">${embedHTML(p)}</div>`).join('') : '<div class="empty">照片整理中，晚點再來看看！</div>';
-  $('#feedMore').hidden = posts.length <= shown;
-  if (list.length) { loadEmbeds(); }
-  if (isAdmin) $('#aPosts').innerHTML = posts.map(p => `<div class="arow"><span>${NAME[p.kind]}｜${esc(p.who || p.url)}</span><button type="button" data-id="${esc(p.id)}">刪除</button></div>`).join('') || '<div class="empty">尚無資料</div>';
+  const all = tab ? posts.filter(p => p.kind === tab) : posts, list = all.slice(0, shown);
+  $('#wallCnt').textContent = posts.length ? `共 ${posts.length} 則・點卡片看原貼文` : '';
+  $('#feed').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">貼文整理中，晚點再來看看！</div>';
+  $('#feed').querySelectorAll('.card img').forEach(im => im.addEventListener('error', () => { const c = im.closest('.card'), e = c.dataset.embed; if (e) { const w = document.createElement('div'); w.className = 'card'; w.innerHTML = e.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); c.replaceWith(w); } else im.closest('.im').remove(); }, { once: true }));
+  $('#feedMore').hidden = all.length <= shown;
+  if (isAdmin) $('#aPosts').innerHTML = posts.map(p => `<div class="arow">${safeImg(p.img) ? `<img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${NAME[p.kind]}｜${esc(p.name || p.who || p.url)}</span><button type="button" data-id="${esc(p.id)}">刪除</button></div>`).join('') || '<div class="empty">尚無資料</div>';
 }
-window.addEventListener('message', e => { if (!/threads\.(com|net)$/.test(new URL(e.origin).hostname)) return; let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) {} const h = d && (d.height || d.details?.height); if (!h) return; document.querySelectorAll('#feed iframe').forEach(f => { if (f.contentWindow === e.source) f.style.height = h + 'px'; }); });
-$('#feedMore').addEventListener('click', () => { shown += 12; render(); });
-let lastKey = '';
+$('#feedMore').addEventListener('click', () => { shown += 24; render(); });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.k; shown = 24; $('#tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
 onValue(postsRef, snap => {
   const v = snap.val() || {};
-  const next = Object.entries(v).map(([id, x]) => ({ id, ...x })).filter(x => parsePost(x.url || '')).sort((a, b) => (b.t || 0) - (a.t || 0));
-  const key = next.map(x => x.id).join();
-  posts = next; if (key !== lastKey) { lastKey = key; render(); }
-}, () => { $('#feed').innerHTML = '<div class="empty">照片暫時讀不到，請稍後重新整理。</div>'; });
+  posts = Object.entries(v).map(([id, x]) => ({ id, ...x })).filter(x => x.url && parsePost(x.url)).sort((a, b) => (b.t || 0) - (a.t || 0));
+  render();
+}, () => { $('#feed').innerHTML = '<div class="empty">貼文暫時讀不到，請稍後重新整理。</div>'; });
 
 /* ===== 後台（網址加 #admin）===== */
-let isAdmin = false;
 const showAdmin = () => { const on = location.hash === '#admin'; $('#admin').hidden = !on; if (on) $('#admin').scrollIntoView(); };
 window.addEventListener('hashchange', showAdmin); showAdmin();
 onAuthStateChanged(auth, u => {
   isAdmin = !!u && u.email === ADMIN_EMAIL;
   $('#aLogin').hidden = !!u; $('#aOut').hidden = !u; $('#aBody').hidden = !isAdmin;
-  $('#aStat').textContent = !u ? '請用管理員的 Google 帳號登入。' : isAdmin ? '已登入，可以轉貼照片。' : '這個帳號（' + u.email + '）不是管理員';
+  $('#aStat').textContent = !u ? '請用管理員的 Google 帳號登入。' : isAdmin ? '已登入，可以轉貼貼文。' : '這個帳號（' + u.email + '）不是管理員';
   render();
 });
 $('#aLogin').addEventListener('click', () => signInWithPopup(auth, new GoogleAuthProvider()).catch(() => { $('#aStat').textContent = '登入失敗，請再試一次'; }));
 $('#aOut').addEventListener('click', () => signOut(auth));
 $('#postForm').addEventListener('submit', async e => {
-  e.preventDefault(); if (!isAdmin) return; const m = $('#pMsg');
-  let ok = 0, bad = 0, dup = 0; const seen = new Set();
-  for (const ln of $('#pUrl').value.split(/\s+/).filter(Boolean)) {
-    const p = parsePost(ln); if (!p) { bad++; continue; }
+  e.preventDefault(); if (!isAdmin) return; const m = $('#pMsg'), btn = e.target.querySelector('button');
+  const lines = $('#pUrl').value.split(/\s+/).filter(Boolean); let ok = 0, dup = 0; const bad = [], seen = new Set();
+  btn.disabled = true;
+  for (let i = 0; i < lines.length; i++) {
+    m.textContent = `處理中 ${i + 1}／${lines.length}…`;
+    let raw = lines[i], p = parsePost(raw), info = null;
+    if (!p) { info = await peek(raw); p = info?.full ? parsePost(info.full) : null; }
+    if (!p) { bad.push(raw); continue; }
     if (posts.some(x => postKey(x) === postKey(p)) || seen.has(postKey(p))) { dup++; continue; }
     seen.add(postKey(p));
-    try { await push(postsRef, { ...p, t: Date.now() }); ok++; } catch (err) { bad++; m.textContent = '寫入失敗：請確認 Firebase 規則已發布'; }
+    if (!info) info = await peek(p.url);
+    const rec = { ...p, t: Date.now() };
+    if (info) { if (safeImg(info.img)) rec.img = info.img.slice(0, 900); const nm = nameFrom(info.title, p.who); if (nm) rec.name = nm.slice(0, 60); const tx = cleanText(info.text, info.title); if (tx) rec.text = tx; }
+    try { await push(postsRef, rec); ok++; } catch (err) { bad.push(raw); }
   }
-  m.textContent = `已放上 ${ok} 則` + (dup ? `，${dup} 則重複略過` : '') + (bad ? `，${bad} 則網址不能用（Threads 要貼「threads.com/@帳號/post/…」的完整網址，分享短網址不行）` : '');
-  if (ok) $('#pUrl').value = '';
+  btn.disabled = false;
+  m.textContent = `已放上 ${ok} 則` + (dup ? `，${dup} 則重複略過` : '') + (bad.length ? `，${bad.length} 則讀不到（可能是私人帳號或網路忙碌，留在框裡可以再按一次）` : '');
+  $('#pUrl').value = bad.join('\n');
 });
 $('#aPosts').addEventListener('click', async e => {
   const b = e.target.closest('button[data-id]'); if (!b) return;
