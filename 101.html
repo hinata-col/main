@@ -236,7 +236,7 @@ function cardHTML(p) {
 }
 function render() {
   const all = tab ? posts.filter(p => p.kind === tab) : posts, list = all.slice(0, shown);
-  $('#wallCnt').textContent = posts.length ? `${posts.length} 則` : '';
+  $('#wallCnt').textContent = posts.length > 100 ? `${posts.length} 則` : '';
   $('#feed').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">貼文整理中，晚點再來看看！</div>';
   $('#feedMore').hidden = all.length <= shown;
   if (isAdmin) $('#aPosts').innerHTML = posts.map(p => `<div class="arow">${safeImg(p.img) ? `<img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${NAME[p.kind]}｜${esc(p.name || p.who || p.url)}</span><button type="button" data-id="${esc(p.id)}">刪除</button></div>`).join('') || '<div class="empty">尚無資料</div>';
