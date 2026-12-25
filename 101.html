@@ -107,14 +107,13 @@ h2{text-shadow:0 0 18px #6f8cff55}
 
 <style>
 .info{max-width:1180px;margin:0 auto;padding:0 max(4vw,12px) 30px}
-.info details{background:rgba(20,26,80,.45);border:1px solid var(--gline);border-radius:16px;padding:0 18px}
-.info summary{cursor:pointer;min-height:52px;display:flex;align-items:center;font-weight:700;font-size:16px}
+.info .ibox{background:rgba(20,26,80,.45);border:1px solid var(--gline);border-radius:16px;padding:0 18px}
 .info .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 24px;padding:4px 0 18px;font-size:15px}
 .info .grid b{display:block;color:var(--mute);font-weight:400;font-size:13px}
 .info .slots2{grid-column:1/-1;color:#dfe5ff;font-variant-numeric:tabular-nums;line-height:1.9}
 </style>
-<section class="info" id="info"><details>
-  <summary>點燈資訊回顧</summary>
+<section class="info" id="info"><div class="ibox">
+  <h2 style="font-size:20px;margin:18px 0 10px">點燈資訊回顧</h2>
   <div class="grid">
     <div><b>日期時間</b>2026/12/24（四）18:00–22:00（台灣時間）</div>
     <div><b>點燈位置</b>台北101 外牆 59・60 樓</div>
@@ -122,7 +121,7 @@ h2{text-shadow:0 0 18px #6f8cff55}
     <div><b>推薦觀看地點</b>臺北市市民廣場（市政府前）</div>
     <div class="slots2"><b>場次（共 12 次，每次 30 秒）</b>18:15:30・18:35:30・18:55:30・19:15:30・19:35:30・19:55:30・20:15:30・20:35:30・20:55:30・21:15:30・21:35:30・21:55:30</div>
   </div>
-</details></section>
+</div></section>
 
 <style>
 .admin{background:#0e1033;border-top:3px dashed var(--cyan)}
