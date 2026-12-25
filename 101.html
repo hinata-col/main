@@ -219,7 +219,7 @@ function embedSrc(p) {
   const id = (p.url.match(/\/(?:post|status|p|reel|tv)\/([^/?#]+)/) || [])[1] || '';
   if (p.kind === 'threads') return p.url + '/embed';
   if (p.kind === 'ig') return 'https://www.instagram.com/' + (p.url.includes('/reel/') ? 'reel' : 'p') + '/' + id + '/embed/captioned/';
-  return 'https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=dark&id=' + id;
+  return 'https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=light&id=' + id;
 }
 function cardHTML(p) {
   return `<div class="card" data-id="${esc(p.id)}"><iframe src="${esc(embedSrc(p))}" loading="lazy" title="${NAME[p.kind]} 貼文" allowtransparency="true"></iframe></div>`;
