@@ -57,14 +57,14 @@ h2{text-shadow:0 0 18px #6f8cff55}
 .top-in{position:relative;max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,40px) max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
 .top h1{margin:0;font:400 clamp(30px,5vw,52px)/1 "DotGothic16",monospace;background:linear-gradient(90deg,var(--pink),#c9a6ff 45%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
 .top p{margin:8px 0 0;color:#dfe5ff;font-size:15px}
-.top .done{margin-top:6px;color:#ffb8e4;font-size:14px}.top .done a{margin-left:10px;color:#9fe8ff;text-decoration:none;white-space:nowrap}
+.top .done{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;background:#ff6ec733;border:1px solid #ff6ec788;color:#fff;font-size:13px}
 </style>
 <header class="top">
   <div class="top-in">
     <div>
       <h1>LIGHT UP HINATA</h1>
       <p>2026/12/24 台北101 為日向坂46 點燈 ♥</p>
-      <p class="done">點燈已圓滿結束，謝謝每一位おひさま！<a href="#info">點燈資訊 ↓</a></p>
+      <span class="done">點燈已圓滿結束，謝謝每一位おひさま！</span>
     </div>
   </div>
 </header>
@@ -199,6 +199,8 @@ const postKey = p => p.kind + ':' + ((p.url.match(/\/(?:post|status|p|reel|tv)\/
 
 /* ---- 透過公開代理讀取貼文網頁：把分享短網址換成完整網址，順便抓縮圖、帳號、內文 ---- */
 const PROXIES = [
+  async u => { const r = await fetch('https://api.microlink.io/?url=' + encodeURIComponent(u)); if (!r.ok) throw 0; const j = await r.json(); const d = j.data || {}; return { html: '', final: d.url || '', meta: d }; },
+  async u => { const r = await fetch('https://r.jina.ai/' + u, { headers: { Accept: 'application/json' } }); if (!r.ok) throw 0; const j = await r.json(); const d = j.data || {}; const hit = (String(d.content || '').match(/https:\/\/www\.threads\.(?:com|net)\/@[\w.]+\/post\/[\w-]+/) || [])[0] || ''; return { html: '', final: [d.url, hit].find(x => parsePost(x || '')) || d.url || '' }; },
   async u => { const r = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(u)); if (!r.ok) throw 0; const j = await r.json(); return { html: j.contents || '', final: j.status?.url || '' }; },
   async u => { const r = await fetch('https://corsproxy.io/?url=' + encodeURIComponent(u)); if (!r.ok) throw 0; return { html: await r.text(), final: '' }; },
   async u => { const r = await fetch('https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u)); if (!r.ok) throw 0; return { html: await r.text(), final: '' }; }
@@ -206,7 +208,7 @@ const PROXIES = [
 async function peek(u) {
   for (const f of PROXIES) {
     try {
-      const { html, final } = await Promise.race([f(u), new Promise((_, no) => setTimeout(() => no(0), 9000))]);
+      const { html, final } = await Promise.race([f(u), new Promise((_, no) => setTimeout(() => no(0), 15000))]);
       if (!html && !final) continue;
       const d = new DOMParser().parseFromString(html, 'text/html'), m = k => d.querySelector(`meta[property="${k}"],meta[name="${k}"]`)?.content || '';
       const canon = m('og:url') || d.querySelector('link[rel=canonical]')?.href || '';
