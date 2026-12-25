@@ -80,21 +80,21 @@ h2{text-shadow:0 0 18px #6f8cff55}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{min-height:38px;padding:4px 14px;border-radius:999px;border:1px solid var(--gline);background:rgba(20,26,80,.5);color:var(--ink);font:14px "Noto Sans TC",sans-serif;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--cyan);color:#06263a;border-color:var(--cyan);font-weight:700}
-.wall{max-width:1180px;margin:0 auto;columns:3 340px;column-gap:16px}
-.card{break-inside:avoid;margin:0 0 14px;background:#fff;color:#15172b;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #0006;display:block;text-decoration:none;transition:transform .15s}
-.card:hover{transform:translateY(-2px)}
-.card .im{position:relative;background:#e9ecf5}
-.card .im img{display:block;width:100%;height:auto;min-height:120px;object-fit:cover}
-.card .pf{position:absolute;left:10px;top:10px;padding:2px 10px;border-radius:999px;font:700 12px/1.6 "Noto Sans TC",sans-serif;color:#fff;background:#000c}
-.card .pf.ig{background:linear-gradient(45deg,#7024C4,#C21975,#F58529)}
-.card .bd{padding:12px 14px 14px}
-.card .au{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
-.card .au i{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--pink));flex:none;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px}
-.card .tx{margin:8px 0 0;font-size:14px;line-height:1.55;color:#40435a;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.card .go{margin-top:10px;font-size:12px;color:#6a7090}
-.card iframe{display:block;width:100%;min-width:300px;height:620px;border:0;background:#fff;transition:height .2s}
-.wall .empty{column-span:all;text-align:center;color:var(--mute);padding:40px 0}
-@media(max-width:720px){.wall{columns:1;max-width:520px}.card{margin-bottom:12px}}
+.wall{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{position:relative;display:block;aspect-ratio:4/5;border-radius:26px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(160deg,#2b3a92,#5b3fd0 55%,#ff6ec7);box-shadow:0 10px 28px #0007;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 40%,#000a 78%,#000d)}
+.card .pf{position:absolute;z-index:2;left:14px;top:14px;padding:3px 12px;border-radius:999px;font:800 12px/1.7 "Noto Sans TC",sans-serif;letter-spacing:.04em;background:#fff;color:#111}
+.card .pf.ig{background:linear-gradient(45deg,#7024C4,#C21975,#F58529);color:#fff}.card .pf.x{background:#000;color:#fff}
+.card .bd{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:14px 16px 16px}
+.card .nm{font:800 clamp(16px,2vw,19px)/1.3 "Noto Sans TC",sans-serif;text-shadow:0 1px 6px #0009;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .hd{font-size:13px;opacity:.8;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .tx{margin:6px 0 0;font-size:13px;line-height:1.5;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card.noimg .bd{top:0;display:flex;flex-direction:column;justify-content:flex-end}
+.card.noimg .tx{-webkit-line-clamp:6;font-size:15px}
+.wall .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 0}
+@media(max-width:600px){.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{border-radius:20px}.card .pf{left:10px;top:10px;font-size:11px;padding:2px 10px}.card .bd{padding:10px 12px 12px}.card .nm{font-size:15px}.card .hd{font-size:12px}.card .tx{display:none}.card.noimg .tx{display:-webkit-box;font-size:13px}}
 </style>
 <main class="wall-band" id="wall">
   <div class="wall-head">
@@ -148,7 +148,7 @@ h2{text-shadow:0 0 18px #6f8cff55}
       <button class="btn" type="submit">放到前台</button>
       <div class="msg" id="pMsg" role="status"></div>
     </form>
-    <div><div class="ahd">已轉貼（按兩下刪除）</div><div class="alist" id="aPosts"></div></div>
+    <div><div class="ahd">已轉貼（按兩下刪除）</div><button class="btn" id="refill" type="button" style="margin:0 0 10px;background:transparent;border:2px solid var(--cyan);color:var(--cyan)">補抓沒有照片的貼文</button><div class="msg" id="rfMsg" role="status"></div><div class="alist" id="aPosts"></div></div>
   </div>
 </div></section>
 
@@ -166,7 +166,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 /* ===== 資料放在 hnz-vote 的 Realtime Database：hnz101/posts ===== */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getDatabase, ref, onValue, push, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { getDatabase, ref, onValue, push, remove, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 const FB = { apiKey: "AIzaSyCe0hEKkRgO65NcIul15cuOnDEKXArLdf4", authDomain: "hnz-vote.firebaseapp.com",
   databaseURL: "https://hnz-vote-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "hnz-vote", appId: "1:424454971735:web:917a0437c83d08f612de12" };
 const ADMIN_EMAIL = 'tingcohoshi@gmail.com';
@@ -191,14 +191,16 @@ const postKey = p => p.kind + ':' + ((p.url.match(/\/(?:post|status|p|reel|tv)\/
 
 /* ---- 透過公開代理讀取貼文網頁：把分享短網址換成完整網址，順便抓縮圖、帳號、內文 ---- */
 const PROXIES = [
-  async u => { const r = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(u)); if (!r.ok) throw 0; const j = await r.json(); return { html: j.contents || '', final: j.status?.url || '' }; },
-  async u => { const r = await fetch('https://corsproxy.io/?url=' + encodeURIComponent(u)); if (!r.ok) throw 0; return { html: await r.text(), final: '' }; },
-  async u => { const r = await fetch('https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u)); if (!r.ok) throw 0; return { html: await r.text(), final: '' }; }
+  async u => { const r = await fetch('https://api.microlink.io/?url=' + encodeURIComponent(u)); if (!r.ok) throw 0; const j = await r.json(); const d = j.data || {}; return { meta: { full: d.url || '', img: d.image?.url || '', title: d.title || '', text: d.description || '', author: d.author || '' } }; },
+  async u => { const r = await fetch('https://r.jina.ai/' + u, { headers: { Accept: 'application/json', 'X-With-Images-Summary': 'true' } }); if (!r.ok) throw 0; const j = await r.json(); const d = j.data || {}; const im = Object.values(d.images || {})[0] || ''; return { meta: { full: d.url || '', img: im, title: d.title || '', text: d.description || '' } }; },
+  async u => { const r = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(u)); if (!r.ok) throw 0; const j = await r.json(); return { html: j.contents || '', final: j.status?.url || '' }; }
 ];
 async function peek(u) {
   for (const f of PROXIES) {
     try {
-      const { html, final } = await Promise.race([f(u), new Promise((_, no) => setTimeout(() => no(0), 9000))]);
+      const res = await Promise.race([f(u), new Promise((_, no) => setTimeout(() => no(0), 12000))]);
+      if (res.meta) { const mm = res.meta; const full = [mm.full, u].find(x => parsePost(x)) || ''; if (!full && !mm.img) continue; return { full, img: mm.img, title: mm.title, text: mm.text, author: mm.author }; }
+      const { html, final } = res;
       if (!html && !final) continue;
       const d = new DOMParser().parseFromString(html, 'text/html'), m = k => d.querySelector(`meta[property="${k}"],meta[name="${k}"]`)?.content || '';
       const canon = m('og:url') || d.querySelector('link[rel=canonical]')?.href || '';
@@ -209,37 +211,24 @@ async function peek(u) {
   return null;
 }
 const cleanText = (t, title) => String(t || '').replace(/^.*?on Threads[:：]?\s*/i, '').replace(/^["“]|["”]$/g, '').trim().slice(0, 200);
-const nameFrom = (title, who) => { const m = String(title || '').match(/^(.*?)\s*\((@[\w.]+)\)/); return m ? m[1].trim() : (who || ''); };
+const nameFrom = (title, who, author) => { const m = String(title || '').match(/^(.*?)\s*\((@[\w.]+)\)/); return m ? m[1].trim() : (author && !/^@/.test(author) ? author : (who || '')); };
 
 /* ---- 貼文牆 ---- */
 let posts = [], shown = 24, tab = '', isAdmin = false;
 const safeImg = u => /^https:\/\//.test(u || '') ? u : '';
 function cardHTML(p) {
-  const u = esc(p.url), who = esc(p.who || ''), nm = esc(p.name || p.who || NAME[p.kind] + ' 使用者'), img = safeImg(p.img);
-  const embed = p.kind === 'threads' ? `<iframe src="${u}/embed" loading="lazy" title="Threads 貼文"></iframe>` : '';
-  if (!img && embed) return `<div class="card" data-id="${esc(p.id)}">${embed}</div>`;
-  return `<a class="card" href="${u}" target="_blank" rel="noopener" data-id="${esc(p.id)}" data-embed="${esc(embed)}">
-    ${img ? `<div class="im"><img src="${esc(img)}" alt="${nm} 的貼文照片" loading="lazy" referrerpolicy="no-referrer"><span class="pf ${p.kind}">${NAME[p.kind]}</span></div>` : ''}
-    <div class="bd"><div class="au"><i>${esc((p.name || p.who || '?').replace('@', '').slice(0, 1).toUpperCase())}</i><span>${nm}${who && p.name ? `<br><small style="font-weight:400;color:#7a7f99">${who}</small>` : ''}</span></div>
-    ${p.text ? `<p class="tx">${esc(p.text)}</p>` : ''}<div class="go">在 ${NAME[p.kind]} 查看 ↗</div></div></a>`;
+  const u = esc(p.url), img = safeImg(p.img), nm = esc(p.name || p.who || NAME[p.kind] + ' 使用者'), hd = p.name && p.who && p.name.replace(/^@/, '') !== p.who.replace(/^@/, '') ? esc(p.who) : '';
+  return `<a class="card${img ? '' : ' noimg'}" href="${u}" target="_blank" rel="noopener" data-id="${esc(p.id)}">${img ? `<img src="${esc(img)}" alt="${nm} 的點燈照片" loading="lazy" referrerpolicy="no-referrer">` : ''}<span class="pf ${p.kind}">${NAME[p.kind].toUpperCase()}</span><div class="bd"><div class="nm">${nm}</div>${hd ? `<div class="hd">${hd}</div>` : ''}${p.text ? `<p class="tx">${esc(p.text)}</p>` : ''}</div></a>`;
 }
 function render() {
   const all = tab ? posts.filter(p => p.kind === tab) : posts, list = all.slice(0, shown);
-  $('#wallCnt').textContent = posts.length ? `共 ${posts.length} 則・點卡片看原貼文` : '';
+  $('#wallCnt').textContent = posts.length ? `共 ${posts.length} 則・點照片看原貼文` : '';
   $('#feed').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">貼文整理中，晚點再來看看！</div>';
-  $('#feed').querySelectorAll('.card img').forEach(im => im.addEventListener('error', () => { const c = im.closest('.card'), e = c.dataset.embed; if (e) { const w = document.createElement('div'); w.className = 'card'; w.innerHTML = e.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); c.replaceWith(w); } else im.closest('.im').remove(); }, { once: true }));
+  $('#feed').querySelectorAll('.card img').forEach(im => im.addEventListener('error', () => { im.closest('.card').classList.add('noimg'); im.remove(); }, { once: true }));
   $('#feedMore').hidden = all.length <= shown;
   if (isAdmin) $('#aPosts').innerHTML = posts.map(p => `<div class="arow">${safeImg(p.img) ? `<img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${NAME[p.kind]}｜${esc(p.name || p.who || p.url)}</span><button type="button" data-id="${esc(p.id)}">刪除</button></div>`).join('') || '<div class="empty">尚無資料</div>';
 }
 $('#feedMore').addEventListener('click', () => { shown += 24; render(); });
-/* Threads／IG 的貼文框會回報自己的高度，收到就把框調成剛好的高度，不留空白也不被切掉 */
-window.addEventListener('message', e => {
-  let host = ''; try { host = new URL(e.origin).hostname; } catch (x) { return; }
-  if (!/(^|\.)(threads\.(com|net)|instagram\.com)$/.test(host)) return;
-  let d = e.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
-  const h = +(d?.details?.height || d?.height || 0); if (!(h > 80 && h < 4000)) return;
-  document.querySelectorAll('#feed iframe').forEach(f => { if (f.contentWindow === e.source) f.style.height = Math.ceil(h) + 'px'; });
-});
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.k; shown = 24; $('#tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
 onValue(postsRef, snap => {
   const v = snap.val() || {};
@@ -271,12 +260,23 @@ $('#postForm').addEventListener('submit', async e => {
     seen.add(postKey(p));
     if (!info) info = await peek(p.url);
     const rec = { ...p, t: Date.now() };
-    if (info) { if (safeImg(info.img)) rec.img = info.img.slice(0, 900); const nm = nameFrom(info.title, p.who); if (nm) rec.name = nm.slice(0, 60); const tx = cleanText(info.text, info.title); if (tx) rec.text = tx; }
+    if (info) { if (safeImg(info.img)) rec.img = info.img.slice(0, 900); const nm = nameFrom(info.title, p.who, info.author); if (nm) rec.name = nm.slice(0, 60); const tx = cleanText(info.text, info.title); if (tx) rec.text = tx; }
     try { await push(postsRef, rec); ok++; } catch (err) { bad.push(raw); }
   }
   btn.disabled = false;
   m.textContent = `已放上 ${ok} 則` + (dup ? `，${dup} 則重複略過` : '') + (bad.length ? `，${bad.length} 則讀不到（可能是私人帳號或網路忙碌，留在框裡可以再按一次）` : '');
   $('#pUrl').value = bad.join('\n');
+});
+$('#refill').addEventListener('click', async e => {
+  if (!isAdmin) return; const m = $('#rfMsg'), todo = posts.filter(p => !safeImg(p.img)); let ok = 0;
+  if (!todo.length) { m.textContent = '每則都有照片了'; return; }
+  e.target.disabled = true;
+  for (let i = 0; i < todo.length; i++) {
+    m.textContent = `補抓中 ${i + 1}／${todo.length}…`; const p = todo[i], info = await peek(p.url); if (!info) continue;
+    const up = {}; if (safeImg(info.img)) up.img = info.img.slice(0, 900); const nm = nameFrom(info.title, p.who, info.author); if (nm && !p.name) up.name = nm.slice(0, 60); const tx = cleanText(info.text, info.title); if (tx && !p.text) up.text = tx;
+    if (Object.keys(up).length) { try { await update(ref(db, 'hnz101/posts/' + p.id), up); if (up.img) ok++; } catch (x) {} }
+  }
+  e.target.disabled = false; m.textContent = `補到 ${ok} 張照片` + (ok < todo.length ? `，${todo.length - ok} 則抓不到（之後可以再按一次）` : '');
 });
 $('#aPosts').addEventListener('click', async e => {
   const b = e.target.closest('button[data-id]'); if (!b) return;
