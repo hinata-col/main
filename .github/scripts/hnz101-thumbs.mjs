@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const DB = 'https://hnz-vote-default-rtdb.asia-southeast1.firebasedatabase.app/hnz101/posts.json';
 const OUT = 'data/101-thumbs.json';
 const UA = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)';
-const keyOf = p => p.kind + ':' + ((p.url.match(/\/(?:post|status|p|reel|tv)\/([^/?#]+)/) || [])[1] || p.url.toLowerCase());
+const keyOf = p => p.kind + ':' + ((p.url.match(/\/(?:post|status|p|reel|tv|shorts)\/([^/?#]+)|[?&]v=([\w-]{11})/) || []).slice(1).find(Boolean) || p.url.toLowerCase());
 const dec = s => String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d));
 const meta = (html, k) => { const m = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*content=["']([^"']*)["']`, 'i')) || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${k}["']`, 'i')); return m ? dec(m[1]) : ''; };
 async function og(url) {
@@ -34,7 +34,8 @@ for (const p of posts) {
   const k = keyOf(p);
   try {
     let info;
-    if (p.kind === 'x') info = await xInfo(p);
+    if (p.kind === 'yt') { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(p.url)); if (!r.ok) throw new Error(r.status); const j = await r.json(); info = { img: 'https://i.ytimg.com/vi/' + keyOf(p).slice(3) + '/hqdefault.jpg', name: j.author_name || '', text: j.title || '' }; }
+    else if (p.kind === 'x') info = await xInfo(p);
     else { const o = await og(p.url); info = { img: o.img, card: !!o.card, name: nameFrom(o.title, p.who), text: clean(o.text) }; }
     if (!/^https:\/\//.test(info.img || '')) throw new Error('no image');
     out[k] = { img: info.img, card: !!info.card, name: info.name || old[k]?.name || '', text: info.text || old[k]?.text || '', at: Date.now() };

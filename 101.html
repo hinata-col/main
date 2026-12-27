@@ -105,7 +105,7 @@ h2{text-shadow:0 0 18px #6f8cff55}
 .card .im.shot{background:#fff}.card .im.shot img{object-position:top}
 .card .bd{display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:52px}
 .card .pf{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:800 12px/1 "Noto Sans TC",sans-serif;background:#fff;color:#111}
-.card .pf.ig{background:linear-gradient(45deg,#7024C4,#C21975,#F58529);color:#fff}.card .pf.x{background:#000;color:#fff;border:1px solid #fff3}
+.card .pf.yt{background:#ff0033;color:#fff}.card .pf.ig{background:linear-gradient(45deg,#7024C4,#C21975,#F58529);color:#fff}.card .pf.x{background:#000;color:#fff;border:1px solid #fff3}
 .card .who{min-width:0}
 .card .nm{font:700 14px/1.3 "Noto Sans TC",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .hd{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -117,7 +117,7 @@ h2{text-shadow:0 0 18px #6f8cff55}
 <main class="wall-band" id="wall">
   <div class="wall-head">
     <h2>大家拍的 101 點燈 <span class="cnt" id="wallCnt"></span></h2>
-    <div class="tabs" id="tabs" role="tablist"><button type="button" data-k="" aria-pressed="true">全部</button><button type="button" data-k="threads" aria-pressed="false">Threads</button><button type="button" data-k="x" aria-pressed="false">X</button><button type="button" data-k="ig" aria-pressed="false">Instagram</button></div>
+    <div class="tabs" id="tabs" role="tablist"><button type="button" data-k="" aria-pressed="true">全部</button><button type="button" data-k="threads" aria-pressed="false">Threads</button><button type="button" data-k="x" aria-pressed="false">X</button><button type="button" data-k="ig" aria-pressed="false">Instagram</button><button type="button" data-k="yt" aria-pressed="false">YouTube</button></div>
   </div>
   <div class="wall" id="feed"><div class="empty">貼文整理中，晚點再來看看！</div></div>
   <button class="btn more" id="feedMore" type="button" hidden style="display:block;margin:10px auto 0;background:transparent;border:2px solid var(--cyan);color:var(--cyan)">看更多</button>
@@ -152,7 +152,7 @@ h2{text-shadow:0 0 18px #6f8cff55}
 </style>
 <section class="sub" id="submit"><div class="ibox">
   <h2>你的點燈貼文還沒在牆上？</h2>
-  <p class="lead">貼上你在 Threads、X 或 Instagram 的公開貼文網址，確認後就會放上來。</p>
+  <p class="lead">貼上你在 Threads、X、Instagram 或 YouTube 的公開貼文網址，確認後就會放上來。</p>
   <form id="subForm" autocomplete="off"><input id="subUrl" type="url" inputmode="url" required placeholder="https://www.threads.com/..." aria-label="貼文網址"><button type="submit">送出</button></form>
   <div class="msg" id="subMsg" role="status"></div>
 </div></section>
@@ -194,7 +194,7 @@ h2{text-shadow:0 0 18px #6f8cff55}
   <div class="agrid" id="aBody" hidden>
     <form class="apanel" id="postForm" autocomplete="off">
       <h3>轉貼點燈照片</h3>
-      <div class="fld"><label for="pUrl">貼文網址（Threads／IG／X，分享短網址也可以，一次可貼多行）</label><textarea id="pUrl" required placeholder="https://www.threads.com/@xxx/post/..."></textarea></div>
+      <div class="fld"><label for="pUrl">貼文網址（Threads／X／IG／YouTube，分享短網址也可以，一次可貼多行）</label><textarea id="pUrl" required placeholder="https://www.threads.com/@xxx/post/..."></textarea></div>
       <button class="btn" type="submit">放到前台</button>
       <div class="msg" id="pMsg" role="status"></div>
     </form>
@@ -221,15 +221,20 @@ const FB = { apiKey: "AIzaSyCe0hEKkRgO65NcIul15cuOnDEKXArLdf4", authDomain: "hnz
   databaseURL: "https://hnz-vote-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "hnz-vote", appId: "1:424454971735:web:917a0437c83d08f612de12" };
 const ADMIN_EMAIL = 'tingcohoshi@gmail.com';
 const app = initializeApp(FB), db = getDatabase(app), auth = getAuth(app), postsRef = ref(db, 'hnz101/posts');
-const NAME = { threads: 'Threads', ig: 'Instagram', x: 'X' };
+const NAME = { threads: 'Threads', ig: 'Instagram', x: 'X', yt: 'YouTube' };
 
 /* ---- 網址判讀 ---- */
-function kindOf(u) { const h = u.hostname.replace(/^www\./, ''); return /^threads\.(net|com)$/.test(h) ? 'threads' : h === 'instagram.com' ? 'ig' : /^(x|twitter)\.com$/.test(h) ? 'x' : ''; }
+function kindOf(u) { const h = u.hostname.replace(/^www\./, ''); return /^threads\.(net|com)$/.test(h) ? 'threads' : h === 'instagram.com' ? 'ig' : /^(x|twitter)\.com$/.test(h) ? 'x' : /^(m\.)?youtube\.com$|^youtu\.be$/.test(h) ? 'yt' : ''; }
 function parsePost(raw) {
   let u; try { u = new URL(String(raw).trim()); } catch (e) { return null; }
   if (u.protocol !== 'https:') return null;
   const kind = kindOf(u); if (!kind) return null;
   let path = u.pathname.replace(/\/$/, '');
+  if (kind === 'yt') {
+    const id = (u.hostname.endsWith('youtu.be') ? path.slice(1) : (path.match(/^\/(?:shorts|live|embed)\/([\w-]{11})/) || [])[1] || u.searchParams.get('v') || '').slice(0, 11);
+    if (!/^[\w-]{11}$/.test(id)) return null;
+    return { url: 'https://www.youtube.com/' + (path.startsWith('/shorts/') ? 'shorts/' + id : 'watch?v=' + id), kind, who: '' };
+  }
   if (kind === 'threads') { if (!/^\/@[^/]+\/post\/[^/]+/.test(path)) return null; path = path.match(/^\/@[^/]+\/post\/[^/]+/)[0]; }
   if (kind === 'x' && !/^\/[^/]+\/status\/\d+/.test(path)) return null;
   if (kind === 'ig' && !/^\/(p|reel|tv)\/[^/]+/.test(path)) return null;
@@ -240,15 +245,16 @@ function parsePost(raw) {
 /* 從貼文網址算出發文時間：X 的貼文編號、Threads／IG 的短碼裡都藏著發文時間 */
 function postTime(p) {
   try {
-    const id = (p.url.match(/\/(?:post|status|p|reel|tv)\/([^/?#]+)/) || [])[1] || '';
+    const id = (p.url.match(/\/(?:post|status|p|reel|tv|shorts)\/([^/?#]+)|[?&]v=([\w-]{11})/) || []).slice(1).find(Boolean) || '';
     let ms = 0;
+    if (p.kind === 'yt') return p.t || 0;
     if (p.kind === 'x') ms = Number((BigInt(id) >> 22n) + 1288834974657n);
     else { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'; let n = 0n; for (const c of id.slice(0, 11)) { const v = A.indexOf(c); if (v < 0) throw 0; n = n * 64n + BigInt(v); } ms = Number((n >> 23n) + 1314220021721n); }
     if (ms > 1.6e12 && ms < Date.now() + 864e5) return ms;
   } catch (e) {}
   return p.t || 0;
 }
-const postKey = p => p.kind + ':' + ((p.url.match(/\/(?:post|status|p|reel|tv)\/([^/?#]+)/) || [])[1] || p.url.toLowerCase());
+const postKey = p => p.kind + ':' + ((p.url.match(/\/(?:post|status|p|reel|tv|shorts)\/([^/?#]+)|[?&]v=([\w-]{11})/) || []).slice(1).find(Boolean) || p.url.toLowerCase());
 
 /* ---- 透過公開代理讀取貼文網頁：把分享短網址換成完整網址，順便抓縮圖、帳號、內文 ---- */
 const PROXIES = [
@@ -298,9 +304,9 @@ async function fillMissing() {
   filling = false;
 }
 function cardHTML(p) {
-  const th = thumbs[postKey(p)] || {}, img = safeImg(th.img || p.img), name = th.name || p.name || '', text = th.text || p.text || '';
+  const ytId = p.kind === 'yt' ? postKey(p).slice(3) : '', th = thumbs[postKey(p)] || {}, img = safeImg(th.img || p.img || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : '')), name = th.name || p.name || '', text = th.text || p.text || '';
   const u = esc(p.url), nm = esc(name || p.who || NAME[p.kind] + ' 使用者'), hd = name && p.who && name.replace(/^@/, '') !== p.who.replace(/^@/, '') ? esc(p.who) : '';
-  const icon = { threads: '@', x: '𝕏', ig: '◎' }[p.kind];
+  const icon = { threads: '@', x: '𝕏', ig: '◎', yt: '▶' }[p.kind];
   return `<a class="card${img ? '' : ' noimg'}" href="${u}" target="_blank" rel="noopener" data-id="${esc(p.id)}"><div class="im${th.card ? ' shot' : ''}">${img ? `<img src="${esc(img)}" alt="${nm} 的點燈照片" loading="lazy" referrerpolicy="no-referrer">` : `<p>${esc(text || '點開看看這則貼文')}</p>`}</div><div class="bd"><span class="pf ${p.kind}" title="${NAME[p.kind]}">${icon}</span><div class="who"><div class="nm">${nm}</div>${hd ? `<div class="hd">${hd}</div>` : ''}</div></div></a>`;
 }
 function render() {
@@ -365,7 +371,7 @@ const pendRef = ref(db, 'hnz101/pending');
 const okLink = raw => { try { const u = new URL(raw.trim()); return u.protocol === 'https:' && !!kindOf(u); } catch (e) { return false; } };
 $('#subForm').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#subMsg'), raw = $('#subUrl').value.trim();
-  if (!okLink(raw)) { m.textContent = '請貼 Threads、X 或 Instagram 的貼文網址'; return; }
+  if (!okLink(raw)) { m.textContent = '請貼 Threads、X、Instagram 或 YouTube 的網址'; return; }
   const p = parsePost(raw);
   if (p && posts.some(x => postKey(x) === postKey(p))) { m.textContent = '這則已經在貼文牆上囉！'; return; }
   e.target.querySelector('button').disabled = true;
