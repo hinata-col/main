@@ -1196,8 +1196,8 @@ async function results(y) {
   const draw = () => {
     if (!d) { $('#app').innerHTML = `<div class="card banner rsb"><span class="tag" style="margin:0">${y}</span><div class="nm"><span class="hl">${t('resT2')}</span></div><div class="tg2" style="margin-top:6px">${t('resNone')}</div>${yearSel}</div>` + nextHTML(y) + resBack(y); bindY(); return; }
     const tl = (g ? d.tallyGoogle : d.tally) || {}, n = (g ? d.totalGoogle : d.total) ?? 0;
-    const ids = (y == year ? dcats().map(c => c.id) : Object.keys(d.catNames || tl)).filter(id => Object.keys(tl[id] || {}).length);
-    const cn = id => d.catNames?.[id]?.[lang] || d.catNames?.[id]?.zh || nm(cats.find(x => x.id === id) || { name: { zh: id } });
+    const ids = (() => { const o = dcatsOf(catsOf(y)).map(c => c.id); return [...o, ...Object.keys(d.catNames || tl).filter(k => !o.includes(k))]; })().filter(id => Object.keys(tl[id] || {}).length); // 獎項依該年度的順序（往年也一樣，不照資料庫的字母順序）
+    const cn = id => d.catNames?.[id]?.[lang] || d.catNames?.[id]?.zh || nm(catsOf(y).find(x => x.id === id) || cats.find(x => x.id === id) || { name: { zh: id } });
     const wins = ids.map(id => { const top = rank(tl[id]).filter(x => x.r === 1); return { id, top }; });
     const winHTML = `<div class="card rsw"><div class="rswh"><span class="hl">${t('resWin')}</span></div><div class="rswg">${wins.map(({ id, top }) => { const s = items[top[0].id];
       return `<a class="rswc" href="#rs-${esc(id)}"><span class="rswi${s?.kind === 'mv' ? ' mv' : ''}">${imgTag(s?.img)}</span><span class="rswt"><i>${esc(cn(id))}</i><b>${top.map(x => esc(ttl(x.id))).join('<br>')}</b></span></a>`; }).join('')}</div></div>`;
