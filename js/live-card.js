@@ -9,9 +9,11 @@ const COVER_PICK = ['title', 'mv', 'cover', 'composer', 'lyricist', 'live']; // 
 
 const TX = {
   zh: { ttl: '日向坂46 歌曲總選舉', round: n => `第 ${n} 回速報`, at: d => `截至 ${d}`, note: '粉絲自製・非官方　最終名次及票數將在投票截止後公布',
-    tag: y => `#日向坂46　#日向坂46歌曲總選舉${y}`, top5: '前 5 名', first: '各獎項第 1 名', next: '各獎項前 5 名，請看後面的圖片 ▶', tie: n => `同率第 1 名還有 ${n} 首`, ask: '每一票，都是為自己的喜歡應援 ☀️' },
+    tag: y => `#日向坂46　#日向坂46歌曲總選舉${y}`, top5: '前 5 名', first: '各獎項第 1 名', next: '各獎項前 5 名，請看後面的圖片 ▶', tie: n => `同率第 1 名還有 ${n} 首`, ask: '每一票，都是為自己的喜歡應援 ☀️',
+    fin: '最終結果', finAt: d => `${d} 結算`, ppl: n => `${n.toLocaleString()} 人參與`, finNote: '粉絲自製・非官方調查　感謝每一位參與投票的おひさま', finNext: '各獎項完整名次，請看後面的圖片 ▶', finAsk: '謝謝你的每一票 ☀️', top: '最終名次', votes: n => `${n.toLocaleString()} 票` },
   ja: { ttl: '日向坂46 楽曲総選挙', round: n => `第${n}回速報`, at: d => `${d} 時点`, note: 'ファン有志による非公式企画　最終順位と票数は投票締切後に発表します',
-    tag: y => `#日向坂46　#日向坂46楽曲総選挙${y}`, top5: 'トップ5', first: '各賞の第1位', next: '各賞のトップ5は、次の画像へ ▶', tie: n => `同率1位がほか${n}曲`, ask: 'その一票は、自分の「好き」へのエール ☀️' }
+    tag: y => `#日向坂46　#日向坂46楽曲総選挙${y}`, top5: 'トップ5', first: '各賞の第1位', next: '各賞のトップ5は、次の画像へ ▶', tie: n => `同率1位がほか${n}曲`, ask: 'その一票は、自分の「好き」へのエール ☀️',
+    fin: '最終結果', finAt: d => `${d} 集計`, ppl: n => `${n.toLocaleString()}人が参加`, finNote: 'ファン有志による非公式企画　ご投票いただいたおひさま、ありがとうございました', finNext: '各賞の順位は、次の画像へ ▶', finAsk: 'たくさんの投票、ありがとうございました ☀️', top: '最終順位', votes: n => `${n.toLocaleString()}票` }
 };
 
 // 粉圓體沒有「櫸」這個字（資料裡有「櫸坂46」的寫法），畫圖卡時統一換成字型有的「欅」，字體才一致
@@ -65,7 +67,7 @@ export async function makeLiveCard(o) {
   const A = Object.fromEntries(DECO.map((n, i) => [n, dz[i]]));
   const shortT = id => { const it = items[id], tt = uni(it?.title || id); return it?.kind === 'release' ? (/《(.+)》/.exec(tt)?.[1] || tt) : tt; };
   const sub = id => { const it = items[id]; return it?.kind === 'release' ? '' : uni(it?.single); };
-  try { await document.fonts.load('40px VoteRound', Object.values(T).filter(v => typeof v === 'string').join('') + T.tag(year) + T.round(88) + '0123456789/: ' + cats.map(c => nm(c, lang)).join('') + ids.map(id => shortT(id) + sub(id)).join('') + location.host + location.pathname); } catch {}
+  try { await document.fonts.load('40px VoteRound', Object.values(T).filter(v => typeof v === 'string').join('') + T.tag(year) + T.round(88) + (o.final ? T.ppl(live.total || 0) + T.finAt('') + T.votes(1234567890) : '') + '0123456789/: ' + cats.map(c => nm(c, lang)).join('') + ids.map(id => shortT(id) + sub(id)).join('') + location.host + location.pathname); } catch {}
   const put = (k, cx, cy, w, rot = 0, al = 1, sy = 1) => { const im = A[k]; if (!im) return; const h = w * im.height / im.width; g.save(); g.globalAlpha = al; g.translate(cx, cy); g.rotate(rot * Math.PI / 180); g.scale(1, sy); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); };
   const fit = (s, w, size, weight) => { let z = size; g.font = `${weight} ${z}px ${F}`; while (z > 14 && g.measureText(s).width > w) { z -= 2; g.font = `${weight} ${z}px ${F}`; } return z; };
   const ctext = (s, cx, y, w, size, weight, col = NAVY) => { fit(s, w, size, weight); g.fillStyle = col; g.textAlign = 'center'; g.fillText(s, cx, y); g.textAlign = 'left'; };
@@ -80,7 +82,7 @@ export async function makeLiveCard(o) {
   put('cloud-big', 92, 58, 200, 0, .95); put('cloud-light', 965, 196, 150, 0, .9); put('cloud-sm', 62, 196, 96, 0, .8);
   put('star-b', 40, 128, 30, -10); put('star-y', 870, 36, 36, 8); put('spark-3', 1030, 150, 40, 0, .9);
   put('brush-y', 540, 84, 720, 4.5, .95, .6); ctext(T.ttl, 540, 110, 780, 72, 900); sticker(g, 990, 74, 44);
-  ctext(`${year}　${T.round(live.round || 1)}　${T.at(stamp(live.t))}`, 540, 170, 960, 32, 800);
+  ctext(o.final ? `${year}　${T.fin}　${T.ppl(live.total || 0)}　${T.finAt(stamp(live.t))}` : `${year}　${T.round(live.round || 1)}　${T.at(stamp(live.t))}`, 540, 170, 960, 32, 800);
   // ---- 內容
   const PY = 206;
   if (only === '_all') {
@@ -92,22 +94,23 @@ export async function makeLiveCard(o) {
       g.fillStyle = NAVY; g.font = `900 32px ${F}`; const ls = wrap(shortT(cl.id), mw, 3); ls.forEach((s, j) => g.fillText(s, tx, y + 86 + j * 40));
       let yy = y + 86 + ls.length * 40; if (sub(cl.id) && yy < y + 190) { g.fillStyle = '#5F7D99'; g.font = `700 22px ${F}`; g.fillText(clip1(sub(cl.id), mw), tx, yy - 6); yy += 28; }
       if (cl.tie && yy < y + 200) { g.fillStyle = BLUE; g.font = `800 22px ${F}`; g.fillText(clip1(T.tie(cl.tie), mw), tx, yy - 4); } });
-    ctext(T.next, 540, PY + 880 + 56, 960, 36, 900, NAVY);
+    ctext(o.final ? T.finNext : T.next, 540, PY + 880 + 56, 960, 36, 900, NAVY);
   } else {
     const n = rows.length, rh = n <= 3 ? 190 : n === 4 ? 176 : n === 5 ? 148 : 124, ph = 104 + n * rh + 18, mv = cat.view === 'mv';
     card1(40, PY, 1000, ph, 36);
     g.font = `900 50px ${F}`; const lb = nm(cat, lang), lw = g.measureText(lb).width; g.fillStyle = 'rgba(245,224,80,.85)'; g.fillRect(74, PY + 54, lw + 12, 22); g.fillStyle = NAVY; g.fillText(lb, 80, PY + 70);
-    g.textAlign = 'right'; g.fillStyle = BLUE; g.font = `900 34px ${F}`; g.fillText(T.top5, 1004, PY + 66); g.textAlign = 'left';
+    g.textAlign = 'right'; g.fillStyle = BLUE; g.font = `900 34px ${F}`; g.fillText(o.final ? T.top : T.top5, 1004, PY + 66); g.textAlign = 'left';
     rows.forEach((x, k) => { const y = PY + 104 + k * rh, cy = y + rh / 2, th = rh - 28, tw = mv ? Math.round(th * 16 / 9) : th, first = x.r === 1;
       if (first) { g.fillStyle = 'rgba(245,224,80,.3)'; g.beginPath(); g.roundRect(56, y + 4, 968, rh - 8, 26); g.fill(); }
       else if (k) { g.fillStyle = '#E3EEF7'; g.fillRect(90, y, 900, 2); }
       const rr = first ? 40 : 34; g.beginPath(); g.arc(112, cy, rr, 0, 7); g.fillStyle = first ? '#F5C400' : x.r <= 3 ? '#BFE3F5' : '#EAF3FA'; g.fill();
       ctext(String(x.r), 112, cy + (first ? 17 : 14), rr * 1.5, first ? 52 : 44, 900, NAVY);
-      draw(ims[k], 176, y + 14, tw, th, 16); const tx = 176 + tw + 24, mw = 1000 - tx - 26;
+      draw(ims[k], 176, y + 14, tw, th, 16); const vw = o.final && x.v != null ? 150 : 0, tx = 176 + tw + 24, mw = 1000 - tx - 26 - vw;
+      if (vw) { g.textAlign = 'right'; g.fillStyle = BLUE; g.font = `900 32px ${F}`; g.fillText(T.votes(x.v), 1004, cy + 12); g.textAlign = 'left'; }
       g.fillStyle = NAVY; g.font = `900 38px ${F}`; const ls = wrap(shortT(x.i), mw, 2), s2 = sub(x.i), tot = ls.length * 46 + (s2 ? 30 : 0), y0 = cy - tot / 2 + 36;
       ls.forEach((s, j) => g.fillText(s, tx, y0 + j * 46));
       if (s2) { g.fillStyle = '#5F7D99'; g.font = `700 25px ${F}`; g.fillText(clip1(s2, mw), tx, y0 + ls.length * 46 - 6); } });
-    const ny = PY + ph + 64; ctext(T.ask, 540, ny, 960, 36, 900, NAVY);
+    const ny = PY + ph + 64; ctext(o.final ? T.finAsk : T.ask, 540, ny, 960, 36, 900, NAVY);
   }
   // ---- 頁尾：雲朵、QR code、hashtag 與網址、注意事項
   put('cloud-mass', 300, H - 26, 640); put('cloud-r', 950, H - 20, 320, 0, .95); put('cloud-sm2', 680, H - 2, 180, 0, .9); put('star-y', 1040, 1112, 30, 8);
@@ -117,7 +120,7 @@ export async function makeLiveCard(o) {
   const outl = (txt, x, y, size, col, maxW) => { let z = size; g.font = `800 ${z}px ${F}`; while (z > 16 && g.measureText(txt).width > maxW) { z -= 2; g.font = `800 ${z}px ${F}`; }
     g.lineJoin = 'round'; g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,.95)'; g.strokeText(txt, x, y); g.fillStyle = col; g.fillText(txt, x, y); };
   const fx = 60 + qs + 40, fw = W - fx - 40;
-  outl(T.note, fx, qy + 20, 24, '#35516F', fw); outl(T.tag(year), fx, qy + 74, 40, NAVY, fw); outl(location.host + location.pathname, fx, qy + 124, 28, '#35516F', fw);
+  outl(o.final ? T.finNote : T.note, fx, qy + 20, 24, '#35516F', fw); outl(T.tag(year), fx, qy + 74, 40, NAVY, fw); outl(location.host + location.pathname, fx, qy + 124, 28, '#35516F', fw);
   return cv;
 }
 
