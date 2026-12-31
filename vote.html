@@ -478,6 +478,7 @@ body:lang(ja) .asktt,html[lang=ja] .asktt{font-size:17px}
 .slev select option{color:#222;background:#fff}
 /* ---- 結果發表 ---- */
 .rst{background:#F5C400;color:#fff}
+.totop{position:fixed;right:max(16px,calc(50% - 328px));bottom:calc(20px + env(safe-area-inset-bottom));z-index:30;width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:22px;font-weight:900;box-shadow:0 4px 12px rgba(31,53,82,.3);opacity:0;pointer-events:none;transition:opacity .2s;cursor:pointer}.totop.on{opacity:.92;pointer-events:auto}
 .rsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.rsbar .segs{margin:0}.rsy{width:auto;min-height:40px}
 .rsw{margin-top:14px;padding:14px 14px 16px}.rswh{font-size:18px;font-weight:900;margin-bottom:10px}
 .rswg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -558,7 +559,7 @@ const I = {
     cTitle: '投票前請確認', cList: ['本次投票會記錄你選擇的項目、投票時間，以及一組識別碼（匿名或 Google 帳號）。', '若使用 Google 登入，管理員在後台可以看到你的 Google 帳號名稱與 Email；匿名投票則看不到。', '個別投票內容只有管理員能看，公開的只有彙整後的結果。資料僅用於統計票數與公布結果，不會用於其他用途或提供給第三方。', '資料儲存在 Google Firebase，傳輸皆採 HTTPS 加密。匿名投票（含分享頁與推薦理由）於結果公布後 3 個月刪除，分享連結也會失效；在那之前升級為 Google 帳號即可保留。Google 登入的投票會保留到你自行刪除，下一屆可以帶入。', '你可以隨時在右上角的帳號選單刪除自己的投票或帳號。', '本站使用 Google Analytics 進行匿名流量統計。', '你按下分享或寫下推薦理由後，你的暱稱、選擇與理由會公開，任何人都能看到；刪除我的投票時會一併刪除。請不要在理由裡寫入個人資料。'],
     cAgree: '我已閱讀並同意', cGoogle: 'Google 登入並投票', cLogin: 'Google 登入', cAnon: '匿名投票', cAnonNote: '匿名投票：換裝置或清除瀏覽器資料後，將無法找回或修改。', cPriv: '隱私說明', cCancel: '取消', cNeed: '請先勾選同意',
     delVote: '刪除我的投票', delAcct: '刪除我的帳號與投票', delVoteQ: '確定刪除這一屆你的投票？', delAcctQ: '確定刪除帳號與投票？此操作無法復原。', deleted: '已刪除', existing: '這個 Google 帳號已有投票紀錄，已為你載入，請確認後再提交。',
-    footer: 'おひさま自製的非官方調查・結果僅供參考', contact: '聯絡我（Instagram）', contactMsg: '資料若有誤請洽詢', copy: '歌曲資訊、封面與 MV 縮圖等著作權屬於各權利人（Seed & Flower LLC 等）；30 秒試聽來自 iTunes。本站與日向坂46官方及上述公司無關。', resT: '歷年結果', resT2: '最終結果', resTag: y => `${y} 結果發表`, resWin: '各獎項第 1 名', resVotes: n => `${n} 票`, resAt: d => `結算時間 ${d}`, resThx: '謝謝每一位投票的おひさま！', resHome: '回到首頁', votedEnd: '這是你送出的投票，謝謝參加！', endNote: '投票已經截止，下面可以瀏覽各獎項的候選。', closedS: '已截止', prevRes: y => `${y} 結果`, carryT: y => `你在 ${y} 年也投過票！`, carryB: n => `可以把 ${n} 個相同獎項的選擇和推薦理由帶進今年（新獎項需要重新選），帶入後記得按「確認投票」。`, carryNone: '去年的選擇跟今年的獎項或候選都對不上，請重新選擇。', carryGo: '帶入去年的選擇', carryNo: '不用了', carryDone: n => `已帶入 ${n} 個獎項，確認後請按「確認投票」`, endRes: y => `${y} 年的結果出爐了！`, endResB: '謝謝每一位參加的おひさま。', endWait: '結果整理中', endWaitB: '感謝大家的投票！結果整理好後會公布在這裡。', endGo: '看結果 →', resNext: y => `${y} 年的總選舉開始了！`, resNextGo: '前往投票', resNone: '結果尚未公布', resAll: '全部票', resG: '僅 Google 登入', ppl: n => `${n} 人參與`,
+    footer: 'おひさま自製的非官方調查・結果僅供參考', contact: '聯絡我（Instagram）', toTop: '回到最上面', contactMsg: '資料若有誤請洽詢', copy: '歌曲資訊、封面與 MV 縮圖等著作權屬於各權利人（Seed & Flower LLC 等）；30 秒試聽來自 iTunes。本站與日向坂46官方及上述公司無關。', resT: '歷年結果', resT2: '最終結果', resTag: y => `${y} 結果發表`, resWin: '各獎項第 1 名', resVotes: n => `${n} 票`, resAt: d => `結算時間 ${d}`, resThx: '謝謝每一位投票的おひさま！', resHome: '回到首頁', votedEnd: '這是你送出的投票，謝謝參加！', endNote: '投票已經截止，下面可以瀏覽各獎項的候選。', closedS: '已截止', prevRes: y => `${y} 結果`, carryT: y => `你在 ${y} 年也投過票！`, carryB: n => `可以把 ${n} 個相同獎項的選擇和推薦理由帶進今年（新獎項需要重新選），帶入後記得按「確認投票」。`, carryNone: '去年的選擇跟今年的獎項或候選都對不上，請重新選擇。', carryGo: '帶入去年的選擇', carryNo: '不用了', carryDone: n => `已帶入 ${n} 個獎項，確認後請按「確認投票」`, endRes: y => `${y} 年的結果出爐了！`, endResB: '謝謝每一位參加的おひさま。', endWait: '結果整理中', endWaitB: '感謝大家的投票！結果整理好後會公布在這裡。', endGo: '看結果 →', resNext: y => `${y} 年的總選舉開始了！`, resNextGo: '前往投票', resNone: '結果尚未公布', resAll: '全部票', resG: '僅 Google 登入', ppl: n => `${n} 人參與`,
     fatalT: '資料載入失敗', fatalB: '請檢查網路連線後再試一次。', retry: '重新整理' },
   ja: { ttl: '日向坂46 楽曲総選挙', en: 'HINATAZAKA46 SONG ELECTION', badge: y => `${y} 投票受付中`, badgeEnd: '投票は締め切られました',
     tag1: 'みんなで選ぼう、心を動かす一曲を！',
@@ -582,7 +583,7 @@ const I = {
     cTitle: '投票前にご確認ください', cList: ['投票内容（選んだ項目）、投票日時、識別コード（匿名またはGoogleアカウント）を記録します。', 'Googleログインの場合、管理者は管理画面でGoogleアカウント名とメールアドレスを確認できます。匿名投票では確認できません。', '個別の投票内容は管理者のみが閲覧でき、公開されるのは集計結果のみです。集計と結果発表以外の目的には使用せず、第三者に提供しません。', 'データはGoogle Firebaseに保存され、通信はHTTPSで暗号化されます。匿名投票（共有ページ・おすすめ理由を含む）は結果発表の3か月後に削除され、共有リンクも無効になります。それまでにGoogleアカウントへアップグレードすれば保持されます。Googleログインの投票はご自身で削除するまで保存され、次回に引き継げます。', '右上のアカウントメニューからいつでも自分の投票やアカウントを削除できます。', '本サイトはGoogleアナリティクスで匿名のアクセス解析を行っています。', '共有ボタンを押すかおすすめ理由を書くと、ニックネーム・選んだ曲・理由が公開され、誰でも見られるようになります。投票を削除すると一緒に削除されます。理由に個人情報は書かないでください。'],
     cAgree: '内容を確認し、同意します', cGoogle: 'Googleでログインして投票', cLogin: 'Googleでログイン', cAnon: '匿名で投票', cAnonNote: '匿名投票は、端末の変更やブラウザデータの削除後に投票の確認・修正ができなくなります。', cPriv: 'プライバシーについて', cCancel: 'キャンセル', cNeed: '同意にチェックしてください',
     delVote: '自分の投票を削除', delAcct: 'アカウントと投票を削除', delVoteQ: '今回の投票を削除しますか？', delAcctQ: 'アカウントと投票を削除しますか？元に戻せません。', deleted: '削除しました', existing: 'このGoogleアカウントには投票履歴があります。読み込みました。内容を確認して再度送信してください。',
-    footer: 'おひさまによる非公式調査・結果は参考値です', contact: 'お問い合わせ（Instagram）', contactMsg: '情報に誤りがある場合は', copy: '楽曲情報・画像等の著作権は各権利者に帰属します。<span style="white-space:nowrap">30秒試聴はiTunes提供。</span>日向坂46公式とは無関係です。', resT: '過去の結果', resT2: '最終結果', resTag: y => `${y} 結果発表`, resWin: '各賞の第1位', resVotes: n => `${n}票`, resAt: d => `${d} 集計`, resThx: '投票してくれたおひさま、ありがとう！', resHome: 'トップへ戻る', votedEnd: 'あなたの投票です。参加ありがとうございました！', endNote: '投票は締め切られました。各賞の候補は引き続き見られます。', closedS: '締切済み', prevRes: y => `${y}結果`, carryT: y => `${y}年にも投票していますね！`, carryB: n => `同じ賞の選択${n}件とおすすめ理由を今年に引き継げます（新しい賞は選び直してください）。引き継いだあと「投票を確定」を押してください。`, carryNone: '去年の選択は今年の賞・候補と一致しませんでした。改めて選んでください。', carryGo: '去年の選択を引き継ぐ', carryNo: '引き継がない', carryDone: n => `${n}件の賞を引き継ぎました。確認して「投票を確定」を押してください`, endRes: y => `${y}年の結果が発表されました！`, endResB: '参加してくれたおひさま、ありがとう。', endWait: '集計中です', endWaitB: 'ご投票ありがとうございました！結果はこちらで発表します。', endGo: '結果を見る →', resNext: y => `${y}年の総選挙がスタート！`, resNextGo: '投票する', resNone: '結果は未公開です', resAll: 'すべての票', resG: 'Googleログインのみ', ppl: n => `${n}人が参加`,
+    footer: 'おひさまによる非公式調査・結果は参考値です', contact: 'お問い合わせ（Instagram）', toTop: 'ページの先頭へ', contactMsg: '情報に誤りがある場合は', copy: '楽曲情報・画像等の著作権は各権利者に帰属します。<span style="white-space:nowrap">30秒試聴はiTunes提供。</span>日向坂46公式とは無関係です。', resT: '過去の結果', resT2: '最終結果', resTag: y => `${y} 結果発表`, resWin: '各賞の第1位', resVotes: n => `${n}票`, resAt: d => `${d} 集計`, resThx: '投票してくれたおひさま、ありがとう！', resHome: 'トップへ戻る', votedEnd: 'あなたの投票です。参加ありがとうございました！', endNote: '投票は締め切られました。各賞の候補は引き続き見られます。', closedS: '締切済み', prevRes: y => `${y}結果`, carryT: y => `${y}年にも投票していますね！`, carryB: n => `同じ賞の選択${n}件とおすすめ理由を今年に引き継げます（新しい賞は選び直してください）。引き継いだあと「投票を確定」を押してください。`, carryNone: '去年の選択は今年の賞・候補と一致しませんでした。改めて選んでください。', carryGo: '去年の選択を引き継ぐ', carryNo: '引き継がない', carryDone: n => `${n}件の賞を引き継ぎました。確認して「投票を確定」を押してください`, endRes: y => `${y}年の結果が発表されました！`, endResB: '参加してくれたおひさま、ありがとう。', endWait: '集計中です', endWaitB: 'ご投票ありがとうございました！結果はこちらで発表します。', endGo: '結果を見る →', resNext: y => `${y}年の総選挙がスタート！`, resNextGo: '投票する', resNone: '結果は未公開です', resAll: 'すべての票', resG: 'Googleログインのみ', ppl: n => `${n}人が参加`,
     fatalT: 'データを読み込めませんでした', fatalB: 'ネットワークを確認して、もう一度お試しください。', retry: '再読み込み' }
 };
 
@@ -671,14 +672,15 @@ function chipsHTML(cl, minC, dl, cnt) {
   const info = hasN && hasD ? (dl <= 1 ? t('cntLast')(count) : t('cntDays')(count, dl)) : hasN ? cnt : hasD ? (dl <= 1 ? t('dayLast') : t('days')(dl)) : '';
   return (info ? `<span class="days">${SUN_SM}${esc(info)}</span>` : '') + (prevRes && !location.hash.startsWith('#results') ? `<a class="days lvc rsc" href="#results/${prevRes}">${t('prevRes')(prevRes)} →</a>` : '') + (live?.cats && !cl && location.hash !== '#live' && !location.hash.startsWith('#results') ? `<a class="days lvc" href="#live">${t('lvChip')} →</a>` : '');
 }
-function head() {
+function head(ry) { // ry：結果頁的年度（標題改顯示那一年，不顯示投票標語）
+  if (ry == null && location.hash.startsWith('#results')) ry = location.hash.split('/')[1] || year;
   document.documentElement.lang = lang === 'ja' ? 'ja' : 'zh-Hant'; document.title = location.hash.startsWith('#setlist') ? (slTtl || t('slBadge')) : t('ttl');
   const cl = closed(), minC = ed?.minCount ?? 10, dl = deadline ? daysLeft(deadline) : null;
   const cnt = count != null && count >= minC ? (cl ? t('ppl')(count) : t('cntOn')(count)) : t('cntLow');
   $('#top').innerHTML = `<div class="hd"><div class="hd1">${!cl && location.hash.startsWith('#setlist') ? `<a class="slbadge" href="${esc(VP)}" aria-label="${esc(t('ttl'))} ${year ?? ''}"><i>日向坂</i><b>${t('slBd1')}</b><span>${t('slBd2')}</span></a>` : `<span class="stk">${cl ? t('badgeEnd') : t('badge')(year ?? '')}</span>`}<div class="hr"><button class="btn lang gq" data-act="guide" aria-label="${t('gT')}" title="${t('gT')}">?</button><button class="btn lang" data-act="lang" aria-label="${t('lang')}">${GLOBE}${lang === 'ja' ? '中文' : '日本語'}</button>${acctHTML()}</div></div>${menuHTML()}
-    <div class="en">${t('en')} ${year ?? ''}</div>
+    <div class="en">${t('en')} ${ry ?? year ?? ''}</div>
     <h1 class="ttl"><span class="hl"><span class="bl">${esc(t('ttl').split(' ')[0])}</span> ${esc(t('ttl').split(' ').slice(1).join(' '))}</span></h1>
-    <div class="tg1">${t('tag1')}</div>
+    ${ry ? '' : `<div class="tg1">${t('tag1')}</div>`}
     <div class="chips2">${chipsHTML(cl, minC, dl, cnt)}</div></div>`;
   $('#ft').innerHTML = `<div class="ft"><img class="poka" src="img/icons/favicon-192.png" width="44" height="44" alt=""><div>${t('footer')}</div><div class="fcp">${t('copy')}</div><div class="fl"><span>${t('contactMsg')}</span><a class="igl" href="https://www.instagram.com/katoshi_twfc/" target="_blank" rel="noopener noreferrer" aria-label="${t('contact')}" title="${t('contact')}"><svg class="ig" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>@katoshi_twfc</a></div><div><a href="privacy.html">${t('cPriv')}</a></div></div>`;
 }
@@ -1182,19 +1184,21 @@ async function sharedS(raw) {
   renderShared({ year: sy, nick: String(r.nick || '').slice(0, 20), picks, reasons: r.reasons || {} }, its);
 }
 async function results(y) {
-  head(); $('#bar').innerHTML = ''; y = y || year; let d = null;
+  y = y || year; head(y); $('#bar').innerHTML = ''; let d = null;
   $('#app').innerHTML = `<div class="card pad">${t('whyLoad')}</div>`;
   try { const r = await fetch(`data/results/${y}.json`, { cache: 'no-store' }); if (r.ok) d = await r.json(); } catch {}
   if (!d) { try { await dbP; d = (await get(ref(db, `results/${y}`))).val(); } catch {} }
   const items = await itemsOf(y); if (!location.hash.startsWith('#results')) return;
-  let g = false;
+  let g = false; const GSW = new URLSearchParams(location.search).has('g'); // 「全部／Google 登入」切換只給管理員看：網址加 ?g=1 才出現
   const ys = Object.keys(E.editions).filter(k => { const o = E.editions[k].opens; return !o || Date.parse(o) <= Date.now() || +k === +y; }).sort().reverse(); // 還沒開放的年度（預先建好的 2028～2030）不列出
-  const yearSel = ys.length > 1 ? `<select id="ry" class="field rsy" aria-label="year">${ys.map(k => `<option value="${k}" ${k == y ? 'selected' : ''}>${k}</option>`).join('')}</select>` : '';
+  // 年度切換：有兩屆以上的結果才出現（只列有結果的年度）
+  const rys = (await Promise.all(ys.map(async k => (+k === +y || await hasRes(k)) ? k : null))).filter(Boolean); if (!location.hash.startsWith('#results')) return;
+  const yearSel = rys.length > 1 ? `<div class="segs" role="group" aria-label="year">${rys.map(k => `<a class="btn sg${k == y ? ' on' : ''}" href="#results/${k}" aria-current="${k == y}">${k}</a>`).join('')}</div>` : '';
   // 同票同名次：1,2,2,4…
   const rank = tl => { let prev = null, r = 0; return Object.entries(tl || {}).sort((a, b) => b[1] - a[1]).map(([id, v], k) => { if (v !== prev) { r = k + 1; prev = v; } return { id, v, r }; }); };
   const ttl = id => items[id]?.title || d.titles?.[id] || id;
   const draw = () => {
-    if (!d) { $('#app').innerHTML = `<div class="card banner rsb"><span class="tag" style="margin:0">${y}</span><div class="nm"><span class="hl">${t('resT2')}</span></div><div class="tg2" style="margin-top:6px">${t('resNone')}</div>${yearSel}</div>` + nextHTML(y) + resBack(y); bindY(); return; }
+    if (!d) { $('#app').innerHTML = `<div class="card banner rsb"><span class="tag" style="margin:0">${y}</span><div class="nm"><span class="hl">${t('resT2')}</span></div><div class="tg2" style="margin-top:6px">${t('resNone')}</div>${yearSel}</div>` + resBack(y); return; }
     const tl = (g ? d.tallyGoogle : d.tally) || {}, n = (g ? d.totalGoogle : d.total) ?? 0;
     const ids = (() => { const o = dcatsOf(catsOf(y)).map(c => c.id); return [...o, ...Object.keys(d.catNames || tl).filter(k => !o.includes(k))]; })().filter(id => Object.keys(tl[id] || {}).length); // 獎項依該年度的順序（往年也一樣，不照資料庫的字母順序）
     const cn = id => d.catNames?.[id]?.[lang] || d.catNames?.[id]?.zh || nm(catsOf(y).find(x => x.id === id) || cats.find(x => x.id === id) || { name: { zh: id } });
@@ -1203,18 +1207,17 @@ async function results(y) {
       return `<a class="rswc" href="#rs-${esc(id)}"><span class="rswi${s?.kind === 'mv' ? ' mv' : ''}">${imgTag(s?.img)}</span><span class="rswt"><i>${esc(cn(id))}</i><b>${top.map(x => esc(ttl(x.id))).join('<br>')}</b></span></a>`; }).join('')}</div></div>`;
     $('#app').innerHTML = `<div class="card banner rsb"><span class="tag rst" style="margin:0">${t('resTag')(y)}</span><div class="nm"><span class="hl">${t('resT2')}</span></div>
       <div class="tg2" style="margin-top:6px">${t('ppl')(n)}${d.settledAt ? `<br>${esc(t('resAt')(fmtDeadline(d.settledAt)))}` : ''}</div>
-      <div class="rsbar"><div class="segs" role="group"><button class="btn sg${g ? '' : ' on'}" data-g="0" aria-pressed="${!g}">${t('resAll')}</button><button class="btn sg${g ? ' on' : ''}" data-g="1" aria-pressed="${g}">${t('resG')}</button></div>${yearSel}</div></div>`
-      + nextHTML(y) + winHTML
+      ${GSW || yearSel ? `<div class="rsbar">${GSW ? `<div class="segs" role="group"><button class="btn sg${g ? '' : ' on'}" data-g="0" aria-pressed="${!g}">${t('resAll')}</button><button class="btn sg${g ? ' on' : ''}" data-g="1" aria-pressed="${g}">${t('resG')}</button></div>` : ''}${yearSel}</div>` : ''}</div>`
+      + winHTML
       + ids.map((id, ci) => { const rows = rank(tl[id]).filter(x => x.r <= 10), mx = rows[0]?.v || 1;
         return `<div class="sec" id="rs-${esc(id)}" style="margin-top:26px"><span class="num">${pad(ci + 1)}</span><h2><span class="hl">${esc(cn(id))}</span></h2></div><ol class="lvl rsl">${rows.map(x => { const s = items[x.id];
           const act = !s ? '' : s.kind === 'mv' ? mvBtnY(s) : s.kind === 'song' ? mvBtn(s.id) + (s.previewUrl ? playBtn(s) : '') : '';
           return `<li class="lvr r${Math.min(x.r, 4)}"><span class="lvn">${x.r}</span><span class="lvi${s?.kind === 'mv' ? ' mv' : ''}">${imgTag(s?.img)}</span><span class="lvx"><b>${esc(ttl(x.id))}${s ? noteBtn(s) : ''}</b>${s?.single && s.kind !== 'release' ? `<span class="tag">${esc(s.single)}</span>` : ''}<span class="rsv"><i style="width:${Math.max(4, x.v / mx * 100)}%"></i><em>${t('resVotes')(x.v)}</em></span></span>${act}</li>`; }).join('')}</ol>`; }).join('')
-      + resBack(y);
-    bindY();
+      + resBack(y) + `<button class="totop" type="button" aria-label="${t('toTop')}">↑</button>`;
+    const tb = $('#app .totop'); tb.onclick = () => scrollTo({ top: 0, behavior: 'smooth' }); const tv = () => tb.classList.toggle('on', scrollY > 600); tv(); onscroll = () => { if (!document.contains(tb)) { onscroll = null; return; } tv(); };
     $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { g = b.dataset.g === '1'; const sy = scrollY; draw(); scrollTo(0, sy); });
     $('#app').querySelectorAll('.rswc').forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   };
-  const bindY = () => $('#ry')?.addEventListener('change', e => { location.hash = '#results/' + e.target.value; });
   draw();
 }
 // 看舊年度結果時，若新年度已開放投票：顯示新年度入口
