@@ -54,6 +54,7 @@ input,select{font:inherit}
 .hd1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hr{display:flex;align-items:center;gap:8px}
 .stk{display:inline-block;border:3px solid #fff;border-radius:10px;box-shadow:0 3px 8px rgba(31,53,82,.18);padding:1px 8px;font-size:12px;font-weight:900;background:var(--sun)}
+a.stk{color:var(--ink);text-decoration:none;cursor:pointer}
 .lang,.login{background:#fff;border-radius:999px;padding:0 14px;box-shadow:0 3px 8px rgba(31,53,82,.15);font-size:14px}
 .av{width:44px;height:44px;border-radius:50%;background:var(--sun);border:3px solid #fff;box-shadow:0 3px 8px rgba(31,53,82,.2);font-weight:900;font-size:16px;padding:0;flex:none}
 .en{margin-top:14px;font-size:11px;font-weight:900;letter-spacing:.12em;color:#17608E}
@@ -677,11 +678,11 @@ function head(ry) { // ry：結果頁的年度（標題改顯示那一年，不�
   document.documentElement.lang = lang === 'ja' ? 'ja' : 'zh-Hant'; document.title = location.hash.startsWith('#setlist') ? (slTtl || t('slBadge')) : t('ttl');
   const cl = closed(), minC = ed?.minCount ?? 10, dl = deadline ? daysLeft(deadline) : null;
   const cnt = count != null && count >= minC ? (cl ? t('ppl')(count) : t('cntOn')(count)) : t('cntLow');
-  $('#top').innerHTML = `<div class="hd"><div class="hd1">${!cl && location.hash.startsWith('#setlist') ? `<a class="slbadge" href="${esc(VP)}" aria-label="${esc(t('ttl'))} ${year ?? ''}"><i>日向坂</i><b>${t('slBd1')}</b><span>${t('slBd2')}</span></a>` : `<span class="stk">${cl ? t('badgeEnd') : t('badge')(year ?? '')}</span>`}<div class="hr"><button class="btn lang gq" data-act="guide" aria-label="${t('gT')}" title="${t('gT')}">?</button><button class="btn lang" data-act="lang" aria-label="${t('lang')}">${GLOBE}${lang === 'ja' ? '中文' : '日本語'}</button>${acctHTML()}</div></div>${menuHTML()}
+  $('#top').innerHTML = `<div class="hd"><div class="hd1">${!cl && location.hash.startsWith('#setlist') ? `<a class="slbadge" href="${esc(VP)}" aria-label="${esc(t('ttl'))} ${year ?? ''}"><i>日向坂</i><b>${t('slBd1')}</b><span>${t('slBd2')}</span></a>` : (ry && !cl ? `<a class="stk" href="#">${t('badge')(year ?? '')} →</a>` : `<span class="stk">${cl ? t('badgeEnd') : t('badge')(year ?? '')}</span>`)}<div class="hr"><button class="btn lang gq" data-act="guide" aria-label="${t('gT')}" title="${t('gT')}">?</button><button class="btn lang" data-act="lang" aria-label="${t('lang')}">${GLOBE}${lang === 'ja' ? '中文' : '日本語'}</button>${acctHTML()}</div></div>${menuHTML()}
     <div class="en">${t('en')} ${ry ?? year ?? ''}</div>
     <h1 class="ttl"><span class="hl"><span class="bl">${esc(t('ttl').split(' ')[0])}</span> ${esc(t('ttl').split(' ').slice(1).join(' '))}</span></h1>
     ${ry ? '' : `<div class="tg1">${t('tag1')}</div>`}
-    <div class="chips2">${chipsHTML(cl, minC, dl, cnt)}</div></div>`;
+    ${ry ? '' : `<div class="chips2">${chipsHTML(cl, minC, dl, cnt)}</div>`}</div>`; // 結果頁不顯示倒數／參與人數（那是投票用的）
   $('#ft').innerHTML = `<div class="ft"><img class="poka" src="img/icons/favicon-192.png" width="44" height="44" alt=""><div>${t('footer')}</div><div class="fcp">${t('copy')}</div><div class="fl"><span>${t('contactMsg')}</span><a class="igl" href="https://www.instagram.com/katoshi_twfc/" target="_blank" rel="noopener noreferrer" aria-label="${t('contact')}" title="${t('contact')}"><svg class="ig" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>@katoshi_twfc</a></div><div><a href="privacy.html">${t('cPriv')}</a></div></div>`;
 }
 
